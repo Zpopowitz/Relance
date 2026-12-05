@@ -2,7 +2,7 @@
 
 Agent E owns `enrichment/` and `output/enrichment/`. Do not edit those from another agent. Read them.
 
-Join key: `building_id`, copied exactly from `DERIVED_school_buildings.csv`. Examples: `BPS-031`, `BPS-081A`. Do not strip zeros. `school_name` is the BuildBPS name and will not always match a capital-plan title. `address`, `neighborhood`, `latitude`, and `longitude` are on each building for the map. `latitude` / `longitude` are WGS84. One source row (`BPS-022C`) had a positive longitude; the file stores the corrected negative value and flags `longitude_sign_corrected_from_71.074564`.
+Join key: `building_id`, copied exactly from `DERIVED_school_buildings.csv`. Examples: `BPS-031`, `BPS-081A`. Keep the zeros and the letter suffix. `school_name` is the BuildBPS name and will not always match a capital-plan title. `address`, `neighborhood`, `latitude`, and `longitude` are on each building for the map. `latitude` / `longitude` are WGS84. One source row (`BPS-022C`) had a positive longitude; the file stores the corrected negative value and flags `longitude_sign_corrected_from_71.074564`.
 
 Files:
 
@@ -59,7 +59,7 @@ This is who bears a delay. It is not a defect in the building. The dashboard sho
 
 ## Dashboard
 
-Join `output/projects.json` to this file on `building_id`.
+Join `output/projects.json` to this file on `building_id`. As of the current `projects.json`, 16 of 39 projects carry a `building_id` and all 16 match a row here. The other 23 have `building_id` null, so they will not pick up flood, BERDO, or equity until that field is filled. Do not guess a building from the project title.
 
 Map:
 
