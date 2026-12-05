@@ -9,6 +9,7 @@
     "prebuild": "node scripts/sync-data.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "test": "node scripts/run-default-view-test.mjs",
     "check": "node scripts/check-fixture.mjs",
     "fixture": "node scripts/build-fixture.mjs"
   },

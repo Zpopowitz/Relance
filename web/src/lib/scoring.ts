@@ -5,10 +5,43 @@ export function round1(value: number): number {
   return Math.round(value * 10) / 10;
 }
 
+/** BERDO, flood, and high-needs. The pipeline treats these as one block. */
+const ENRICHMENT_KEYS = new Set(["berdo_emissions_gap", "flood_exposure", "deferral_equity"]);
+
+/**
+ * Weights that actually score this project.
+ * A project with no enrichment reading drops that block and renormalizes the facility weights to 1.
+ * A project missing one enrichment reading keeps the facility weights and splits the enrichment share
+ * across the readings it has. A missing factor is never scored as zero.
+ */
+export function effectiveWeights(project: Project, weights: Record<string, number>): Record<string, number> {
+  const facility: Record<string, number> = {};
+  const enrichment: Record<string, number> = {};
+  for (const factor of project.risk.factors) {
+    const value = Math.max(0, weights[factor.key] ?? 0);
+    if (ENRICHMENT_KEYS.has(factor.key)) enrichment[factor.key] = value;
+    else facility[factor.key] = value;
+  }
+  const enrichmentKeys = Object.keys(enrichment);
+  if (!enrichmentKeys.length) return renormalize(facility);
+  const facilitySum = Object.values(facility).reduce((total, value) => total + value, 0);
+  const enrichmentShare = Math.max(0, 1 - facilitySum);
+  const nominalSum = enrichmentKeys.reduce((total, key) => total + enrichment[key], 0);
+  const effective: Record<string, number> = { ...facility };
+  if (nominalSum <= 1e-12) {
+    const share = enrichmentShare / enrichmentKeys.length;
+    for (const key of enrichmentKeys) effective[key] = share;
+  } else {
+    for (const key of enrichmentKeys) effective[key] = (enrichment[key] / nominalSum) * enrichmentShare;
+  }
+  return effective;
+}
+
 export function modelScore(project: Project, weights: Record<string, number>): number {
+  const effective = effectiveWeights(project, weights);
   let sum = 0;
   for (const factor of project.risk.factors) {
-    sum += (weights[factor.key] ?? 0) * factor.normalized;
+    sum += (effective[factor.key] ?? 0) * factor.normalized;
   }
   return round1(sum * 100);
 }
@@ -116,13 +149,14 @@ export function rankProjects(
     const computed = modelScore(project, weights);
     const override = overrides[project.project_id];
     const scoreOverridden = override?.score != null && Number.isFinite(override.score);
-    const adoptedScore = scoreOverridden ? round1(override.score as number) : computed;
-    const unchanged =
-      !scoreOverridden && usingPublishedWeights && Math.abs(computed - project.risk.score) < 0.15;
+    const publishedScore = round1(project.risk.score);
+    const model = usingPublishedWeights ? publishedScore : computed;
+    const adoptedScore = scoreOverridden ? round1(override.score as number) : model;
+    const unchanged = !scoreOverridden && usingPublishedWeights;
     const liveTier = unchanged ? project.risk.tier : tierFromScore(adoptedScore);
     return {
       project,
-      modelScore: computed,
+      modelScore: model,
       adoptedScore,
       scoreOverridden,
       liveRank: 0,
@@ -133,12 +167,16 @@ export function rankProjects(
       overrideReviewer: override?.reviewer ?? "",
     };
   });
-  rows.sort(
-    (a, b) =>
+  const stickToPublished =
+    usingPublishedWeights && rows.every((row) => !row.scoreOverridden && row.project.risk.rank > 0);
+  rows.sort((a, b) => {
+    if (stickToPublished) return a.project.risk.rank - b.project.risk.rank;
+    return (
       b.adoptedScore - a.adoptedScore ||
       b.modelScore - a.modelScore ||
-      a.project.project_id.localeCompare(b.project.project_id),
-  );
+      a.project.project_id.localeCompare(b.project.project_id)
+    );
+  });
   rows.forEach((row, index) => {
     row.liveRank = index + 1;
   });

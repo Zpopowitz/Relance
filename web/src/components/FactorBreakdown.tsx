@@ -2,6 +2,7 @@ import type { Project } from "../types";
 import { formatRaw, formatScore, formatWeight } from "../lib/format";
 import { cssTier } from "../lib/labels";
 import { provenanceOf } from "../lib/provenance";
+import { effectiveWeights } from "../lib/scoring";
 import { SimulatedBadge } from "./Pills";
 
 const COLORS = ["#1d4e89", "#0f6e6e", "#8d6a2f", "#6b3f69", "#3f6b3a", "#8a3e2b", "#3d4c6b", "#5c6570"];
@@ -17,8 +18,9 @@ export function FactorBreakdown({
   score: number;
   tier: string;
 }) {
+  const applied = effectiveWeights(project, weights);
   const parts = project.risk.factors.map((factor, index) => {
-    const weight = weights[factor.key] ?? 0;
+    const weight = applied[factor.key] ?? 0;
     const points = 100 * weight * factor.normalized;
     return { factor, weight, points, color: COLORS[index % COLORS.length] };
   });
