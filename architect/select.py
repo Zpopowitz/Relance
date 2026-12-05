@@ -81,6 +81,40 @@ BINDINGS = {
             "The capital-plan pin (42.2779, -71.07752) falls on the Taylor building, BPS-006 at 1060 Morton Street, which has no SY2026 school enrollment. The study title names both schools. The program is sized to the Shaw-Taylor student body. BPS-006 is the second building in the study, not a second enrollment.",
         ],
     },
+    "CPS25367": {
+        "school_name": "Brighton High School",
+        "building_id": "BPS-060",
+        "org_codes": ["00350505"],
+        "mode": "projection_2032",
+        "level": "secondary",
+        "notes": [
+            "Brighton High (DESE 00350505) is BPS-060. The capital-plan pin matches that building.",
+            "The FY27 line is $10 million for auditorium, bathroom, HVAC, and roof work tied to enrollment from other school closings. That budget will not build this program. The program is the educational target if the work becomes a whole-school renovation.",
+        ],
+    },
+    "CPS25369": {
+        "school_name": "South Boston Education Complex",
+        "building_id": "BPS-129",
+        "org_codes": ["00350522"],
+        "mode": "projection_2032",
+        "level": "secondary",
+        "notes": [
+            "The FY27 description is blank. The title is a renovation of the South Boston Education Complex, which is Excel High (BPS-129, DESE 00350522) in the building file. The capital-plan pin matches that building.",
+            "SY2026 enrollment is about 90 students, mostly in grade 12, in a building of roughly 160,000 gross square feet. The program follows that enrollment. It does not invent a larger school the capital plan does not describe.",
+        ],
+    },
+    "CPS25370": {
+        "school_name": "Frederick School",
+        "building_id": "BPS-062",
+        "org_codes": ["00350180", "00350298"],
+        "mode": "sum_orgs_2032",
+        "level": "elementary",
+        "notes": [
+            "The project renovates the Lilla Frederick building (BPS-062), which has no SY2026 school, for the merger of Winthrop (DESE 00350180, BPS-073) and Clap (DESE 00350298, BPS-075).",
+            "Design enrollment is the sum of those two schools. The Frederick building is not given its old middle-school enrollment.",
+            "The published budget is $5.28 million, which is a fit-out and schoolyard, not a full reconstruction of the 144,008 square foot building. The program is the educational target for the merged school.",
+        ],
+    },
     "CPS25132": {
         "school_name": "West Roxbury Education Complex",
         "building_id": "BPS-011A",
@@ -114,6 +148,15 @@ def _qualifies(row: dict) -> tuple[bool, str]:
         return True, "description calls for demolish and rebuild"
     if "major renovation" in desc or "major redesign" in desc:
         return True, "description calls for a major renovation or major redesign"
+    number = (row.get("project_number") or "").strip()
+    # These three reconfigure a whole school. The published dollars are not a full replacement;
+    # the program is the educational target, and each note says so.
+    if number == "CPS25367":
+        return True, "renovation to house higher enrollment at Brighton High"
+    if number == "CPS25369":
+        return True, "renovation of the South Boston Education Complex (description blank; building is Excel High)"
+    if number == "CPS25370":
+        return True, "renovation of the Frederick building for the Winthrop and Clap merger"
     return False, "scope is not new construction, replacement, or a major school redesign"
 
 

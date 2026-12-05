@@ -82,6 +82,8 @@ def design_for(project: dict, book: EnrollmentBook) -> dict:
         result = _roxbury_median(book)
     elif mode == "west_roxbury_7_12":
         result = _west_roxbury(book)
+    elif mode == "sum_orgs_2032":
+        result = _sum_orgs(project, book)
     else:
         raise SystemExit(f"Unknown enrollment mode {mode}")
     result["design_enrollment"] = int(result["design_enrollment"])
@@ -161,6 +163,48 @@ def _from_projection(project: dict, book: EnrollmentBook) -> dict:
         "actual_grades": actual,
         "swd_pct": swd,
         "swd_source": f"PUBLIC_enrollment_history.csv swd_pct for DESE {org} in SY{year}",
+        "simulated": simulated,
+        "assumptions": assumptions,
+    }
+
+
+def _sum_orgs(project: dict, book: EnrollmentBook) -> dict:
+    """Add the design enrollments of every org that will occupy the renovated building."""
+    parts = []
+    for org in project["org_codes"]:
+        single = dict(project)
+        single["org_codes"] = [org]
+        parts.append(_from_projection(single, book))
+    grades = {grade: 0 for grade in GRADE_ORDER}
+    sp = 0
+    actual = 0
+    weighted = 0.0
+    weight = 0
+    simulated = False
+    assumptions = [
+        "Design enrollment adds the schools that will share this building. Each school's own note is below."
+    ]
+    for part in parts:
+        for grade, count in part["grade_counts"].items():
+            grades[grade] += count
+        sp += part["sp_students"]
+        actual += part["actual_total"]
+        simulated = simulated or part["simulated"]
+        if part["swd_pct"] is not None and part["actual_total"]:
+            weighted += part["swd_pct"] * part["actual_total"]
+            weight += part["actual_total"]
+        assumptions.extend(part["assumptions"])
+    graded = sum(grades.values())
+    return {
+        "grade_counts": grades,
+        "graded_enrollment": graded,
+        "sp_students": sp,
+        "design_enrollment": graded + sp,
+        "actual_year": 2026,
+        "actual_total": actual,
+        "actual_grades": grades,
+        "swd_pct": (weighted / weight) if weight else None,
+        "swd_source": "Enrollment-weighted mean of the schools' own swd_pct values",
         "simulated": simulated,
         "assumptions": assumptions,
     }
