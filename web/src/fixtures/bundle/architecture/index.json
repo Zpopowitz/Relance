@@ -1,0 +1,66 @@
+{
+  "generated_at": "2026-12-05T16:30:00Z",
+  "projects": [
+    {
+      "project_id": "CPS25051",
+      "project_name": "Madison Park Technical Vocational High School Design",
+      "school_name": "Madison Park Technical Vocational High School",
+      "building_id": "BPS-116",
+      "design_enrollment": 1200,
+      "grades": "9–12",
+      "gross_sf": 108000,
+      "program_path": "output/architecture/CPS25051/program.json",
+      "program_md_path": "output/architecture/CPS25051/program.md",
+      "sheets": [
+        {
+          "sheet_number": "A-101",
+          "title": "Level 1 Floor Plan",
+          "svg_path": "output/architecture/CPS25051/A-101.svg"
+        },
+        {
+          "sheet_number": "A-102",
+          "title": "Level 2 Floor Plan",
+          "svg_path": "output/architecture/CPS25051/A-102.svg"
+        }
+      ],
+      "planset_pdf_path": "output/architecture/CPS25051/planset.pdf",
+      "sources": [
+        "data/schools/PUBLIC_capital_plan_fy27.csv",
+        "data/schools/DERIVED_school_buildings.csv",
+        "data/schools/rules/"
+      ],
+      "assumptions": [
+        "Design enrollment of 1,200 is a sample, not the official BPS or MSBA enrollment.",
+        "Space sizes follow the shape of an MSBA space summary and are not taken from a signed educational program.",
+        "Grossing factor 1.50 covers walls, corridors, toilets, and mechanical space."
+      ]
+    },
+    {
+      "project_id": "CPS25367",
+      "project_name": "Brighton High School",
+      "school_name": "Brighton High School",
+      "building_id": "BPS-060",
+      "design_enrollment": 600,
+      "grades": "9–12",
+      "gross_sf": 58798,
+      "program_path": "output/architecture/CPS25367/program.json",
+      "program_md_path": "output/architecture/CPS25367/program.md",
+      "sheets": [
+        {
+          "sheet_number": "A-101",
+          "title": "Level 1 Floor Plan",
+          "svg_path": "output/architecture/CPS25367/A-101.svg"
+        }
+      ],
+      "planset_pdf_path": "output/architecture/CPS25367/planset.pdf",
+      "sources": [
+        "data/schools/PUBLIC_capital_plan_fy27.csv",
+        "data/schools/DERIVED_school_buildings.csv"
+      ],
+      "assumptions": [
+        "Design enrollment of 600 is a sample for Brighton High in this fixture.",
+        "The plan set is one sample sheet, not a permit set."
+      ]
+    }
+  ]
+}

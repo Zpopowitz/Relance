@@ -1,0 +1,91 @@
+{
+  "project_id": "CPS25367",
+  "design_enrollment": 600,
+  "standard": "Sample space summary patterned on an MSBA-style program. Not an MSBA submission.",
+  "spaces": [
+    {
+      "category": "Core academic",
+      "name": "General classroom",
+      "count": 16,
+      "nsf_each": 850,
+      "nsf_total": 13600,
+      "notes": "Sample count for a 600-student high school."
+    },
+    {
+      "category": "Science",
+      "name": "Science laboratory",
+      "count": 4,
+      "nsf_each": 1200,
+      "nsf_total": 4800,
+      "notes": ""
+    },
+    {
+      "category": "Special education",
+      "name": "Resource room",
+      "count": 3,
+      "nsf_each": 450,
+      "nsf_total": 1350,
+      "notes": ""
+    },
+    {
+      "category": "Arts",
+      "name": "Art studio",
+      "count": 2,
+      "nsf_each": 1000,
+      "nsf_total": 2000,
+      "notes": ""
+    },
+    {
+      "category": "Health and PE",
+      "name": "Gymnasium",
+      "count": 1,
+      "nsf_each": 9000,
+      "nsf_total": 9000,
+      "notes": ""
+    },
+    {
+      "category": "Media",
+      "name": "Library",
+      "count": 1,
+      "nsf_each": 2500,
+      "nsf_total": 2500,
+      "notes": ""
+    },
+    {
+      "category": "Dining",
+      "name": "Cafeteria and kitchen",
+      "count": 1,
+      "nsf_each": 4500,
+      "nsf_total": 4500,
+      "notes": "Combined in this sample."
+    },
+    {
+      "category": "Administration",
+      "name": "Main office",
+      "count": 1,
+      "nsf_each": 2200,
+      "nsf_total": 2200,
+      "notes": ""
+    },
+    {
+      "category": "Medical",
+      "name": "Nurse suite",
+      "count": 1,
+      "nsf_each": 600,
+      "nsf_total": 600,
+      "notes": ""
+    }
+  ],
+  "total_nsf": 40550,
+  "grossing_factor": 1.45,
+  "gross_sf": 58798,
+  "assumptions": [
+    "Design enrollment of 600 is a sample for Brighton High in this fixture.",
+    "The plan set is one sample sheet, not a permit set."
+  ],
+  "sources": [
+    "data/schools/PUBLIC_capital_plan_fy27.csv",
+    "data/schools/DERIVED_school_buildings.csv"
+  ],
+  "grades": "9–12"
+}
