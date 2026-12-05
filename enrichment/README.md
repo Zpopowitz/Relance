@@ -21,6 +21,8 @@ Raw downloads are cached in `enrichment/cache/` and gitignored. Pass `--refresh`
 
 `python enrichment/test_logic.py` checks the BERDO payment math, flood ordinal, and distance formula without the network.
 
+`python enrichment/equity_report.py` joins the scored projects, the allocation, and the building indicators. It writes `output/enrichment/equity_distribution.json`, `equity_map.svg`, `equity_bars.svg`, and `output/data_issues.json`. PNG copies of the two graphics go to `/opt/cursor/artifacts/` when that folder exists.
+
 ## What is in v1
 
 Every building keeps `building_id` from `DERIVED_school_buildings.csv` (for example `BPS-031`), the BuildBPS school name, address, neighborhood, and the coordinates already in that file. Nothing was geocoded.
