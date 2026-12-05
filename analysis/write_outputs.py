@@ -50,7 +50,12 @@ def top_drivers(project: dict, limit: int = 3) -> list[dict]:
 
 
 def stadium_note(projects: list[dict]) -> str:
-    stadium = next(project for project in projects if project["project_id"] == "CPS25133")
+    stadium = next((project for project in projects if project["project_id"] == "CPS25133"), None)
+    if stadium is None:
+        return (
+            "This run is not the Boston capital plan, so there is no White Stadium row. "
+            "Read each project's own factors, and treat simulated inputs as labeled."
+        )
     delay = stadium["cost"].get("cost_of_delay_3yr_usd")
     delay_bit = f" Waiting three years adds {usd(delay)}." if delay is not None else ""
     return (
@@ -62,7 +67,14 @@ def stadium_note(projects: list[dict]) -> str:
     )
 
 
-def write_documents(root: Path, projects: list[dict], allocation: dict, meta: dict, budget_source: str) -> None:
+def write_documents(
+    root: Path,
+    projects: list[dict],
+    allocation: dict,
+    meta: dict,
+    budget_source: str,
+    out_dir: Path | None = None,
+) -> None:
     by_id = {project["project_id"]: project for project in projects}
     funded_ids = {item["project_id"] for item in allocation["funded"]}
     decision = {}
@@ -71,7 +83,8 @@ def write_documents(root: Path, projects: list[dict], allocation: dict, meta: di
     for item in allocation["deferred"]:
         decision[item["project_id"]] = ("Deferred", item)
 
-    briefs = root / "output" / "briefs"
+    output_dir = out_dir or (root / "output")
+    briefs = output_dir / "briefs"
     briefs.mkdir(parents=True, exist_ok=True)
     note = stadium_note(projects)
     for project in projects:
@@ -79,15 +92,18 @@ def write_documents(root: Path, projects: list[dict], allocation: dict, meta: di
         text = render_brief(project, status, item, len(projects), note)
         (briefs / f"{project['project_id']}.md").write_text(text, encoding="utf-8")
 
-    (root / "output" / "methodology.md").write_text(
+    (output_dir / "methodology.md").write_text(
         render_methodology(projects, allocation, meta, budget_source, by_id),
         encoding="utf-8",
     )
-    (root / "docs").mkdir(parents=True, exist_ok=True)
-    (root / "docs" / "DEMO_SCRIPT.md").write_text(
-        render_demo(projects, allocation, by_id),
-        encoding="utf-8",
-    )
+    # A district run that writes somewhere other than the repo output/ must not
+    # replace the committed demo script.
+    if output_dir.resolve() == (root / "output").resolve():
+        (root / "docs").mkdir(parents=True, exist_ok=True)
+        (root / "docs" / "DEMO_SCRIPT.md").write_text(
+            render_demo(projects, allocation, by_id),
+            encoding="utf-8",
+        )
 
 
 def render_brief(project: dict, status: str, item: dict, total_projects: int, stadium_line: str) -> str:

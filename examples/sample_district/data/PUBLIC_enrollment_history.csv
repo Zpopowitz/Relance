@@ -1,0 +1,11 @@
+sy,dist_name,org_code,org_name,org_type,total_cnt
+2016,Example,10000001,Maple Elementary,School,330
+2026,Example,10000001,Maple Elementary,School,310
+2016,Example,10000002,Cedar High,School,920
+2026,Example,10000002,Cedar High,School,900
+2016,Example,10000004,Oak School,School,260
+2026,Example,10000004,Oak School,School,240
+2016,Example,10000005,Pine School,School,430
+2026,Example,10000005,Pine School,School,410
+2016,Example,10000006,Birch School,School,500
+2026,Example,10000006,Birch School,School,480

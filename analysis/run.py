@@ -15,6 +15,7 @@ from __future__ import annotations
 import csv
 import json
 import math
+import os
 import random
 import re
 import sys
@@ -27,7 +28,14 @@ from catalog import CATALOG
 from write_outputs import write_documents
 
 ROOT = Path(__file__).resolve().parents[1]
-SCHOOLS = ROOT / "data" / "grokathon" / "data" / "schools"
+SCHOOLS = Path(os.environ["RELANCE_SCHOOLS_DATA"]) if os.environ.get("RELANCE_SCHOOLS_DATA") else (
+    ROOT / "data" / "grokathon" / "data" / "schools"
+)
+OUT_DIR = Path(os.environ["RELANCE_OUT"]) if os.environ.get("RELANCE_OUT") else (ROOT / "output")
+
+
+def department_name() -> str:
+    return os.environ.get("RELANCE_DEPARTMENT", "Boston Public Schools")
 SRC = "data/schools"
 AS_OF_YEAR = 2026
 
@@ -149,6 +157,9 @@ def to_float(value: str | None) -> float | None:
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
+    if not path.exists():
+        print(f"Input not found, continuing without it: {path}")
+        return []
     with path.open(newline="", encoding="utf-8") as handle:
         return list(csv.DictReader(handle))
 
@@ -172,10 +183,13 @@ def pct(value: float) -> str:
 
 
 def load_fy27() -> dict[str, dict]:
-    rows = read_csv(SCHOOLS / "PUBLIC_capital_plan_fy27.csv")
+    path = SCHOOLS / "PUBLIC_capital_plan_fy27.csv"
+    if not path.exists():
+        raise SystemExit(f"Required capital plan file is missing: {path}")
+    rows = read_csv(path)
     grouped: dict[str, list[dict]] = defaultdict(list)
     for row in rows:
-        if (row.get("department") or "").strip() != "Boston Public Schools":
+        if (row.get("department") or "").strip() != department_name():
             continue
         grouped[row["project_number"].strip()].append(row)
     projects = {}
@@ -226,7 +240,7 @@ def load_history() -> dict[str, dict[int, int]]:
         path = SCHOOLS / "capital_plan_history" / filename
         grouped: dict[str, set[int]] = defaultdict(set)
         for row in read_csv(path):
-            if (row.get(dept_key) or "").strip() != "Boston Public Schools":
+            if (row.get(dept_key) or "").strip() != department_name():
                 continue
             number = (row.get(num_key) or "").strip()
             if not number:
@@ -1077,7 +1091,11 @@ def weights_for(include_delay: bool, include_enrichment: bool) -> dict[str, Deci
 
 
 def load_cost_model() -> dict | None:
-    path = ROOT / "output" / "cost_model.json"
+    env = os.environ.get("RELANCE_COST_MODEL", "").strip()
+    path = Path(env) if env else (OUT_DIR / "cost_model.json")
+    if not path.exists() and not env and department_name() == "Boston Public Schools":
+        fallback = ROOT / "output" / "cost_model.json"
+        path = fallback if fallback.exists() else path
     if not path.exists():
         print(
             "output/cost_model.json is not in the tree yet "
@@ -1090,7 +1108,11 @@ def load_cost_model() -> dict | None:
 
 
 def load_enrichment() -> dict | None:
-    path = ROOT / "output" / "enrichment" / "buildings_enrichment.json"
+    env = os.environ.get("RELANCE_ENRICHMENT", "").strip()
+    path = Path(env) if env else (OUT_DIR / "enrichment" / "buildings_enrichment.json")
+    if not path.exists() and not env and department_name() == "Boston Public Schools":
+        fallback = ROOT / "output" / "enrichment" / "buildings_enrichment.json"
+        path = fallback if fallback.exists() else path
     if not path.exists():
         print("output/enrichment/buildings_enrichment.json is missing. Enrichment factors are omitted.")
         return None
@@ -1770,7 +1792,8 @@ def json_ready(value):
 
 def sanity(projects: list[dict], allocation: dict, payload: dict) -> None:
     errors = []
-    if len(projects) != 39:
+    boston = department_name() == "Boston Public Schools"
+    if boston and len(projects) != 39:
         errors.append(f"expected 39 projects, found {len(projects)}")
     if projects:
         weight_sum = sum((factor["weight"] for factor in projects[0]["risk"]["factors"]), Decimal("0"))
@@ -1825,7 +1848,7 @@ def sanity(projects: list[dict], allocation: dict, payload: dict) -> None:
         weight_sum = sum((factor["weight"] for factor in factors), Decimal("0"))
         if abs(weight_sum - Decimal("1")) > Decimal("0.0001"):
             errors.append(f"{project['project_id']} weights sum to {weight_sum}")
-        if not str(project["project_id"]).startswith("CPS"):
+        if boston and not str(project["project_id"]).startswith("CPS"):
             errors.append(f"project_id is not a capital-plan number: {project['project_id']}")
         if not isinstance(project.get("sites"), list):
             errors.append(f"{project['project_id']} missing sites")
@@ -1868,7 +1891,7 @@ def sanity(projects: list[dict], allocation: dict, payload: dict) -> None:
             errors.append("negative cost")
         if not project["cost"]["basis"] or not project["cost"]["sources"]:
             errors.append("cost basis or sources empty")
-        brief = ROOT / project["brief_path"]
+        brief = OUT_DIR / "briefs" / f"{project['project_id']}.md"
         if not brief.exists():
             errors.append(f"missing brief {brief}")
         flag_text = " ".join(project["data_flags"])
@@ -1989,10 +2012,10 @@ def main() -> None:
         "weights": weights_out,
         "projects": projects,
     }
-    out_dir = ROOT / "output"
+    out_dir = OUT_DIR
     briefs = out_dir / "briefs"
     briefs.mkdir(parents=True, exist_ok=True)
-    write_documents(ROOT, projects, allocation, meta, source)
+    write_documents(ROOT, projects, allocation, meta, source, out_dir=out_dir)
     sanity(projects, allocation, payload)
 
     public_payload = json_ready(payload)

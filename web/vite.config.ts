@@ -54,7 +54,9 @@ function syncOutputPlugin(): Plugin {
       syncData();
     },
     configureServer(server) {
-      const outputDir = path.resolve(root, "../output");
+      const outputDir = process.env.RELANCE_OUTPUT_DIR
+        ? path.resolve(process.env.RELANCE_OUTPUT_DIR)
+        : path.resolve(root, "../output");
       const projectsFile = path.join(outputDir, "projects.json");
       const stampOf = () => (fs.existsSync(projectsFile) ? fs.statSync(projectsFile).mtimeMs : 0);
       let last = stampOf();

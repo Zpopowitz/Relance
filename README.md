@@ -10,6 +10,23 @@ Outputs are written for the School Committee, the City Council, and families. A 
 
 This repository was built for the Grok Bot Hackathon, Schools track. It is not Boston Public Schools policy and it is not an official condition assessment. Simulated files are practice data.
 
+## Run it for your district
+
+Copy `config/district.example.yaml`, point it at your capital-plan CSV, building CSV, and a project-to-building crosswalk, then:
+
+```bash
+python -m relance validate --config config/your-district.yaml
+python -m relance run --config config/your-district.yaml --out output/your-district
+```
+
+`scripts/run_all.sh` and `scripts/run_all.ps1` do the same thing and default to `config/bps.yaml`, which reproduces the Boston run. The capital plan is required. If buildings, cost options, enrichment, or the cost model are missing, that stage is skipped and the command says so instead of stopping. Column rules are in `docs/INPUTS.md`.
+
+`examples/sample_district/` is a SYNTHETIC six-project set, not Boston data, for trying the command without the Grokathon download. The dashboard reads `output/` unless `RELANCE_OUTPUT_DIR` points somewhere else.
+
+```bash
+RELANCE_OUTPUT_DIR=output/your-district npm --prefix web run dev
+```
+
 ## Run the analysis
 
 The schools data is fetched into `data/grokathon/` and is not committed (some files are very large).
