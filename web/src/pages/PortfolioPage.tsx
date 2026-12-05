@@ -121,8 +121,7 @@ export function PortfolioPage() {
         <p className="callout">
           Real cost model: {catalog.costModel.totals.project_count} FY27 projects,{" "}
           {formatCompactUSD(catalog.costModel.totals.capital_plan_usd)} unduplicated capital plan,{" "}
-          {formatCompactUSD(catalog.costModel.totals.net_city_cost_usd)} net to the city after MSBA.{" "}
-          <Link to="/cost">Open cost of waiting</Link>.
+          {formatCompactUSD(catalog.costModel.totals.net_city_cost_usd)} net to the city after MSBA.
           {catalog.source === "fixture" ? " The ranking on this page is still the labeled sample." : ""}
         </p>
       ) : null}

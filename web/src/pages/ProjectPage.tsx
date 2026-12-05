@@ -169,7 +169,6 @@ export function ProjectPage() {
               Lower risk · {next.project.project_name}
             </Link>
           ) : null}
-          <Link to={`/weights?project=${encodeURIComponent(project.project_id)}#override-form`}>Adjust this project</Link>
         </div>
       </header>
 
@@ -220,10 +219,7 @@ export function ProjectPage() {
         </section>
 
         <section className="card">
-          <div className="section-title">
-            <h2>Risk score</h2>
-            <Link to="/weights">Change weights</Link>
-          </div>
+          <h2>Risk score</h2>
           {row.scoreOverridden ? (
             <p className="callout">
               Adopted score {row.adoptedScore.toFixed(1)}. The model score at the current weights is {row.modelScore.toFixed(1)}.
@@ -327,9 +323,6 @@ function CostModelDetail({ projectId, sample }: { projectId: string; sample: boo
           sources.
         </p>
       ) : null}
-      <p>
-        <Link to="/cost">All projects in the cost model</Link>
-      </p>
     </section>
   );
 }

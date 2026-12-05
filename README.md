@@ -26,7 +26,7 @@ Nothing here is a vote. Every figure should be traceable to a file, simulated in
 | Folder | What it does |
 |---|---|
 | `agent/` | Staff assistant on port 8787 (offline without a key), family translations, and committee-memo drafts |
-| `web/` | Dashboard on port 5173: ranking, weights, allocation, drawings, sequencing |
+| `web/` | Dashboard on port 5173: one scrolling Portfolio page. There is no tab bar. A project row still opens its detail, including drawings. |
 
 **Architect** draws the buildings.
 

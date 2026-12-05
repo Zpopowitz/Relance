@@ -93,7 +93,7 @@ code {
   margin: 0 auto;
   padding: 16px 28px 8px;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 1fr auto;
   gap: 28px;
   align-items: center;
 }
@@ -111,15 +111,6 @@ code {
   font-size: 13px;
   letter-spacing: 0.04em;
 }
-.site-nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
-.site-nav a {
-  color: #e7eef5;
-  text-decoration: none;
-  font-size: 15px;
-  padding: 6px 0 8px;
-  border-bottom: 2px solid transparent;
-}
-.site-nav a.is-active { color: white; border-bottom-color: var(--gold-2); }
 .reviewer {
   display: grid;
   gap: 4px;

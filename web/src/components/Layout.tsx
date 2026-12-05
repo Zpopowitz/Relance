@@ -1,28 +1,15 @@
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { AskPanel } from "./AskPanel";
 import { useCatalog } from "../context/DataContext";
 import { useReview } from "../context/ReviewContext";
 import { formatDateTime } from "../lib/format";
 
-const LINKS = [
-  { to: "/", label: "Portfolio", end: true },
-  { to: "/allocation", label: "Allocation", end: false },
-  { to: "/cost", label: "Cost of waiting", end: false },
-  { to: "/weights", label: "Weights & sign-off", end: false },
-  { to: "/methodology", label: "Data & methodology", end: false },
-  { to: "/sequencing", label: "Sequencing", end: false },
-  { to: "/equity", label: "Equity", end: false },
-  { to: "/data-issues", label: "Data issues", end: false },
-];
-
 export function Layout() {
   const catalog = useCatalog();
   const review = useReview();
-  const location = useLocation();
   const [askOpen, setAskOpen] = useState(false);
   const sample = catalog.source === "fixture";
-  const onCostPage = location.pathname.startsWith("/cost");
 
   useEffect(() => {
     document.title = sample
@@ -41,13 +28,6 @@ export function Layout() {
             <p className="brand-mark">Relance</p>
             <p className="brand-sub">Boston Public Schools · Capital planning</p>
           </div>
-          <nav className="site-nav" aria-label="Primary">
-            {LINKS.map((link) => (
-              <NavLink key={link.to} to={link.to} end={link.end} className={({ isActive }) => (isActive ? "is-active" : undefined)}>
-                {link.label}
-              </NavLink>
-            ))}
-          </nav>
           <div className="header-tools">
           <button type="button" className="ask-toggle" onClick={() => setAskOpen((open) => !open)} aria-expanded={askOpen}>
             Ask Relance
@@ -70,15 +50,7 @@ export function Layout() {
           browser. Nothing is uploaded.
         </p>
       </header>
-      {sample && onCostPage && catalog.costModel ? (
-        <div className="real-banner" role="status">
-          <strong>REAL COST MODEL</strong>
-          <span>
-            These dollars are the unduplicated FY27 capital-plan lines. Risk scores on the other pages are still the
-            labeled sample until the analysis file is published.
-          </span>
-        </div>
-      ) : sample ? (
+      {sample ? (
         <div className="sample-banner" role="status">
           <strong>SAMPLE DATA</strong>
           <span>
