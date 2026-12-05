@@ -70,6 +70,14 @@ if (-not (Test-Path $VenvPython)) {
     Write-Host "Creating .venv"
     Invoke-Checked { & $PythonCmd @PythonArgs -m venv (Join-Path $Root ".venv") }
 }
+& $VenvPython -m pip --version 2>$null | Out-Null
+if ($LASTEXITCODE -ne 0) {
+    & $VenvPython -m ensurepip --upgrade
+    if ($LASTEXITCODE -ne 0) {
+        Remove-Item -Recurse -Force (Join-Path $Root ".venv")
+        Invoke-Checked { & $PythonCmd @PythonArgs -m venv (Join-Path $Root ".venv") }
+    }
+}
 Invoke-Checked { & $VenvPython -m pip install --upgrade pip }
 
 $Requirements = Join-Path $Root "agent\requirements.txt"

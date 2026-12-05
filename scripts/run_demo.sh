@@ -52,12 +52,28 @@ echo "Node:   $(node --version)    npm: $(npm --version)"
 if [[ ! -x "$ROOT/.venv/bin/python" && ! -x "$ROOT/.venv/Scripts/python.exe" ]]; then
   echo "Creating .venv"
   # shellcheck disable=SC2086
-  $PYTHON -m venv "$ROOT/.venv"
+  if ! $PYTHON -m venv "$ROOT/.venv"; then
+    echo "Could not create .venv. On Debian/Ubuntu install python3-venv:"
+    echo "  sudo apt install python3-venv"
+    exit 1
+  fi
 fi
 if [[ -x "$ROOT/.venv/bin/python" ]]; then
   VENV_PY="$ROOT/.venv/bin/python"
 else
   VENV_PY="$ROOT/.venv/Scripts/python.exe"
+fi
+if ! "$VENV_PY" -m pip --version >/dev/null 2>&1; then
+  "$VENV_PY" -m ensurepip --upgrade >/dev/null 2>&1 || {
+    rm -rf "$ROOT/.venv"
+    # shellcheck disable=SC2086
+    $PYTHON -m venv "$ROOT/.venv"
+    if [[ -x "$ROOT/.venv/bin/python" ]]; then
+      VENV_PY="$ROOT/.venv/bin/python"
+    else
+      VENV_PY="$ROOT/.venv/Scripts/python.exe"
+    fi
+  }
 fi
 "$VENV_PY" -m pip install --upgrade pip
 
