@@ -15,6 +15,14 @@ venv/
 .idea/
 .vscode/
 
+# Demo and local builds
+node_modules/
+dist/
+web/public/data/
+tmp/
+*.tmp
+.demo-assistant.log
+
 # Local env
 .env
 .env.*

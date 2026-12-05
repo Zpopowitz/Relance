@@ -1,0 +1,7 @@
+# Keep GitHub's language bar on the code, not the generated drawings and media.
+output/** linguist-generated
+*.svg linguist-generated
+*.blend linguist-vendored
+*.glb linguist-vendored
+*.mp4 linguist-generated
+*.pdf linguist-generated
