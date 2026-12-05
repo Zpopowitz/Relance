@@ -1,0 +1,665 @@
+{
+  "project_id": "CPS25370",
+  "project_name": "Frederick School Renovation",
+  "school_name": "Frederick School",
+  "building_id": "BPS-062",
+  "design_enrollment": 366,
+  "grades": "PK-6",
+  "grade_counts": {
+    "PK": 19,
+    "K": 49,
+    "1": 54,
+    "2": 57,
+    "3": 53,
+    "4": 51,
+    "5": 34,
+    "6": 49,
+    "7": 0,
+    "8": 0,
+    "9": 0,
+    "10": 0,
+    "11": 0,
+    "12": 0
+  },
+  "enrollment_is_simulated": true,
+  "actual_school_year": 2026,
+  "actual_enrollment": 400,
+  "standard": "Classroom areas are the midpoints of 963 CMR 2.09 Table 4 (pre-K and kindergarten 1,200 nsf inside 1,100\u20131,300, including toilet; grades 1\u20136 classrooms 950 nsf inside 900\u20131,000; middle-school classrooms 900 nsf inside 850\u2013950; high-school classrooms 900 nsf inside 825\u2013950). Grossing factor is 1.50, the maximum 963 CMR 2.09 allows for a new school. The elementary/middle gymnasium is 6,000 nsf, the MSBA participation size. Cafeteria seating is 15 nsf per seat. Other room NSF values are Relance planning allowances for room types named in the MSBA space summary (current types, plus room types the October 21, 2026 MSBA memo recommends adding for Board actions on or after January 1, 2027). The MSBA space-summary spreadsheet itself is not in the data folder. Totals are checked against that memo's current and proposed net-area benchmarks and against the 963 CMR gross-square-feet-per-student tables.",
+  "spaces": [
+    {
+      "category": "Core Academic",
+      "name": "Grade 1 Classroom",
+      "count": 3,
+      "nsf_each": 950,
+      "nsf_total": 2850,
+      "notes": "Net area is the midpoint of the 963 CMR 2.09 Table 4 range. Class size assumption is 22."
+    },
+    {
+      "category": "Core Academic",
+      "name": "Grade 2 Classroom",
+      "count": 3,
+      "nsf_each": 950,
+      "nsf_total": 2850,
+      "notes": "Net area is the midpoint of the 963 CMR 2.09 Table 4 range. Class size assumption is 22."
+    },
+    {
+      "category": "Core Academic",
+      "name": "Grade 3 Classroom",
+      "count": 3,
+      "nsf_each": 950,
+      "nsf_total": 2850,
+      "notes": "Net area is the midpoint of the 963 CMR 2.09 Table 4 range. Class size assumption is 22."
+    },
+    {
+      "category": "Core Academic",
+      "name": "Grade 4 Classroom",
+      "count": 3,
+      "nsf_each": 950,
+      "nsf_total": 2850,
+      "notes": "Net area is the midpoint of the 963 CMR 2.09 Table 4 range. Class size assumption is 25."
+    },
+    {
+      "category": "Core Academic",
+      "name": "Grade 5 Classroom",
+      "count": 2,
+      "nsf_each": 950,
+      "nsf_total": 1900,
+      "notes": "Net area is the midpoint of the 963 CMR 2.09 Table 4 range. Class size assumption is 25."
+    },
+    {
+      "category": "Core Academic",
+      "name": "Grade 6 Classroom",
+      "count": 2,
+      "nsf_each": 950,
+      "nsf_total": 1900,
+      "notes": "Net area is the midpoint of the 963 CMR 2.09 Table 4 range. Class size assumption is 25."
+    },
+    {
+      "category": "Core Academic",
+      "name": "Kindergarten Classroom with Toilet",
+      "count": 3,
+      "nsf_each": 1200,
+      "nsf_total": 3600,
+      "notes": "Net area is the midpoint of the 963 CMR 2.09 Table 4 range. Count is kindergarten enrollment divided by a class of 20."
+    },
+    {
+      "category": "Core Academic",
+      "name": "STE Room (Grades 3-6)",
+      "count": 2,
+      "nsf_each": 1080,
+      "nsf_total": 2160,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09. One room per 150 students in grades 3-6."
+    },
+    {
+      "category": "Core Academic",
+      "name": "STE Storage",
+      "count": 1,
+      "nsf_each": 200,
+      "nsf_total": 200,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Core Academic",
+      "name": "Teacher Planning Area",
+      "count": 3,
+      "nsf_each": 350,
+      "nsf_total": 1050,
+      "notes": "Room type recommended in the October 21, 2026 MSBA memo for Board actions on or after January 1, 2027. Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Special Education",
+      "name": "OT/PT Room",
+      "count": 1,
+      "nsf_each": 450,
+      "nsf_total": 450,
+      "notes": "Room type recommended in the October 21, 2026 MSBA memo for Board actions on or after January 1, 2027. Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Special Education",
+      "name": "OT/PT Storage",
+      "count": 1,
+      "nsf_each": 80,
+      "nsf_total": 80,
+      "notes": "Room type recommended in the October 21, 2026 MSBA memo for Board actions on or after January 1, 2027. Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Special Education",
+      "name": "Resource Room",
+      "count": 2,
+      "nsf_each": 500,
+      "nsf_total": 1000,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Special Education",
+      "name": "Self-Contained Special Education Classroom",
+      "count": 2,
+      "nsf_each": 950,
+      "nsf_total": 1900,
+      "notes": "Enrollment-weighted mean of the schools' own swd_pct values Students with disabilities are estimated at 67 (18.2% of design enrollment). Room counts assume 20% of those students need a substantially separate classroom of 8 and 50% are served from resource rooms planned at 20 students per room. Both shares are Relance assumptions. DESE reviews special-education space. Net area is the midpoint of the 963 CMR 2.09 Table 4 range."
+    },
+    {
+      "category": "Special Education",
+      "name": "Self-Contained Special Education Toilet",
+      "count": 2,
+      "nsf_each": 70,
+      "nsf_total": 140,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Special Education",
+      "name": "Small Group Room",
+      "count": 1,
+      "nsf_each": 280,
+      "nsf_total": 280,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Special Education",
+      "name": "Special Education Conference Room",
+      "count": 1,
+      "nsf_each": 220,
+      "nsf_total": 220,
+      "notes": "Room type recommended in the October 21, 2026 MSBA memo for Board actions on or after January 1, 2027. Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Special Education",
+      "name": "Special Education Office",
+      "count": 1,
+      "nsf_each": 150,
+      "nsf_total": 150,
+      "notes": "Room type recommended in the October 21, 2026 MSBA memo for Board actions on or after January 1, 2027. Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Special Education",
+      "name": "Special Education Team Chair Office",
+      "count": 1,
+      "nsf_each": 120,
+      "nsf_total": 120,
+      "notes": "Room type recommended in the October 21, 2026 MSBA memo for Board actions on or after January 1, 2027. Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Special Education",
+      "name": "Speech & Language Room",
+      "count": 1,
+      "nsf_each": 250,
+      "nsf_total": 250,
+      "notes": "Room type recommended in the October 21, 2026 MSBA memo for Board actions on or after January 1, 2027. Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Art & Music",
+      "name": "Art Classroom",
+      "count": 1,
+      "nsf_each": 1200,
+      "nsf_total": 1200,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Art & Music",
+      "name": "Art Storage",
+      "count": 1,
+      "nsf_each": 150,
+      "nsf_total": 150,
+      "notes": "Room type recommended in the October 21, 2026 MSBA memo for Board actions on or after January 1, 2027. Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Art & Music",
+      "name": "Art Workroom with Storage and Kiln",
+      "count": 1,
+      "nsf_each": 350,
+      "nsf_total": 350,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Art & Music",
+      "name": "Music Classroom",
+      "count": 1,
+      "nsf_each": 1200,
+      "nsf_total": 1200,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Art & Music",
+      "name": "Music Practice / Ensemble",
+      "count": 1,
+      "nsf_each": 250,
+      "nsf_total": 250,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Art & Music",
+      "name": "Music Storage",
+      "count": 1,
+      "nsf_each": 150,
+      "nsf_total": 150,
+      "notes": "Room type recommended in the October 21, 2026 MSBA memo for Board actions on or after January 1, 2027. Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Health & Physical Education",
+      "name": "Gym Storeroom",
+      "count": 1,
+      "nsf_each": 300,
+      "nsf_total": 300,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Health & Physical Education",
+      "name": "Gymnasium",
+      "count": 1,
+      "nsf_each": 6000,
+      "nsf_total": 6000,
+      "notes": "6,000 nsf is the elementary and middle gymnasium size MSBA participates in. A second station, where shown, is a capacity addition and is not guaranteed reimbursement."
+    },
+    {
+      "category": "Health & Physical Education",
+      "name": "Health Instructor Office",
+      "count": 1,
+      "nsf_each": 200,
+      "nsf_total": 200,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Media Center",
+      "name": "Media Center / Reading Room",
+      "count": 1,
+      "nsf_each": 2188,
+      "nsf_total": 2188,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09. Area is set near 4% of a typical academic program, the media share in the Oct 2026 memo Table 1."
+    },
+    {
+      "category": "Dining & Food Service",
+      "name": "Cafeteria / Dining",
+      "count": 1,
+      "nsf_each": 1830,
+      "nsf_total": 1830,
+      "notes": "15 nsf per seat, 122 seats, 3 seatings. Seatings are a Relance schedule assumption. 15 nsf per seat is the MSBA dining allowance."
+    },
+    {
+      "category": "Dining & Food Service",
+      "name": "Chair and Table Storage",
+      "count": 1,
+      "nsf_each": 180,
+      "nsf_total": 180,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Dining & Food Service",
+      "name": "Dining and Food Service Office",
+      "count": 1,
+      "nsf_each": 100,
+      "nsf_total": 100,
+      "notes": "Room type recommended in the October 21, 2026 MSBA memo for Board actions on or after January 1, 2027. Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Dining & Food Service",
+      "name": "Kitchen",
+      "count": 1,
+      "nsf_each": 1666,
+      "nsf_total": 1666,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09. Starts at 1,600 nsf through 300 students and adds 1 nsf per student after that."
+    },
+    {
+      "category": "Dining & Food Service",
+      "name": "Kitchen Storage",
+      "count": 1,
+      "nsf_each": 200,
+      "nsf_total": 200,
+      "notes": "Room type recommended in the October 21, 2026 MSBA memo for Board actions on or after January 1, 2027. Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Dining & Food Service",
+      "name": "Servery",
+      "count": 1,
+      "nsf_each": 280,
+      "nsf_total": 280,
+      "notes": "Room type recommended in the October 21, 2026 MSBA memo for Board actions on or after January 1, 2027. Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Dining & Food Service",
+      "name": "Staff Lunch Room",
+      "count": 1,
+      "nsf_each": 240,
+      "nsf_total": 240,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Dining & Food Service",
+      "name": "Stage",
+      "count": 1,
+      "nsf_each": 450,
+      "nsf_total": 450,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09. Elementary cafetorium stage named in the space summary."
+    },
+    {
+      "category": "Medical",
+      "name": "Examination / Isolation Room",
+      "count": 1,
+      "nsf_each": 100,
+      "nsf_total": 100,
+      "notes": "Room type recommended in the October 21, 2026 MSBA memo for Board actions on or after January 1, 2027. Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Medical",
+      "name": "Examination / Resting Room",
+      "count": 1,
+      "nsf_each": 140,
+      "nsf_total": 140,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Medical",
+      "name": "Medical Suite Toilet",
+      "count": 1,
+      "nsf_each": 60,
+      "nsf_total": 60,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Medical",
+      "name": "Nurse Office / Waiting",
+      "count": 1,
+      "nsf_each": 280,
+      "nsf_total": 280,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Administration & Guidance",
+      "name": "Assistant Principal Office",
+      "count": 1,
+      "nsf_each": 150,
+      "nsf_total": 150,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Administration & Guidance",
+      "name": "Conference Room",
+      "count": 1,
+      "nsf_each": 280,
+      "nsf_total": 280,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Administration & Guidance",
+      "name": "Copy Room",
+      "count": 1,
+      "nsf_each": 80,
+      "nsf_total": 80,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Administration & Guidance",
+      "name": "General Office / Waiting",
+      "count": 1,
+      "nsf_each": 408,
+      "nsf_total": 408,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Administration & Guidance",
+      "name": "Guidance Office",
+      "count": 2,
+      "nsf_each": 150,
+      "nsf_total": 300,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09. One office per 300 students."
+    },
+    {
+      "category": "Administration & Guidance",
+      "name": "Guidance Storeroom",
+      "count": 1,
+      "nsf_each": 80,
+      "nsf_total": 80,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Administration & Guidance",
+      "name": "Principal Office",
+      "count": 1,
+      "nsf_each": 220,
+      "nsf_total": 220,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Administration & Guidance",
+      "name": "Principal Secretary / Waiting",
+      "count": 1,
+      "nsf_each": 140,
+      "nsf_total": 140,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Administration & Guidance",
+      "name": "Records Room",
+      "count": 1,
+      "nsf_each": 100,
+      "nsf_total": 100,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Administration & Guidance",
+      "name": "School Safety Office",
+      "count": 1,
+      "nsf_each": 120,
+      "nsf_total": 120,
+      "notes": "Room type recommended in the October 21, 2026 MSBA memo for Board actions on or after January 1, 2027. Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Administration & Guidance",
+      "name": "Student Support Office",
+      "count": 1,
+      "nsf_each": 150,
+      "nsf_total": 150,
+      "notes": "Room type recommended in the October 21, 2026 MSBA memo for Board actions on or after January 1, 2027. Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Administration & Guidance",
+      "name": "Teacher Mail and Time Room",
+      "count": 1,
+      "nsf_each": 100,
+      "nsf_total": 100,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Administration & Guidance",
+      "name": "Teacher Work Room",
+      "count": 1,
+      "nsf_each": 450,
+      "nsf_total": 450,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Administration & Guidance",
+      "name": "Wellness Room",
+      "count": 1,
+      "nsf_each": 80,
+      "nsf_total": 80,
+      "notes": "Room type recommended in the October 21, 2026 MSBA memo for Board actions on or after January 1, 2027. Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Custodial & Maintenance",
+      "name": "Custodian Office",
+      "count": 1,
+      "nsf_each": 120,
+      "nsf_total": 120,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Custodial & Maintenance",
+      "name": "Custodian Storage",
+      "count": 1,
+      "nsf_each": 235,
+      "nsf_total": 235,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Custodial & Maintenance",
+      "name": "Custodian Workshop",
+      "count": 1,
+      "nsf_each": 250,
+      "nsf_total": 250,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Custodial & Maintenance",
+      "name": "Network / Telecom Room",
+      "count": 1,
+      "nsf_each": 100,
+      "nsf_total": 100,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Custodial & Maintenance",
+      "name": "Receiving and General Supply",
+      "count": 1,
+      "nsf_each": 300,
+      "nsf_total": 300,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Custodial & Maintenance",
+      "name": "Recycling and Trash",
+      "count": 1,
+      "nsf_each": 120,
+      "nsf_total": 120,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Custodial & Maintenance",
+      "name": "Storeroom",
+      "count": 1,
+      "nsf_each": 200,
+      "nsf_total": 200,
+      "notes": "Relance planning allowance for an MSBA space-summary room type; NSF is not fixed in 963 CMR 2.09."
+    },
+    {
+      "category": "Other",
+      "name": "Pre-Kindergarten Classroom with Toilet",
+      "count": 2,
+      "nsf_each": 1200,
+      "nsf_total": 2400,
+      "notes": "Net area is the midpoint of the 963 CMR 2.09 Table 4 range. Count is PK enrollment divided by a class of 16. MSBA reviews pre-K individually; it sits in Other, not Core Academic."
+    }
+  ],
+  "total_nsf": 50697,
+  "grossing_factor": 1.5,
+  "gross_sf": 76046,
+  "category_totals": [
+    {
+      "category": "Core Academic",
+      "rooms": 25,
+      "nsf": 22210
+    },
+    {
+      "category": "Special Education",
+      "rooms": 13,
+      "nsf": 4590
+    },
+    {
+      "category": "Art & Music",
+      "rooms": 6,
+      "nsf": 3300
+    },
+    {
+      "category": "Health & Physical Education",
+      "rooms": 3,
+      "nsf": 6500
+    },
+    {
+      "category": "Media Center",
+      "rooms": 1,
+      "nsf": 2188
+    },
+    {
+      "category": "Dining & Food Service",
+      "rooms": 8,
+      "nsf": 4946
+    },
+    {
+      "category": "Medical",
+      "rooms": 4,
+      "nsf": 580
+    },
+    {
+      "category": "Administration & Guidance",
+      "rooms": 15,
+      "nsf": 2658
+    },
+    {
+      "category": "Custodial & Maintenance",
+      "rooms": 7,
+      "nsf": 1325
+    },
+    {
+      "category": "Other",
+      "rooms": 2,
+      "nsf": 2400
+    }
+  ],
+  "guideline_check": {
+    "model": "Grades K\u20135 model in the memo; applied here to K\u20136 because 963 CMR groups grades 1\u20136 as one elementary classroom.",
+    "model_family": "elementary",
+    "model_enrollment_excluding_pk": 347,
+    "pk_enrollment_excluded_from_model": 19,
+    "current_guideline_nsf": 42017,
+    "proposed_guideline_nsf": 48877,
+    "program_nsf": 50697,
+    "program_nsf_over_current": 8680,
+    "program_nsf_over_proposed": 1820,
+    "regulatory_gsf_per_student": 175,
+    "regulatory_gsf_cap": 60725,
+    "regulatory_gsf_status": "published",
+    "regulatory_bracket": "340-349",
+    "program_gsf": 76046,
+    "program_gsf_over_cap": 15321,
+    "category_share_reference": {
+      "Core Academic": 0.45,
+      "Special Education": 0.15,
+      "Art & Music": 0.05,
+      "Health & Physical Education": 0.1,
+      "Media Center": 0.04,
+      "Dining & Food Service": 0.11,
+      "Medical": 0.01,
+      "Administration & Guidance": 0.04,
+      "Custodial & Maintenance": 0.03,
+      "Other": 0.02
+    },
+    "vocational_note": null
+  },
+  "existing_gsf": 144008,
+  "assumptions": [
+    "A Boston Public Schools row in PUBLIC_capital_plan_fy27.csv is included when the project is new construction, a replacement, or a major renovation or redesign of a school. The test is: sub_category is 'MSBA Core' (Core Program means major renovation, addition/renovation, or new construction; MSBA SOGR is the Accelerated Repair Program and is excluded), or the project description states construction of a new school, demolish and rebuild, a major renovation, or a major redesign, or the project renovates a whole school for a new educational use (Brighton High for enrollment growth, the South Boston Education Complex, and the Frederick building for the Winthrop and Clap merger). Excluded on purpose: Accelerated Repair and capital-maintenance projects, districtwide programs, envelope or system upgrades that do not redesign the school (including Mel King, the Mather envelope, and bathroom packages), Mattahunt site and life-safety work, and White Stadium (an athletic grandstand, not a school educational program). project_id is the capital plan project_number so this file joins to the rest of Relance.",
+    "renovation of the Frederick building for the Winthrop and Clap merger.",
+    "The project renovates the Lilla Frederick building (BPS-062), which has no SY2026 school, for the merger of Winthrop (DESE 00350180, BPS-073) and Clap (DESE 00350298, BPS-075).",
+    "Design enrollment is the sum of those two schools. The Frederick building is not given its old middle-school enrollment.",
+    "The published budget is $5.28 million, which is a fit-out and schoolyard, not a full reconstruction of the 144,008 square foot building. The program is the educational target for the merged school.",
+    "Capital-plan coordinate (42.30920, -71.07563) is 4 m from BPS-062 (270 Columbia Rd Dorchester, MA 02121).",
+    "Design enrollment adds the schools that will share this building. Each school's own note is below.",
+    "Latest actual enrollment is SY2026 total 256 (Winthrop Elementary School, DESE 00350180) from PUBLIC_enrollment_history.csv.",
+    "PK_5: SY2026 actual 234 scaled to the simulated SY2032 projection of 195 (Damped linear trend of real SY2019-2026 enrollment). Actual field on that row is 234.",
+    "G6_8: SY2026 actual 22 scaled to the simulated SY2032 projection of 26 (Damped linear trend of real SY2019-2026 enrollment). Actual field on that row is 22.",
+    "Design enrollment is the simulated SY2032 projection, inside the planning horizon named in SIMULATED_district_context.json (FY2028-FY2032). It is not an MSBA-certified enrollment.",
+    "Latest actual enrollment is SY2026 total 144 (Clap Elementary School, DESE 00350298) from PUBLIC_enrollment_history.csv.",
+    "PK_5: SY2026 actual 124 scaled to the simulated SY2032 projection of 122 (Damped linear trend of real SY2019-2026 enrollment). Actual field on that row is 124.",
+    "G6_8: SY2026 actual 20 scaled to the simulated SY2032 projection of 23 (Damped linear trend of real SY2019-2026 enrollment). Actual field on that row is 20.",
+    "Design enrollment is the simulated SY2032 projection, inside the planning horizon named in SIMULATED_district_context.json (FY2028-FY2032). It is not an MSBA-certified enrollment.",
+    "Gross area equals total net area times 1.50. That is the maximum grossing factor 963 CMR 2.09 allows for a new school. It is meant to cover corridors, stairs, elevators, toilets that are not listed as rooms, shafts, partitions, and exterior walls.",
+    "Enrollment-weighted mean of the schools' own swd_pct values The program plans spaces for about 67 students with disabilities.",
+    "Where the program net area is above the Oct 2026 memo benchmark, the difference is the planning allowances and any pre-K or Chapter 74 area the benchmark does not include. It is a variance for MSBA review, not a claim that the area is reimbursable.",
+    "Program gross area is 76,046 sf. The 963 CMR elementary table allows about 60,725 sf at 175 gsf per student (published bracket 340-349, enrollment used 347). The concept does not shrink classrooms below the regulatory range to hit the cap. Schematic design has to reconcile the two limits.",
+    "The memo's elementary benchmark is a K-5 model. It is applied to K-6 enrollment, excluding pre-K, because 963 CMR treats grades 1-6 as one classroom type. Pre-K rooms are extra and are called out in Other."
+  ],
+  "sources": [
+    "data/schools/PUBLIC_capital_plan_fy27.csv",
+    "data/schools/rules/DERIVED_msba_process_notes.md",
+    "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf",
+    "data/schools/DERIVED_school_buildings.csv",
+    "data/schools/DERIVED_msba_project_list.csv",
+    "data/schools/PUBLIC_enrollment_history.csv",
+    "data/schools/PUBLIC_schools_directory.csv",
+    "data/schools/SIMULATED_enrollment_projection.csv",
+    "data/schools/SIMULATED_building_attributes.csv",
+    "data/schools/SIMULATED_district_context.json",
+    "https://www.law.cornell.edu/regulations/massachusetts/963-CMR-2-09",
+    "https://www.massschoolbuildings.org/sites/default/files/edit-contentfiles/About_Us/Board_Meetings/2026_Board/10.28.2026/FY27_MSBA_Space_Summary_Guidelines_Adjustments_Memo_October_2026.pdf",
+    "https://www.massschoolbuildings.org/sites/default/files/edit-contentfiles/About_Us/Board_Meetings/2016_Board/11_9_16/Space_Summary_Guidelines_for_Auditoriums_and_Gymnasiums.pdf"
+  ]
+}
