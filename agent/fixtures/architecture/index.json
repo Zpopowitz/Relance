@@ -1,0 +1,56 @@
+{
+  "generated_at": "2026-12-05T17:00:00Z",
+  "dataset_label": "FIXTURE",
+  "projects": [
+    {
+      "project_id": "CPS25051",
+      "project_name": "Madison Park Technical Vocational High School Design",
+      "school_name": "Madison Park Technical Vocational High School",
+      "building_id": "BPS-116",
+      "design_enrollment": 1350,
+      "grades": "9-12",
+      "gross_sf": 110400,
+      "program_path": "agent/fixtures/architecture/CPS25051/program.json",
+      "program_md_path": "agent/fixtures/architecture/CPS25051/program.md",
+      "sheets": [
+        {
+          "sheet_number": "A-101",
+          "title": "Level 1 Floor Plan",
+          "svg_path": "agent/fixtures/architecture/CPS25051/A-101.svg"
+        }
+      ],
+      "planset_pdf_path": null,
+      "sources": [
+        "agent/fixtures/architecture/CPS25051/program.json"
+      ],
+      "assumptions": [
+        "Design enrollment 1,350 is a fixture assumption for a vocational high school, not an MSBA agreed enrollment."
+      ]
+    },
+    {
+      "project_id": "CPS24970",
+      "project_name": "Mattahunt School",
+      "school_name": "Mattahunt Elementary",
+      "building_id": "BPS-003",
+      "design_enrollment": 450,
+      "grades": "K-8",
+      "gross_sf": 40165,
+      "program_path": "agent/fixtures/architecture/CPS24970/program.json",
+      "program_md_path": "agent/fixtures/architecture/CPS24970/program.md",
+      "sheets": [
+        {
+          "sheet_number": "A-101",
+          "title": "Level 1 Floor Plan",
+          "svg_path": "agent/fixtures/architecture/CPS24970/A-101.svg"
+        }
+      ],
+      "planset_pdf_path": null,
+      "sources": [
+        "agent/fixtures/architecture/CPS24970/program.json"
+      ],
+      "assumptions": [
+        "Design enrollment 450 and grades K-8 are fixture assumptions, not an agreed educational program."
+      ]
+    }
+  ]
+}

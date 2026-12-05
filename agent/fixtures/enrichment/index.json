@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-12-05T17:00:00Z",
+  "dataset_label": "FIXTURE",
+  "projects": [
+    {
+      "project_id": "CPS25051",
+      "summary": "Fixture note only: Madison Park is the district vocational high school in this test catalog. This is not an external news lookup and not a live enrichment file.",
+      "sources": [
+        {
+          "title": "Fixture note",
+          "path": "agent/fixtures/enrichment/index.json"
+        }
+      ]
+    }
+  ]
+}

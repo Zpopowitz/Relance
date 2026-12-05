@@ -1,0 +1,1337 @@
+{
+  "generated_at": "2026-12-05T17:00:00Z",
+  "dataset_label": "FIXTURE",
+  "budget_total_usd": 605000000,
+  "budget_source": "Hackathon planning figure of about $605 million. This file is agent/fixtures/projects.json, used only when output/projects.json is absent. Published BPS FY27 project budgets are in data/schools/PUBLIC_capital_plan_fy27.csv.",
+  "weights": {
+    "building_condition": 0.22,
+    "system_condition": 0.18,
+    "energy_use": 0.14,
+    "building_age": 0.12,
+    "fci": 0.14,
+    "educational_suitability": 0.12,
+    "enrollment_pressure": 0.08
+  },
+  "projects": [
+    {
+      "project_id": "CPS24970",
+      "project_name": "Mattahunt School",
+      "school_name": "Mattahunt Elementary",
+      "building_id": "BPS-003",
+      "neighborhood": "Mattapan",
+      "project_type": "major_renovation",
+      "needs_building_program": true,
+      "cost": {
+        "total_usd": 160000000,
+        "capital_plan_usd": 16000000,
+        "estimate_low_usd": 136000000,
+        "estimate_high_usd": 184000000,
+        "basis": "capital_plan_usd 16000000 is the published FY27 amount for CPS24970 in PUBLIC_capital_plan_fy27.csv. total_usd is an illustrative planning total in this fixture so the $605 million allocation has a cut line. It is not the published budget.",
+        "sources": [
+          "data/schools/PUBLIC_capital_plan_fy27.csv",
+          "agent/fixtures/projects.json"
+        ]
+      },
+      "risk": {
+        "score": 81.16,
+        "rank": 1,
+        "tier": "critical",
+        "factors": [
+          {
+            "key": "building_condition",
+            "label": "Building condition",
+            "weight": 0.22,
+            "raw_value": "fixture index 0.95",
+            "normalized": 0.95,
+            "contribution": 0.209,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.95 for building condition (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "system_condition",
+            "label": "System condition",
+            "weight": 0.18,
+            "raw_value": "fixture index 0.92",
+            "normalized": 0.92,
+            "contribution": 0.1656,
+            "source_file": "data/schools/SIMULATED_building_systems.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.92 for system condition (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          },
+          {
+            "key": "energy_use",
+            "label": "Energy use",
+            "weight": 0.14,
+            "raw_value": "fixture index 0.35",
+            "normalized": 0.35,
+            "contribution": 0.049,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.35 for energy use (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "building_age",
+            "label": "Building age",
+            "weight": 0.12,
+            "raw_value": "fixture index 0.90",
+            "normalized": 0.9,
+            "contribution": 0.108,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.90 for building age (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "fci",
+            "label": "Facility condition index",
+            "weight": 0.14,
+            "raw_value": "fixture index 0.88",
+            "normalized": 0.88,
+            "contribution": 0.1232,
+            "source_file": "data/schools/SIMULATED_building_attributes.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.88 for facility condition index (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          },
+          {
+            "key": "educational_suitability",
+            "label": "Educational suitability",
+            "weight": 0.12,
+            "raw_value": "fixture index 0.84",
+            "normalized": 0.84,
+            "contribution": 0.1008,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.84 for educational suitability (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "enrollment_pressure",
+            "label": "Enrollment pressure",
+            "weight": 0.08,
+            "raw_value": "fixture index 0.70",
+            "normalized": 0.7,
+            "contribution": 0.056,
+            "source_file": "data/schools/SIMULATED_enrollment_projection.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.70 for enrollment pressure (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          }
+        ]
+      },
+      "data_flags": [
+        "fixture",
+        "illustrative_total_usd",
+        "uses_simulated_inputs"
+      ],
+      "brief_path": "agent/fixtures/briefs/CPS24970.md"
+    },
+    {
+      "project_id": "CPS25395",
+      "project_name": "ARP 2024: Adams School Improvements",
+      "school_name": "Samuel Adams Elementary",
+      "building_id": "BPS-031",
+      "neighborhood": "East Boston",
+      "project_type": "systems_repair",
+      "needs_building_program": false,
+      "cost": {
+        "total_usd": 50000000,
+        "capital_plan_usd": 19996706,
+        "estimate_low_usd": 42500000,
+        "estimate_high_usd": 57500000,
+        "basis": "capital_plan_usd 19996706 is the published FY27 amount for CPS25395 in PUBLIC_capital_plan_fy27.csv. total_usd is an illustrative planning total in this fixture so the $605 million allocation has a cut line. It is not the published budget.",
+        "sources": [
+          "data/schools/PUBLIC_capital_plan_fy27.csv",
+          "agent/fixtures/projects.json"
+        ]
+      },
+      "risk": {
+        "score": 75.32,
+        "rank": 2,
+        "tier": "critical",
+        "factors": [
+          {
+            "key": "building_condition",
+            "label": "Building condition",
+            "weight": 0.22,
+            "raw_value": "fixture index 0.88",
+            "normalized": 0.88,
+            "contribution": 0.1936,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.88 for building condition (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "system_condition",
+            "label": "System condition",
+            "weight": 0.18,
+            "raw_value": "fixture index 0.75",
+            "normalized": 0.75,
+            "contribution": 0.135,
+            "source_file": "data/schools/SIMULATED_building_systems.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.75 for system condition (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          },
+          {
+            "key": "energy_use",
+            "label": "Energy use",
+            "weight": 0.14,
+            "raw_value": "fixture index 0.55",
+            "normalized": 0.55,
+            "contribution": 0.077,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.55 for energy use (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "building_age",
+            "label": "Building age",
+            "weight": 0.12,
+            "raw_value": "fixture index 0.92",
+            "normalized": 0.92,
+            "contribution": 0.1104,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.92 for building age (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "fci",
+            "label": "Facility condition index",
+            "weight": 0.14,
+            "raw_value": "fixture index 0.70",
+            "normalized": 0.7,
+            "contribution": 0.098,
+            "source_file": "data/schools/SIMULATED_building_attributes.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.70 for facility condition index (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          },
+          {
+            "key": "educational_suitability",
+            "label": "Educational suitability",
+            "weight": 0.12,
+            "raw_value": "fixture index 0.86",
+            "normalized": 0.86,
+            "contribution": 0.1032,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.86 for educational suitability (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "enrollment_pressure",
+            "label": "Enrollment pressure",
+            "weight": 0.08,
+            "raw_value": "fixture index 0.45",
+            "normalized": 0.45,
+            "contribution": 0.036,
+            "source_file": "data/schools/SIMULATED_enrollment_projection.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.45 for enrollment pressure (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          }
+        ]
+      },
+      "data_flags": [
+        "fixture",
+        "illustrative_total_usd",
+        "uses_simulated_inputs"
+      ],
+      "brief_path": "agent/fixtures/briefs/CPS25395.md"
+    },
+    {
+      "project_id": "CPS25051",
+      "project_name": "Madison Park Technical Vocational High School Design",
+      "school_name": "Madison Park Technical Vocational High School",
+      "building_id": "BPS-116",
+      "neighborhood": "Roxbury",
+      "project_type": "new_construction",
+      "needs_building_program": true,
+      "cost": {
+        "total_usd": 150000000,
+        "capital_plan_usd": 100000000,
+        "estimate_low_usd": 127500000,
+        "estimate_high_usd": 172500000,
+        "basis": "capital_plan_usd 100000000 is the published FY27 amount for CPS25051 in PUBLIC_capital_plan_fy27.csv. total_usd is an illustrative planning total in this fixture so the $605 million allocation has a cut line. It is not the published budget.",
+        "sources": [
+          "data/schools/PUBLIC_capital_plan_fy27.csv",
+          "agent/fixtures/projects.json"
+        ]
+      },
+      "risk": {
+        "score": 71.7,
+        "rank": 3,
+        "tier": "high",
+        "factors": [
+          {
+            "key": "building_condition",
+            "label": "Building condition",
+            "weight": 0.22,
+            "raw_value": "fixture index 0.72",
+            "normalized": 0.72,
+            "contribution": 0.1584,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.72 for building condition (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "system_condition",
+            "label": "System condition",
+            "weight": 0.18,
+            "raw_value": "fixture index 0.70",
+            "normalized": 0.7,
+            "contribution": 0.126,
+            "source_file": "data/schools/SIMULATED_building_systems.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.70 for system condition (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          },
+          {
+            "key": "energy_use",
+            "label": "Energy use",
+            "weight": 0.14,
+            "raw_value": "fixture index 0.93",
+            "normalized": 0.93,
+            "contribution": 0.1302,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.93 for energy use (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "building_age",
+            "label": "Building age",
+            "weight": 0.12,
+            "raw_value": "fixture index 0.55",
+            "normalized": 0.55,
+            "contribution": 0.066,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.55 for building age (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "fci",
+            "label": "Facility condition index",
+            "weight": 0.14,
+            "raw_value": "fixture index 0.66",
+            "normalized": 0.66,
+            "contribution": 0.0924,
+            "source_file": "data/schools/SIMULATED_building_attributes.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.66 for facility condition index (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          },
+          {
+            "key": "educational_suitability",
+            "label": "Educational suitability",
+            "weight": 0.12,
+            "raw_value": "fixture index 0.80",
+            "normalized": 0.8,
+            "contribution": 0.096,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.80 for educational suitability (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "enrollment_pressure",
+            "label": "Enrollment pressure",
+            "weight": 0.08,
+            "raw_value": "fixture index 0.60",
+            "normalized": 0.6,
+            "contribution": 0.048,
+            "source_file": "data/schools/SIMULATED_enrollment_projection.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.60 for enrollment pressure (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          }
+        ]
+      },
+      "data_flags": [
+        "fixture",
+        "illustrative_total_usd",
+        "uses_simulated_inputs"
+      ],
+      "brief_path": "agent/fixtures/briefs/CPS25051.md"
+    },
+    {
+      "project_id": "CPS25367",
+      "project_name": "Brighton High School",
+      "school_name": "Brighton High",
+      "building_id": "BPS-060",
+      "neighborhood": "Brighton",
+      "project_type": "major_renovation",
+      "needs_building_program": true,
+      "cost": {
+        "total_usd": 140000000,
+        "capital_plan_usd": 10000000,
+        "estimate_low_usd": 119000000,
+        "estimate_high_usd": 161000000,
+        "basis": "capital_plan_usd 10000000 is the published FY27 amount for CPS25367 in PUBLIC_capital_plan_fy27.csv. total_usd is an illustrative planning total in this fixture so the $605 million allocation has a cut line. It is not the published budget.",
+        "sources": [
+          "data/schools/PUBLIC_capital_plan_fy27.csv",
+          "agent/fixtures/projects.json"
+        ]
+      },
+      "risk": {
+        "score": 68.06,
+        "rank": 4,
+        "tier": "high",
+        "factors": [
+          {
+            "key": "building_condition",
+            "label": "Building condition",
+            "weight": 0.22,
+            "raw_value": "fixture index 0.78",
+            "normalized": 0.78,
+            "contribution": 0.1716,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.78 for building condition (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "system_condition",
+            "label": "System condition",
+            "weight": 0.18,
+            "raw_value": "fixture index 0.80",
+            "normalized": 0.8,
+            "contribution": 0.144,
+            "source_file": "data/schools/SIMULATED_building_systems.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.80 for system condition (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          },
+          {
+            "key": "energy_use",
+            "label": "Energy use",
+            "weight": 0.14,
+            "raw_value": "fixture index 0.25",
+            "normalized": 0.25,
+            "contribution": 0.035,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.25 for energy use (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "building_age",
+            "label": "Building age",
+            "weight": 0.12,
+            "raw_value": "fixture index 0.85",
+            "normalized": 0.85,
+            "contribution": 0.102,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.85 for building age (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "fci",
+            "label": "Facility condition index",
+            "weight": 0.14,
+            "raw_value": "fixture index 0.74",
+            "normalized": 0.74,
+            "contribution": 0.1036,
+            "source_file": "data/schools/SIMULATED_building_attributes.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.74 for facility condition index (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          },
+          {
+            "key": "educational_suitability",
+            "label": "Educational suitability",
+            "weight": 0.12,
+            "raw_value": "fixture index 0.77",
+            "normalized": 0.77,
+            "contribution": 0.0924,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.77 for educational suitability (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "enrollment_pressure",
+            "label": "Enrollment pressure",
+            "weight": 0.08,
+            "raw_value": "fixture index 0.40",
+            "normalized": 0.4,
+            "contribution": 0.032,
+            "source_file": "data/schools/SIMULATED_enrollment_projection.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.40 for enrollment pressure (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          }
+        ]
+      },
+      "data_flags": [
+        "fixture",
+        "illustrative_total_usd",
+        "uses_simulated_inputs"
+      ],
+      "brief_path": "agent/fixtures/briefs/CPS25367.md"
+    },
+    {
+      "project_id": "CPS25369",
+      "project_name": "South Boston Education Complex Renovation",
+      "school_name": "South Boston Education Complex",
+      "building_id": null,
+      "neighborhood": "South Boston",
+      "project_type": "major_renovation",
+      "needs_building_program": false,
+      "cost": {
+        "total_usd": 80000000,
+        "capital_plan_usd": 15000000,
+        "estimate_low_usd": 68000000,
+        "estimate_high_usd": 92000000,
+        "basis": "capital_plan_usd 15000000 is the published FY27 amount for CPS25369 in PUBLIC_capital_plan_fy27.csv. total_usd is an illustrative planning total in this fixture so the $605 million allocation has a cut line. It is not the published budget.",
+        "sources": [
+          "data/schools/PUBLIC_capital_plan_fy27.csv",
+          "agent/fixtures/projects.json"
+        ]
+      },
+      "risk": {
+        "score": 54.6,
+        "rank": 5,
+        "tier": "medium",
+        "factors": [
+          {
+            "key": "building_condition",
+            "label": "Building condition",
+            "weight": 0.22,
+            "raw_value": "fixture index 0.62",
+            "normalized": 0.62,
+            "contribution": 0.1364,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.62 for building condition (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "system_condition",
+            "label": "System condition",
+            "weight": 0.18,
+            "raw_value": "fixture index 0.58",
+            "normalized": 0.58,
+            "contribution": 0.1044,
+            "source_file": "data/schools/SIMULATED_building_systems.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.58 for system condition (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          },
+          {
+            "key": "energy_use",
+            "label": "Energy use",
+            "weight": 0.14,
+            "raw_value": "fixture index 0.48",
+            "normalized": 0.48,
+            "contribution": 0.0672,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.48 for energy use (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "building_age",
+            "label": "Building age",
+            "weight": 0.12,
+            "raw_value": "fixture index 0.55",
+            "normalized": 0.55,
+            "contribution": 0.066,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.55 for building age (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "fci",
+            "label": "Facility condition index",
+            "weight": 0.14,
+            "raw_value": "fixture index 0.60",
+            "normalized": 0.6,
+            "contribution": 0.084,
+            "source_file": "data/schools/SIMULATED_building_attributes.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.60 for facility condition index (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          },
+          {
+            "key": "educational_suitability",
+            "label": "Educational suitability",
+            "weight": 0.12,
+            "raw_value": "fixture index 0.50",
+            "normalized": 0.5,
+            "contribution": 0.06,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.50 for educational suitability (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "enrollment_pressure",
+            "label": "Enrollment pressure",
+            "weight": 0.08,
+            "raw_value": "fixture index 0.35",
+            "normalized": 0.35,
+            "contribution": 0.028,
+            "source_file": "data/schools/SIMULATED_enrollment_projection.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.35 for enrollment pressure (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          }
+        ]
+      },
+      "data_flags": [
+        "fixture",
+        "illustrative_total_usd",
+        "uses_simulated_inputs"
+      ],
+      "brief_path": "agent/fixtures/briefs/CPS25369.md"
+    },
+    {
+      "project_id": "CPS24887",
+      "project_name": "Blackstone School Renovation",
+      "school_name": "Blackstone Elementary",
+      "building_id": "BPS-079",
+      "neighborhood": "South End",
+      "project_type": "major_renovation",
+      "needs_building_program": false,
+      "cost": {
+        "total_usd": 90000000,
+        "capital_plan_usd": 500000,
+        "estimate_low_usd": 76500000,
+        "estimate_high_usd": 103500000,
+        "basis": "capital_plan_usd 500000 is the published FY27 amount for CPS24887 in PUBLIC_capital_plan_fy27.csv. total_usd is an illustrative planning total in this fixture so the $605 million allocation has a cut line. It is not the published budget.",
+        "sources": [
+          "data/schools/PUBLIC_capital_plan_fy27.csv",
+          "agent/fixtures/projects.json"
+        ]
+      },
+      "risk": {
+        "score": 54.16,
+        "rank": 6,
+        "tier": "medium",
+        "factors": [
+          {
+            "key": "building_condition",
+            "label": "Building condition",
+            "weight": 0.22,
+            "raw_value": "fixture index 0.40",
+            "normalized": 0.4,
+            "contribution": 0.088,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.40 for building condition (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "system_condition",
+            "label": "System condition",
+            "weight": 0.18,
+            "raw_value": "fixture index 0.45",
+            "normalized": 0.45,
+            "contribution": 0.081,
+            "source_file": "data/schools/SIMULATED_building_systems.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.45 for system condition (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          },
+          {
+            "key": "energy_use",
+            "label": "Energy use",
+            "weight": 0.14,
+            "raw_value": "fixture index 0.97",
+            "normalized": 0.97,
+            "contribution": 0.1358,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.97 for energy use (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "building_age",
+            "label": "Building age",
+            "weight": 0.12,
+            "raw_value": "fixture index 0.50",
+            "normalized": 0.5,
+            "contribution": 0.06,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.50 for building age (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "fci",
+            "label": "Facility condition index",
+            "weight": 0.14,
+            "raw_value": "fixture index 0.42",
+            "normalized": 0.42,
+            "contribution": 0.0588,
+            "source_file": "data/schools/SIMULATED_building_attributes.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.42 for facility condition index (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          },
+          {
+            "key": "educational_suitability",
+            "label": "Educational suitability",
+            "weight": 0.12,
+            "raw_value": "fixture index 0.55",
+            "normalized": 0.55,
+            "contribution": 0.066,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.55 for educational suitability (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "enrollment_pressure",
+            "label": "Enrollment pressure",
+            "weight": 0.08,
+            "raw_value": "fixture index 0.65",
+            "normalized": 0.65,
+            "contribution": 0.052,
+            "source_file": "data/schools/SIMULATED_enrollment_projection.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.65 for enrollment pressure (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          }
+        ]
+      },
+      "data_flags": [
+        "fixture",
+        "illustrative_total_usd",
+        "uses_simulated_inputs"
+      ],
+      "brief_path": "agent/fixtures/briefs/CPS24887.md"
+    },
+    {
+      "project_id": "CPS25043",
+      "project_name": "Mather School Envelope",
+      "school_name": "Mather Elementary",
+      "building_id": "BPS-055",
+      "neighborhood": "Dorchester",
+      "project_type": "systems_repair",
+      "needs_building_program": false,
+      "cost": {
+        "total_usd": 55000000,
+        "capital_plan_usd": 4420000,
+        "estimate_low_usd": 46750000,
+        "estimate_high_usd": 63250000,
+        "basis": "capital_plan_usd 4420000 is the published FY27 amount for CPS25043 in PUBLIC_capital_plan_fy27.csv. total_usd is an illustrative planning total in this fixture so the $605 million allocation has a cut line. It is not the published budget.",
+        "sources": [
+          "data/schools/PUBLIC_capital_plan_fy27.csv",
+          "agent/fixtures/projects.json"
+        ]
+      },
+      "risk": {
+        "score": 52.74,
+        "rank": 7,
+        "tier": "medium",
+        "factors": [
+          {
+            "key": "building_condition",
+            "label": "Building condition",
+            "weight": 0.22,
+            "raw_value": "fixture index 0.60",
+            "normalized": 0.6,
+            "contribution": 0.132,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.60 for building condition (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "system_condition",
+            "label": "System condition",
+            "weight": 0.18,
+            "raw_value": "fixture index 0.55",
+            "normalized": 0.55,
+            "contribution": 0.099,
+            "source_file": "data/schools/SIMULATED_building_systems.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.55 for system condition (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          },
+          {
+            "key": "energy_use",
+            "label": "Energy use",
+            "weight": 0.14,
+            "raw_value": "fixture index 0.22",
+            "normalized": 0.22,
+            "contribution": 0.0308,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.22 for energy use (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "building_age",
+            "label": "Building age",
+            "weight": 0.12,
+            "raw_value": "fixture index 0.95",
+            "normalized": 0.95,
+            "contribution": 0.114,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.95 for building age (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "fci",
+            "label": "Facility condition index",
+            "weight": 0.14,
+            "raw_value": "fixture index 0.50",
+            "normalized": 0.5,
+            "contribution": 0.07,
+            "source_file": "data/schools/SIMULATED_building_attributes.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.50 for facility condition index (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          },
+          {
+            "key": "educational_suitability",
+            "label": "Educational suitability",
+            "weight": 0.12,
+            "raw_value": "fixture index 0.48",
+            "normalized": 0.48,
+            "contribution": 0.0576,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.48 for educational suitability (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "enrollment_pressure",
+            "label": "Enrollment pressure",
+            "weight": 0.08,
+            "raw_value": "fixture index 0.30",
+            "normalized": 0.3,
+            "contribution": 0.024,
+            "source_file": "data/schools/SIMULATED_enrollment_projection.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.30 for enrollment pressure (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          }
+        ]
+      },
+      "data_flags": [
+        "fixture",
+        "illustrative_total_usd",
+        "uses_simulated_inputs"
+      ],
+      "brief_path": "agent/fixtures/briefs/CPS25043.md"
+    },
+    {
+      "project_id": "CPS25252",
+      "project_name": "Ruth Batson Academy",
+      "school_name": "Ruth Batson Academy",
+      "building_id": "BPS-110A",
+      "neighborhood": "Hyde Park",
+      "project_type": "other",
+      "needs_building_program": false,
+      "cost": {
+        "total_usd": 25000000,
+        "capital_plan_usd": 2500000,
+        "estimate_low_usd": 21250000,
+        "estimate_high_usd": 28750000,
+        "basis": "capital_plan_usd 2500000 is the published FY27 amount for CPS25252 in PUBLIC_capital_plan_fy27.csv. total_usd is an illustrative planning total in this fixture so the $605 million allocation has a cut line. It is not the published budget.",
+        "sources": [
+          "data/schools/PUBLIC_capital_plan_fy27.csv",
+          "agent/fixtures/projects.json"
+        ]
+      },
+      "risk": {
+        "score": 49.98,
+        "rank": 8,
+        "tier": "medium",
+        "factors": [
+          {
+            "key": "building_condition",
+            "label": "Building condition",
+            "weight": 0.22,
+            "raw_value": "fixture index 0.50",
+            "normalized": 0.5,
+            "contribution": 0.11,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.50 for building condition (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "system_condition",
+            "label": "System condition",
+            "weight": 0.18,
+            "raw_value": "fixture index 0.48",
+            "normalized": 0.48,
+            "contribution": 0.0864,
+            "source_file": "data/schools/SIMULATED_building_systems.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.48 for system condition (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          },
+          {
+            "key": "energy_use",
+            "label": "Energy use",
+            "weight": 0.14,
+            "raw_value": "fixture index 0.70",
+            "normalized": 0.7,
+            "contribution": 0.098,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.70 for energy use (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "building_age",
+            "label": "Building age",
+            "weight": 0.12,
+            "raw_value": "fixture index 0.40",
+            "normalized": 0.4,
+            "contribution": 0.048,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.40 for building age (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "fci",
+            "label": "Facility condition index",
+            "weight": 0.14,
+            "raw_value": "fixture index 0.45",
+            "normalized": 0.45,
+            "contribution": 0.063,
+            "source_file": "data/schools/SIMULATED_building_attributes.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.45 for facility condition index (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          },
+          {
+            "key": "educational_suitability",
+            "label": "Educational suitability",
+            "weight": 0.12,
+            "raw_value": "fixture index 0.42",
+            "normalized": 0.42,
+            "contribution": 0.0504,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.42 for educational suitability (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "enrollment_pressure",
+            "label": "Enrollment pressure",
+            "weight": 0.08,
+            "raw_value": "fixture index 0.55",
+            "normalized": 0.55,
+            "contribution": 0.044,
+            "source_file": "data/schools/SIMULATED_enrollment_projection.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.55 for enrollment pressure (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          }
+        ]
+      },
+      "data_flags": [
+        "fixture",
+        "illustrative_total_usd",
+        "uses_simulated_inputs"
+      ],
+      "brief_path": "agent/fixtures/briefs/CPS25252.md"
+    },
+    {
+      "project_id": "CPS25134",
+      "project_name": "Mel King Academy Design",
+      "school_name": "Melvin H. King South End Academy",
+      "building_id": "BPS-097",
+      "neighborhood": "South End",
+      "project_type": "other",
+      "needs_building_program": false,
+      "cost": {
+        "total_usd": 15000000,
+        "capital_plan_usd": 500000,
+        "estimate_low_usd": 12750000,
+        "estimate_high_usd": 17250000,
+        "basis": "capital_plan_usd 500000 is the published FY27 amount for CPS25134 in PUBLIC_capital_plan_fy27.csv. total_usd is an illustrative planning total in this fixture so the $605 million allocation has a cut line. It is not the published budget.",
+        "sources": [
+          "data/schools/PUBLIC_capital_plan_fy27.csv",
+          "agent/fixtures/projects.json"
+        ]
+      },
+      "risk": {
+        "score": 43.08,
+        "rank": 9,
+        "tier": "medium",
+        "factors": [
+          {
+            "key": "building_condition",
+            "label": "Building condition",
+            "weight": 0.22,
+            "raw_value": "fixture index 0.44",
+            "normalized": 0.44,
+            "contribution": 0.0968,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.44 for building condition (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "system_condition",
+            "label": "System condition",
+            "weight": 0.18,
+            "raw_value": "fixture index 0.38",
+            "normalized": 0.38,
+            "contribution": 0.0684,
+            "source_file": "data/schools/SIMULATED_building_systems.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.38 for system condition (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          },
+          {
+            "key": "energy_use",
+            "label": "Energy use",
+            "weight": 0.14,
+            "raw_value": "fixture index 0.52",
+            "normalized": 0.52,
+            "contribution": 0.0728,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.52 for energy use (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "building_age",
+            "label": "Building age",
+            "weight": 0.12,
+            "raw_value": "fixture index 0.60",
+            "normalized": 0.6,
+            "contribution": 0.072,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.60 for building age (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "fci",
+            "label": "Facility condition index",
+            "weight": 0.14,
+            "raw_value": "fixture index 0.36",
+            "normalized": 0.36,
+            "contribution": 0.0504,
+            "source_file": "data/schools/SIMULATED_building_attributes.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.36 for facility condition index (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          },
+          {
+            "key": "educational_suitability",
+            "label": "Educational suitability",
+            "weight": 0.12,
+            "raw_value": "fixture index 0.40",
+            "normalized": 0.4,
+            "contribution": 0.048,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.40 for educational suitability (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "enrollment_pressure",
+            "label": "Enrollment pressure",
+            "weight": 0.08,
+            "raw_value": "fixture index 0.28",
+            "normalized": 0.28,
+            "contribution": 0.0224,
+            "source_file": "data/schools/SIMULATED_enrollment_projection.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.28 for enrollment pressure (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          }
+        ]
+      },
+      "data_flags": [
+        "fixture",
+        "illustrative_total_usd",
+        "uses_simulated_inputs"
+      ],
+      "brief_path": "agent/fixtures/briefs/CPS25134.md"
+    },
+    {
+      "project_id": "CPS25056",
+      "project_name": "Kennedy Academy Envelope",
+      "school_name": "Edward M. Kennedy Academy for Health Careers",
+      "building_id": "BPS-010",
+      "neighborhood": "Fenway",
+      "project_type": "systems_repair",
+      "needs_building_program": false,
+      "cost": {
+        "total_usd": 20000000,
+        "capital_plan_usd": 1892212,
+        "estimate_low_usd": 17000000,
+        "estimate_high_usd": 23000000,
+        "basis": "capital_plan_usd 1892212 is the published FY27 amount for CPS25056 in PUBLIC_capital_plan_fy27.csv. total_usd is an illustrative planning total in this fixture so the $605 million allocation has a cut line. It is not the published budget.",
+        "sources": [
+          "data/schools/PUBLIC_capital_plan_fy27.csv",
+          "agent/fixtures/projects.json"
+        ]
+      },
+      "risk": {
+        "score": 35.14,
+        "rank": 10,
+        "tier": "medium",
+        "factors": [
+          {
+            "key": "building_condition",
+            "label": "Building condition",
+            "weight": 0.22,
+            "raw_value": "fixture index 0.35",
+            "normalized": 0.35,
+            "contribution": 0.077,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.35 for building condition (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "system_condition",
+            "label": "System condition",
+            "weight": 0.18,
+            "raw_value": "fixture index 0.40",
+            "normalized": 0.4,
+            "contribution": 0.072,
+            "source_file": "data/schools/SIMULATED_building_systems.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.40 for system condition (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          },
+          {
+            "key": "energy_use",
+            "label": "Energy use",
+            "weight": 0.14,
+            "raw_value": "fixture index 0.15",
+            "normalized": 0.15,
+            "contribution": 0.021,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.15 for energy use (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "building_age",
+            "label": "Building age",
+            "weight": 0.12,
+            "raw_value": "fixture index 0.70",
+            "normalized": 0.7,
+            "contribution": 0.084,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.70 for building age (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "fci",
+            "label": "Facility condition index",
+            "weight": 0.14,
+            "raw_value": "fixture index 0.33",
+            "normalized": 0.33,
+            "contribution": 0.0462,
+            "source_file": "data/schools/SIMULATED_building_attributes.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.33 for facility condition index (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          },
+          {
+            "key": "educational_suitability",
+            "label": "Educational suitability",
+            "weight": 0.12,
+            "raw_value": "fixture index 0.36",
+            "normalized": 0.36,
+            "contribution": 0.0432,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.36 for educational suitability (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "enrollment_pressure",
+            "label": "Enrollment pressure",
+            "weight": 0.08,
+            "raw_value": "fixture index 0.10",
+            "normalized": 0.1,
+            "contribution": 0.008,
+            "source_file": "data/schools/SIMULATED_enrollment_projection.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.10 for enrollment pressure (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          }
+        ]
+      },
+      "data_flags": [
+        "fixture",
+        "illustrative_total_usd",
+        "uses_simulated_inputs"
+      ],
+      "brief_path": "agent/fixtures/briefs/CPS25056.md"
+    },
+    {
+      "project_id": "CPS25370",
+      "project_name": "Frederick School Renovation",
+      "school_name": "Lilla G. Frederick Middle",
+      "building_id": "BPS-062",
+      "neighborhood": "Dorchester",
+      "project_type": "major_renovation",
+      "needs_building_program": false,
+      "cost": {
+        "total_usd": 40000000,
+        "capital_plan_usd": 5280000,
+        "estimate_low_usd": 34000000,
+        "estimate_high_usd": 46000000,
+        "basis": "capital_plan_usd 5280000 is the published FY27 amount for CPS25370 in PUBLIC_capital_plan_fy27.csv. total_usd is an illustrative planning total in this fixture so the $605 million allocation has a cut line. It is not the published budget.",
+        "sources": [
+          "data/schools/PUBLIC_capital_plan_fy27.csv",
+          "agent/fixtures/projects.json"
+        ]
+      },
+      "risk": {
+        "score": 30.78,
+        "rank": 11,
+        "tier": "low",
+        "factors": [
+          {
+            "key": "building_condition",
+            "label": "Building condition",
+            "weight": 0.22,
+            "raw_value": "fixture index 0.30",
+            "normalized": 0.3,
+            "contribution": 0.066,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.30 for building condition (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "system_condition",
+            "label": "System condition",
+            "weight": 0.18,
+            "raw_value": "fixture index 0.35",
+            "normalized": 0.35,
+            "contribution": 0.063,
+            "source_file": "data/schools/SIMULATED_building_systems.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.35 for system condition (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          },
+          {
+            "key": "energy_use",
+            "label": "Energy use",
+            "weight": 0.14,
+            "raw_value": "fixture index 0.40",
+            "normalized": 0.4,
+            "contribution": 0.056,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.40 for energy use (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "building_age",
+            "label": "Building age",
+            "weight": 0.12,
+            "raw_value": "fixture index 0.20",
+            "normalized": 0.2,
+            "contribution": 0.024,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.20 for building age (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "fci",
+            "label": "Facility condition index",
+            "weight": 0.14,
+            "raw_value": "fixture index 0.28",
+            "normalized": 0.28,
+            "contribution": 0.0392,
+            "source_file": "data/schools/SIMULATED_building_attributes.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.28 for facility condition index (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          },
+          {
+            "key": "educational_suitability",
+            "label": "Educational suitability",
+            "weight": 0.12,
+            "raw_value": "fixture index 0.33",
+            "normalized": 0.33,
+            "contribution": 0.0396,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.33 for educational suitability (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "enrollment_pressure",
+            "label": "Enrollment pressure",
+            "weight": 0.08,
+            "raw_value": "fixture index 0.25",
+            "normalized": 0.25,
+            "contribution": 0.02,
+            "source_file": "data/schools/SIMULATED_enrollment_projection.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.25 for enrollment pressure (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          }
+        ]
+      },
+      "data_flags": [
+        "fixture",
+        "illustrative_total_usd",
+        "uses_simulated_inputs"
+      ],
+      "brief_path": "agent/fixtures/briefs/CPS25370.md"
+    },
+    {
+      "project_id": "CPS25399",
+      "project_name": "ARP 2025: Roof and Heat Pumps at 3 Schools",
+      "school_name": "Orchard Gardens K-8",
+      "building_id": "BPS-127",
+      "neighborhood": "Roxbury",
+      "project_type": "systems_repair",
+      "needs_building_program": false,
+      "cost": {
+        "total_usd": 30000000,
+        "capital_plan_usd": 1100000,
+        "estimate_low_usd": 25500000,
+        "estimate_high_usd": 34500000,
+        "basis": "capital_plan_usd 1100000 is the published FY27 amount for CPS25399 in PUBLIC_capital_plan_fy27.csv. total_usd is an illustrative planning total in this fixture so the $605 million allocation has a cut line. It is not the published budget.",
+        "sources": [
+          "data/schools/PUBLIC_capital_plan_fy27.csv",
+          "agent/fixtures/projects.json"
+        ]
+      },
+      "risk": {
+        "score": 27.48,
+        "rank": 12,
+        "tier": "low",
+        "factors": [
+          {
+            "key": "building_condition",
+            "label": "Building condition",
+            "weight": 0.22,
+            "raw_value": "fixture index 0.20",
+            "normalized": 0.2,
+            "contribution": 0.044,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.20 for building condition (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "system_condition",
+            "label": "System condition",
+            "weight": 0.18,
+            "raw_value": "fixture index 0.22",
+            "normalized": 0.22,
+            "contribution": 0.0396,
+            "source_file": "data/schools/SIMULATED_building_systems.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.22 for system condition (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          },
+          {
+            "key": "energy_use",
+            "label": "Energy use",
+            "weight": 0.14,
+            "raw_value": "fixture index 0.60",
+            "normalized": 0.6,
+            "contribution": 0.084,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.60 for energy use (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "building_age",
+            "label": "Building age",
+            "weight": 0.12,
+            "raw_value": "fixture index 0.25",
+            "normalized": 0.25,
+            "contribution": 0.03,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.25 for building age (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "fci",
+            "label": "Facility condition index",
+            "weight": 0.14,
+            "raw_value": "fixture index 0.18",
+            "normalized": 0.18,
+            "contribution": 0.0252,
+            "source_file": "data/schools/SIMULATED_building_attributes.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.18 for facility condition index (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          },
+          {
+            "key": "educational_suitability",
+            "label": "Educational suitability",
+            "weight": 0.12,
+            "raw_value": "fixture index 0.30",
+            "normalized": 0.3,
+            "contribution": 0.036,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Fixture risk index 0.30 for educational suitability (higher means more risk). This is not a live measurement."
+          },
+          {
+            "key": "enrollment_pressure",
+            "label": "Enrollment pressure",
+            "weight": 0.08,
+            "raw_value": "fixture index 0.20",
+            "normalized": 0.2,
+            "contribution": 0.016,
+            "source_file": "data/schools/SIMULATED_enrollment_projection.csv",
+            "source_is_simulated": true,
+            "explanation": "Fixture risk index 0.20 for enrollment pressure (higher means more risk). This is not a live measurement. The source file is simulated data, not an inspection."
+          }
+        ]
+      },
+      "data_flags": [
+        "fixture",
+        "illustrative_total_usd",
+        "uses_simulated_inputs"
+      ],
+      "brief_path": "agent/fixtures/briefs/CPS25399.md"
+    }
+  ]
+}

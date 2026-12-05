@@ -1,0 +1,12 @@
+.env
+drafts/*
+!drafts/.gitkeep
+logs/*
+!logs/.gitkeep
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# The repo root ignores .env.* which would also hide this example.
+!.env.example
