@@ -57,7 +57,7 @@ def stadium_note(projects: list[dict]) -> str:
         f"White Stadium (CPS25133) ranks {stadium['risk']['rank']} of {len(projects)} "
         f"because of its cost of waiting, not because of building condition. "
         f"The stadium is not in the 141-building inventory, so condition and systems use the district median. "
-        f"What puts it first is the size of the line ({usd(stadium['cost']['total_usd'])}) and the cost of delay."
+        f"What keeps the score high is the size of the line ({usd(stadium['cost']['total_usd'])}) and the cost of delay."
         f"{delay_bit}"
     )
 
@@ -138,6 +138,53 @@ def render_brief(project: dict, status: str, item: dict, total_projects: int, st
     if project.get("cost_of_delay_3yr_rank"):
         extra_lines.append(f"| Rank on 3-year cost of waiting | {project['cost_of_delay_3yr_rank']} of {total_projects} |")
     extra_cost_rows = "\n".join(extra_lines)
+    berdo_dollars = project.get("berdo_acp_usd_annual")
+    if berdo_dollars is None:
+        berdo_line = (
+            "BERDO: no annual alternative-compliance figure is tied to this project. "
+            "Where the factor is missing it is left out of the score and the weights are renormalized. It is not entered as zero."
+        )
+    else:
+        campus = " The figure is a campus payment where the BERDO row is shared, and each property is counted once." if project.get("berdo_payment_is_campus") else ""
+        count = project.get("berdo_property_count") or 1
+        scope = f" across {count} properties, each BERDO property counted once," if count > 1 else ""
+        berdo_line = (
+            f"BERDO: about {usd(int(berdo_dollars))} a year{scope} if 2023 emissions stay in place "
+            f"when the first Education standard applies. This is a screening estimate, not an invoice.{campus}"
+        )
+    display = project.get("display") or {}
+    heat = display.get("heat_afternoon_heat_index_f")
+    meters = display.get("mbta_nearest_rapid_transit_m")
+    stop = display.get("mbta_nearest_rapid_transit_stop")
+    line = display.get("mbta_nearest_rapid_transit_line")
+    if heat is None and meters is None:
+        place_line = "Heat index and transit distance are not on this card because the project has no building pin. Neither field has a score weight."
+    else:
+        heat_bit = f"Afternoon heat index at the pin: {heat}°F." if heat is not None else "Afternoon heat index is not on the pin."
+        if meters is not None and stop:
+            transit_bit = f"Transit: {int(round(float(meters)))} m to {stop} ({line}), straight-line."
+        elif meters is not None:
+            transit_bit = f"Transit: {int(round(float(meters)))} m to the nearest rapid-transit stop, straight-line."
+        else:
+            transit_bit = "Transit distance is not on the pin."
+        place_line = f"{heat_bit} {transit_bit} Display only. No weight. A hot tract and a long walk are not, by themselves, a more failing building."
+    stability = project.get("rank_stability") or {}
+    if stability:
+        pct_funded = stability["pct_funded"]
+        if pct_funded >= 90:
+            band = "It is in the robust funded set (funded in at least 90 percent of draws)."
+        elif pct_funded >= 10:
+            band = "It is a swing project: funded in between 10 and 90 percent of draws."
+        else:
+            band = "It is funded in fewer than 10 percent of draws."
+        stability_line = (
+            f"Across 2,000 seeded draws, each weight moves by up to 25 percent and then the weights are scaled "
+            f"back to 1, and each simulated factor moves by up to 10 percent. This project's rank runs from "
+            f"{stability['p10_rank']} to {stability['p90_rank']} (median {stability['median_rank']}; rank 1 is highest risk). "
+            f"It is in the top 10 in {stability['pct_in_top10']} percent of draws and funded in {pct_funded} percent. {band}"
+        )
+    else:
+        stability_line = "Rank stability was not computed for this run."
     sources = "\n".join(f"- `{path}`" for path in cost["sources"])
     flags = "\n".join(f"- {flag}" for flag in project["data_flags"]) or "- None."
     factor_sources = "\n".join(
@@ -150,6 +197,14 @@ def render_brief(project: dict, status: str, item: dict, total_projects: int, st
 Requires human sign-off.
 
 {stadium_line}
+
+{berdo_line}
+
+{place_line}
+
+## How stable is this ranking?
+
+{stability_line}
 
 ## What it is
 
@@ -230,7 +285,9 @@ def render_methodology(projects: list[dict], allocation: dict, meta: dict, budge
         deferred_rows.append(
             f"| {item['rank']} | {item['project_id']} | {project['project_name']} | {usd(item['amount_usd'])} | {item['reason']} |"
         )
-    weight_by_key = {factor["key"]: factor["weight"] for factor in projects[0]["risk"]["factors"]}
+    weight_by_key = {key: value for key, value in (meta.get("weights") or {}).items()}
+    if not weight_by_key:
+        weight_by_key = {factor["key"]: factor["weight"] for factor in projects[0]["risk"]["factors"]}
 
     def wp(key: str) -> str:
         value = weight_by_key.get(key)
@@ -239,6 +296,14 @@ def render_methodology(projects: list[dict], allocation: dict, meta: dict, budge
         return f"{float(value) * 100:.1f}%"
 
     stadium_line = stadium_note(projects)
+    robust_lines = "\n".join(
+        f"- {item['project_id']} (base rank {item['base_rank']}, funded in {item['pct_funded']} percent of draws, median rank {item['median_rank']})"
+        for item in allocation.get("robust_funded") or []
+    ) or "- None."
+    swing_lines = "\n".join(
+        f"- {item['project_id']} (base rank {item['base_rank']}, funded in {item['pct_funded']} percent of draws, median rank {item['median_rank']})"
+        for item in allocation.get("swing_projects") or []
+    ) or "- None."
     if "cost_of_delay_3yr" in weight_by_key:
         delay_row = (
             f"| Cost of waiting 3 years | {wp('cost_of_delay_3yr')} | "
@@ -314,7 +379,14 @@ This run: {tiers['critical']} critical, {tiers['high']} high, {tiers['medium']} 
 | Equity | {wp('equity_need')} | A higher share of low-income students in SY2026. The share itself is the 0–1 score | `data/schools/DERIVED_school_buildings.csv` | No. The figure is the DESE low-income share carried on the building table. Labels use the BuildBPS name, because Kenny (BPS-037) and UP Academy Holland (BPS-121) share the DESE name Holland Elementary. |
 | Cost uncertainty | {wp('cost_uncertainty')} | The published budget for this project number has swung widely across FY24–FY27. The score is (high − low) / high. A project that exists only in FY27 is set to 0.30 | FY24, FY25, and FY26 files in `data/schools/capital_plan_history/`, compared with `PUBLIC_capital_plan_fy27.csv` | No. These are the city's published plans. |
 | Energy intensity | {wp('energy_intensity')} | Higher site energy use in 2023. 50 kBtu per square foot is the bottom of the scale and 120 is the top | `data/schools/DERIVED_school_buildings.csv` | No. The intensity is the BERDO 2023 figure joined onto the building table. Some buildings share one copied BERDO total (Madison Park with the O'Bryant, Muñoz with Mission Hill, the two West Roxbury records). The column `GHG_MTCO2E_2023` is kilograms, not metric tons, and it is not used in this score. |
+| BERDO emissions over the next standard | {wp('berdo_emissions_gap')} | 2023 emissions intensity above the next Education standard that applies. A gap of 4 kg per square foot is the top of the scale. | `output/enrichment/buildings_enrichment.json` | No. Public BERDO reports. The annual dollar figure on each brief is the screening payment, not part of the score. |
+| Flood exposure at the building point | {wp('flood_exposure')} | 0 outside the mapped floods, 1 first reached in the 2070s, 2 in the 2050s, 3 in the 2030s flood or a FEMA special flood hazard area. | `output/enrichment/buildings_enrichment.json` | No. Climate Ready Boston and FEMA. |
+| High-needs share, who bears a delay | {wp('deferral_equity')} | Share of students who are low income, English learners, or students with disabilities. This is who bears a delay. It is not a defect in the building. | `output/enrichment/buildings_enrichment.json` | No. DESE 2025-26 high-needs share. Census tract poverty is not used when the school rate is missing. |
 {delay_row}
+
+The facility factors above are 68 percent of the default score, rescaled so they keep the same relative size. Building condition remains the largest single weight. BERDO, flood, and high-needs are the other 32 percent (0.12, 0.10, and 0.10). If a matched building is missing one of those three, that factor is left out and only those three weights are renormalized. The 68 percent block stays put. A project with no building (cameras, the repair reserve, drinking water, pools, technology, capital maintenance, preK expansion, White Stadium, the Dorchester field house, the Roxbury study with no site) leaves all three out and renormalizes the facility weights to 1. A missing reading is never stored as zero.
+
+For a project with more than one matched building, `building_id` is the campus primary when one was already set, otherwise the largest building by floor area, so the map has one pin. The three enrichment factors use the **maximum** across those buildings, so the worst site is not averaged away. The annual BERDO dollars on the brief add each BERDO property once. Heat index and distance to rapid transit are on the project as display fields only. They have no weight: nearly every building is in a hot tract, and a long walk is not itself a failing building.
 
 {delay_note}
 
@@ -350,6 +422,20 @@ Result against the **{usd(allocation['budget_total_usd'])}** envelope:
 - **Cut line:** the first deferred project is risk rank {allocation['cut_line_rank']}. Projects below that rank are still funded when their planning cost fits in what remains. The reason on each deferred row says how much was left.
 
 {stadium_line}
+
+## How stable is this ranking?
+
+The published rank is one draw with the default weights. Around it, the pipeline reruns the score and the same skip-if-it-does-not-fit allocation **2,000** times with seed **20261205**. Each weight is multiplied by a uniform number between 0.75 and 1.25, then the weights are scaled so they still sum to 1. Each simulated factor's 0–1 value is multiplied by a uniform number between 0.90 and 1.10 and kept inside 0 to 1. Public factors do not move. Rank 1 stays the highest risk, so a p10 rank is the more urgent end of that project's draws and a p90 rank is the less urgent end.
+
+A project is **robust funded** when it is funded in at least 90 percent of draws. It is a **swing project** when it is funded in 10 to 90 percent of draws. Those lists are `robust_funded` and `swing_projects` in `output/allocation.json`. Each project also stores `rank_stability` with p10, median, and p90 rank, plus the percent of draws in the top 10 and the percent funded.
+
+Robust funded:
+
+{robust_lines}
+
+Swing projects:
+
+{swing_lines}
 
 ### Why each deferred project is deferred
 

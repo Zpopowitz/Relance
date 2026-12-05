@@ -15,6 +15,7 @@ from __future__ import annotations
 import csv
 import json
 import math
+import random
 import re
 import sys
 from collections import defaultdict
@@ -50,6 +51,9 @@ LABELS = {
     "cost_uncertainty": "Cost uncertainty in the capital plan",
     "equity_need": "Equity: share of low-income students",
     "cost_of_delay_3yr": "Cost of waiting 3 years",
+    "berdo_emissions_gap": "BERDO emissions over the next standard",
+    "flood_exposure": "Flood exposure at the building point",
+    "deferral_equity": "High-needs share, cost of deferring this school",
 }
 FACTOR_SOURCE = {
     "building_condition": f"{SRC}/DERIVED_school_buildings.csv",
@@ -943,13 +947,22 @@ def neighborhood_for(catalog_row: dict, buildings: dict[str, dict]) -> str | Non
     return None
 
 
-def building_id_for(catalog_row: dict) -> str | None:
+def building_id_for(catalog_row: dict, buildings: dict[str, dict]) -> str | None:
+    """One pin per project. Several sites keep every id in building_ids.
+
+    A catalog primary (Shaw-Taylor, West Roxbury) stays the pin. Otherwise the pin is
+    the matched building with the most floor area. District-wide programs with no
+    matched building stay null. Enrichment scores use the max across building_ids.
+    """
     primary = catalog_row.get("primary_building_id")
     if primary:
         return primary
-    if len(catalog_row["buildings"]) == 1:
-        return catalog_row["buildings"][0]
-    return None
+    bids = catalog_row["buildings"]
+    if not bids:
+        return None
+    if len(bids) == 1:
+        return bids[0]
+    return max(bids, key=lambda bid: ((buildings[bid].get("gsf") or 0), bid))
 
 
 def choose_factor(key: str, scored: list[tuple[dict, dict]], pools: dict, flags: list[str]) -> dict:
@@ -1032,16 +1045,34 @@ def tier_for(score: Decimal) -> str:
     return "low"
 
 
-def weights_for(include_delay: bool) -> dict[str, Decimal]:
-    """Eight facility factors, plus cost-of-waiting at 10% when the cost model is present.
+EXTERNAL_WEIGHTS: dict[str, Decimal] = {
+    "berdo_emissions_gap": Decimal("0.12"),
+    "flood_exposure": Decimal("0.10"),
+    "deferral_equity": Decimal("0.10"),
+}
+FACILITY_SHARE = Decimal("0.68")
+ENRICH_SOURCE = "output/enrichment/buildings_enrichment.json"
 
-    The original eight are scaled by 0.9 so they keep the same relative importance and the
-    full set still sums to 1. Allocation does not use this factor's dollars.
+
+def weights_for(include_delay: bool, include_enrichment: bool) -> dict[str, Decimal]:
+    """Facility factors keep their relative size. Enrichment is a 0.32 block on top.
+
+    With the cost model, the original eight are scaled by 0.9 and cost-of-waiting is 0.10,
+    so that set sums to 1. Enrichment then multiplies that whole set by 0.68 and adds
+    BERDO 0.12, flood 0.10, and high-needs 0.10. Building condition stays the largest
+    single weight. A project that lacks an enrichment reading drops that factor and
+    renormalizes only the 0.32 block. A project with no building drops all three and
+    renormalizes the facility block to 1. Missing is never stored as zero.
     """
-    if not include_delay:
-        return dict(WEIGHTS)
-    scaled = {key: value * Decimal("0.9") for key, value in WEIGHTS.items()}
-    scaled["cost_of_delay_3yr"] = Decimal("0.10")
+    if include_delay:
+        scaled = {key: value * Decimal("0.9") for key, value in WEIGHTS.items()}
+        scaled["cost_of_delay_3yr"] = Decimal("0.10")
+    else:
+        scaled = dict(WEIGHTS)
+    if not include_enrichment:
+        return scaled
+    scaled = {key: value * FACILITY_SHARE for key, value in scaled.items()}
+    scaled.update(EXTERNAL_WEIGHTS)
     return scaled
 
 
@@ -1056,6 +1087,239 @@ def load_cost_model() -> dict | None:
     payload = json.loads(path.read_text(encoding="utf-8"))
     by_id = {row["project_id"]: row for row in payload["projects"]}
     return {"by_id": by_id, "generated_at": payload.get("generated_at"), "path": str(path)}
+
+
+def load_enrichment() -> dict | None:
+    path = ROOT / "output" / "enrichment" / "buildings_enrichment.json"
+    if not path.exists():
+        print("output/enrichment/buildings_enrichment.json is missing. Enrichment factors are omitted.")
+        return None
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    urls = {item["key"]: item.get("source_url") or "" for item in payload.get("indicators", [])}
+    by_id = {row["building_id"]: row for row in payload["buildings"]}
+    return {"by_id": by_id, "urls": urls}
+
+
+def _shared_berdo(flags: list) -> bool:
+    return any("berdo_record_shared_with" in str(flag) for flag in flags)
+
+
+def _berdo_sentence(name: str, bid: str, values: dict, flags: list, url: str) -> str:
+    dollars = values.get("berdo_acp_usd_annual_first_standard")
+    period = values.get("berdo_first_standard_period") or "next"
+    amount = f"${int(dollars):,}" if dollars is not None else "an unpriced amount"
+    campus = ", and that dollar figure is the whole campus payment rather than this building alone" if _shared_berdo(flags) else ""
+    return (
+        f"At its 2023 emissions, {name} ({bid}) would owe about {amount} a year in BERDO alternative "
+        f"compliance payments once the {period} Education standard applies, if the building and the "
+        f"emissions factors stay as they are{campus}, from {url}."
+    )
+
+
+def _flood_sentence(name: str, bid: str, values: dict, url: str) -> str:
+    ordinal = values.get("flood_exposure_ordinal")
+    earliest = values.get("crb_earliest_1pct_flood")
+    scenario = {
+        "2030s_9in_1pct": "Climate Ready Boston 9-inch (2030s) 1% flood",
+        "2050s_21in_1pct": "Climate Ready Boston 21-inch (2050s) 1% flood",
+        "2070s_36in_1pct": "Climate Ready Boston 36-inch (2070s) 1% flood",
+    }.get(earliest, earliest or "a published city flood layer")
+    if values.get("fema_in_sfha") == 1:
+        scenario = f"FEMA special flood hazard area ({values.get('fema_flood_zone') or 'SFHA'})"
+    if ordinal == 0:
+        return (
+            f"For {name} ({bid}), this building point is outside the FEMA special flood hazard area and "
+            f"outside the Climate Ready Boston 2030s, 2050s, and 2070s flood layers, from {url}."
+        )
+    return (
+        f"For {name} ({bid}), this building point is inside the {scenario} published by the city, "
+        f"so a long-lived renovation should show how flood risk is being designed for, from {url}."
+    )
+
+
+def _equity_sentence(name: str, bid: str, pct: float, url: str) -> str:
+    return (
+        f"For {name} ({bid}), {pct:.1f} percent of students are high-needs in the 2025-26 DESE count, "
+        f"which is who bears a delay, not a defect in the building, from {url}."
+    )
+
+
+def _scale_factor_weights(project: dict, multiplier: Decimal) -> None:
+    for factor in project["risk"]["factors"]:
+        factor["weight"] = factor["weight"] * multiplier
+        factor["contribution"] = (factor["weight"] * factor["normalized"] * Decimal(100)).quantize(
+            Decimal("0.01"), rounding=ROUND_HALF_UP
+        )
+
+
+def _append_enrichment_factor(project: dict, key: str, weight: Decimal, scored: dict) -> None:
+    norm = q4(scored["normalized"])
+    project["risk"]["factors"].append(
+        {
+            "key": key,
+            "label": LABELS[key],
+            "weight": weight,
+            "raw_value": scored["raw_value"],
+            "normalized": norm,
+            "contribution": (weight * norm * Decimal(100)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP),
+            "source_file": ENRICH_SOURCE,
+            "source_is_simulated": False,
+            "explanation": scored["explanation"],
+        }
+    )
+
+
+def _max_enrichment(key: str, bids: list[str], by_id: dict, urls: dict, buildings: dict) -> dict | None:
+    best = None
+    usable = 0
+    for bid in bids:
+        row = by_id.get(bid)
+        if row is None:
+            continue
+        values = row["values"]
+        name = buildings.get(bid, {}).get("name") or row.get("school_name") or bid
+        flags = row.get("flags") or []
+        if key == "berdo_emissions_gap":
+            gap = values.get("berdo_gap_vs_first_standard_kgco2e_sf")
+            if gap is None:
+                continue
+            normalized = clamp(float(gap) / 4.0)
+            scored = {
+                "normalized": normalized,
+                "raw_value": f"{float(gap):.2f} kgCO2e/sf",
+                "explanation": _berdo_sentence(name, bid, values, flags, urls.get("berdo_gap_vs_first_standard_kgco2e_sf", "")),
+            }
+        elif key == "flood_exposure":
+            ordinal = values.get("flood_exposure_ordinal")
+            if ordinal is None:
+                continue
+            normalized = clamp(float(ordinal) / 3.0)
+            scored = {
+                "normalized": normalized,
+                "raw_value": int(ordinal),
+                "explanation": _flood_sentence(name, bid, values, urls.get("flood_exposure_ordinal", "")),
+            }
+        elif key == "deferral_equity":
+            pct = values.get("dese_high_needs_pct")
+            if pct is None:
+                continue
+            normalized = clamp(float(pct) / 100.0)
+            scored = {
+                "normalized": normalized,
+                "raw_value": f"{float(pct):.1f}% high-needs",
+                "explanation": _equity_sentence(name, bid, float(pct), urls.get("dese_high_needs_pct", "")),
+            }
+        else:
+            continue
+        usable += 1
+        scored["bid"] = bid
+        scored["name"] = name
+        if best is None or scored["normalized"] > best["normalized"] or (
+            scored["normalized"] == best["normalized"] and bid > best["bid"]
+        ):
+            best = scored
+    if best is None:
+        return None
+    if len(bids) > 1:
+        best["explanation"] = (
+            f"Among {len(bids)} matched buildings, the highest reading is {best['name']} ({best['bid']}): "
+            + best["explanation"][0].lower()
+            + best["explanation"][1:]
+        )
+    return best
+
+
+def _berdo_dollars(bids: list[str], by_id: dict) -> tuple[int | None, bool, int]:
+    seen: set[str] = set()
+    total = 0
+    shared = False
+    found = False
+    for bid in bids:
+        row = by_id.get(bid)
+        if row is None:
+            continue
+        values = row["values"]
+        if _shared_berdo(row.get("flags") or []):
+            shared = True
+        amount = values.get("berdo_acp_usd_annual_first_standard")
+        if amount is None:
+            continue
+        property_key = values.get("berdo_property_key") or bid
+        if property_key in seen:
+            continue
+        seen.add(property_key)
+        total += int(amount)
+        found = True
+    if not found:
+        return None, shared, 0
+    return total, shared, len(seen)
+
+
+def _display_from_building(bid: str | None, by_id: dict) -> dict:
+    empty = {
+        "heat_afternoon_heat_index_f": None,
+        "mbta_nearest_rapid_transit_m": None,
+        "mbta_nearest_rapid_transit_stop": None,
+        "mbta_nearest_rapid_transit_line": None,
+        "scored": False,
+    }
+    if not bid or bid not in by_id:
+        return empty
+    values = by_id[bid]["values"]
+    empty.update(
+        {
+            "heat_afternoon_heat_index_f": values.get("heat_afternoon_heat_index_f"),
+            "mbta_nearest_rapid_transit_m": values.get("mbta_nearest_rapid_transit_m"),
+            "mbta_nearest_rapid_transit_stop": values.get("mbta_nearest_rapid_transit_stop"),
+            "mbta_nearest_rapid_transit_line": values.get("mbta_nearest_rapid_transit_line"),
+        }
+    )
+    return empty
+
+
+def attach_enrichment(projects: list[dict], enrichment: dict, buildings: dict[str, dict]) -> None:
+    """Add BERDO, flood, and high-needs. Missing readings are dropped, not scored as zero."""
+    by_id = enrichment["by_id"]
+    urls = enrichment["urls"]
+    for project in projects:
+        bids = list(project.get("building_ids") or [])
+        project["display"] = _display_from_building(project.get("building_id"), by_id)
+        dollars, shared, properties = _berdo_dollars(bids, by_id)
+        project["berdo_acp_usd_annual"] = dollars
+        project["berdo_payment_is_campus"] = shared
+        project["berdo_property_count"] = properties
+        if len(bids) > 1:
+            project["data_flags"].append(
+                "building_id is one pin: the campus primary when one was already set, otherwise the "
+                "largest matched building by floor area. BERDO, flood, and high-needs use the maximum "
+                "across the matched buildings, not an average."
+            )
+        present: list[tuple[str, Decimal, dict]] = []
+        for key, nominal in EXTERNAL_WEIGHTS.items():
+            scored = _max_enrichment(key, bids, by_id, urls, buildings)
+            if scored is not None:
+                present.append((key, nominal, scored))
+        if not present:
+            _scale_factor_weights(project, Decimal("1") / FACILITY_SHARE)
+            project["data_flags"].append(
+                "BERDO, flood, and high-needs are left out of this score and the other weights are "
+                "renormalized to 1. They are not entered as zero. This project has no matched building "
+                "with those readings."
+            )
+            rescore(project)
+            continue
+        nominal_sum = sum((nominal for _, nominal, _ in present), Decimal("0"))
+        for key, nominal, scored in present:
+            weight = (nominal / nominal_sum) * (Decimal("1") - FACILITY_SHARE)
+            _append_enrichment_factor(project, key, weight, scored)
+        if len(present) < len(EXTERNAL_WEIGHTS):
+            missing = [LABELS[key] for key in EXTERNAL_WEIGHTS if key not in {item[0] for item in present}]
+            project["data_flags"].append(
+                "Missing enrichment readings were left out and the BERDO, flood, and high-needs weights "
+                "were renormalized across the readings that exist (" + "; ".join(missing) + " omitted). "
+                "The facility-condition block stays at 68 percent. A missing reading is not a zero."
+            )
+        rescore(project)
 
 
 def rescore(project: dict) -> None:
@@ -1206,7 +1470,8 @@ def build_projects() -> tuple[list[dict], dict]:
 
     projects = []
     cost_model = load_cost_model()
-    weights = weights_for(cost_model is not None)
+    enrichment = load_enrichment()
+    weights = weights_for(cost_model is not None, enrichment is not None)
     unrounded_sum = Decimal("0")
     for project_id in sorted(fy27):
         record = fy27[project_id]
@@ -1271,7 +1536,7 @@ def build_projects() -> tuple[list[dict], dict]:
 
         factors = []
         for key in weights:
-            if key == "cost_of_delay_3yr":
+            if key == "cost_of_delay_3yr" or key in EXTERNAL_WEIGHTS:
                 continue
             if key == "cost_uncertainty":
                 chosen = score_cost_uncertainty(project_id, plan["fy27"], history.get(project_id, {}))
@@ -1315,7 +1580,7 @@ def build_projects() -> tuple[list[dict], dict]:
                 "project_id": project_id,
                 "project_name": record["project_name"],
                 "school_name": meta["school_name"],
-                "building_id": building_id_for(meta),
+                "building_id": building_id_for(meta, buildings),
                 "building_ids": list(meta["buildings"]),
                 "sites": list(record["locations"]),
                 "neighborhood": neighborhood_for(meta, buildings),
@@ -1347,6 +1612,8 @@ def build_projects() -> tuple[list[dict], dict]:
 
     if cost_model is not None:
         attach_cost_model(projects, cost_model, weights)
+    if enrichment is not None:
+        attach_enrichment(projects, enrichment, buildings)
 
     projects.sort(key=lambda item: (-item["risk"]["score"], item["project_id"]))
     for index, project in enumerate(projects, start=1):
@@ -1363,6 +1630,7 @@ def build_projects() -> tuple[list[dict], dict]:
         "building_count": len(buildings),
         "weights": weights,
         "cost_model_joined": cost_model is not None,
+        "enrichment_joined": enrichment is not None,
         "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
     }
     return projects, meta_out
@@ -1554,16 +1822,26 @@ def sanity(projects: list[dict], allocation: dict, payload: dict) -> None:
             errors.append("cumulative exceeds budget")
     for project in projects:
         factors = project["risk"]["factors"]
-        if len(factors) != len(projects[0]["risk"]["factors"]):
-            errors.append(f"{project['project_id']} factor count")
+        weight_sum = sum((factor["weight"] for factor in factors), Decimal("0"))
+        if abs(weight_sum - Decimal("1")) > Decimal("0.0001"):
+            errors.append(f"{project['project_id']} weights sum to {weight_sum}")
         if not str(project["project_id"]).startswith("CPS"):
             errors.append(f"project_id is not a capital-plan number: {project['project_id']}")
         if not isinstance(project.get("sites"), list):
             errors.append(f"{project['project_id']} missing sites")
+        stability = project.get("rank_stability") or {}
+        for key in ("p10_rank", "median_rank", "p90_rank", "pct_in_top10", "pct_funded"):
+            if key not in stability:
+                errors.append(f"{project['project_id']} missing rank_stability.{key}")
+        if stability and not (stability["p10_rank"] <= stability["median_rank"] <= stability["p90_rank"]):
+            errors.append(f"{project['project_id']} rank percentiles are out of order")
         exact = Decimal("0")
         for factor in factors:
             source = factor["source_file"]
-            if not (source.startswith("data/schools/") or source == "output/cost_model.json"):
+            if not (
+                source.startswith("data/schools/")
+                or source in {"output/cost_model.json", ENRICH_SOURCE}
+            ):
                 errors.append(f"{project['project_id']} {factor['key']} missing source")
             if not factor["explanation"] or not factor["explanation"].endswith("."):
                 errors.append(f"{project['project_id']} {factor['key']} explanation")
@@ -1602,6 +1880,98 @@ def sanity(projects: list[dict], allocation: dict, payload: dict) -> None:
         raise SystemExit("Sanity checks failed:\n- " + "\n- ".join(errors))
 
 
+STABILITY_DRAWS = 2000
+STABILITY_SEED = 20261205
+
+
+def _nearest_rank(values: list[int], fraction: float) -> int:
+    """Nearest-rank percentile. Rank 1 is the highest risk."""
+    ordered = sorted(values)
+    index = math.ceil(fraction * len(ordered)) - 1
+    index = max(0, min(len(ordered) - 1, index))
+    return ordered[index]
+
+
+def apply_rank_stability(projects: list[dict], allocation: dict, budget: int) -> None:
+    """2,000 seeded draws. Weights move ±25%, then renormalize. Simulated scores move ±10%."""
+    rng = random.Random(STABILITY_SEED)
+    snapshot = []
+    for project in projects:
+        factors = []
+        for factor in project["risk"]["factors"]:
+            factors.append(
+                (
+                    factor["weight"],
+                    factor["normalized"],
+                    bool(factor["source_is_simulated"]),
+                )
+            )
+        snapshot.append((project["project_id"], int(project["cost"]["total_usd"]), factors))
+    rank_draws: dict[str, list[int]] = {item[0]: [] for item in snapshot}
+    funded_draws = {item[0]: 0 for item in snapshot}
+    top10_draws = {item[0]: 0 for item in snapshot}
+    for _ in range(STABILITY_DRAWS):
+        scored = []
+        for project_id, cost, factors in snapshot:
+            weights = []
+            norms = []
+            for weight, normalized, simulated in factors:
+                weights.append(weight * (Decimal("1") + Decimal(str(rng.uniform(-0.25, 0.25)))))
+                if simulated:
+                    moved = normalized * (Decimal("1") + Decimal(str(rng.uniform(-0.10, 0.10))))
+                    if moved < 0:
+                        moved = Decimal("0")
+                    elif moved > 1:
+                        moved = Decimal("1")
+                    norms.append(moved)
+                else:
+                    norms.append(normalized)
+            weight_sum = sum(weights, Decimal("0"))
+            score = sum((weight / weight_sum) * norm for weight, norm in zip(weights, norms))
+            scored.append((score, project_id, cost))
+        scored.sort(key=lambda item: (-item[0], item[1]))
+        remaining = budget
+        for rank, (_score, project_id, cost) in enumerate(scored, start=1):
+            rank_draws[project_id].append(rank)
+            if rank <= 10:
+                top10_draws[project_id] += 1
+            if cost <= remaining:
+                remaining -= cost
+                funded_draws[project_id] += 1
+    robust = []
+    swing = []
+    for project in projects:
+        project_id = project["project_id"]
+        draws = rank_draws[project_id]
+        pct_top = (Decimal(top10_draws[project_id]) * Decimal(100) / Decimal(STABILITY_DRAWS)).quantize(
+            Decimal("0.1"), rounding=ROUND_HALF_UP
+        )
+        pct_funded = (Decimal(funded_draws[project_id]) * Decimal(100) / Decimal(STABILITY_DRAWS)).quantize(
+            Decimal("0.1"), rounding=ROUND_HALF_UP
+        )
+        project["rank_stability"] = {
+            "p10_rank": _nearest_rank(draws, 0.10),
+            "median_rank": _nearest_rank(draws, 0.50),
+            "p90_rank": _nearest_rank(draws, 0.90),
+            "pct_in_top10": pct_top,
+            "pct_funded": pct_funded,
+        }
+        row = {
+            "project_id": project_id,
+            "pct_funded": pct_funded,
+            "median_rank": project["rank_stability"]["median_rank"],
+            "base_rank": project["risk"]["rank"],
+        }
+        if pct_funded >= Decimal("90"):
+            robust.append(row)
+        elif pct_funded >= Decimal("10"):
+            swing.append(row)
+    allocation["robust_funded"] = robust
+    allocation["swing_projects"] = swing
+    allocation["rank_stability_draws"] = STABILITY_DRAWS
+    allocation["rank_stability_seed"] = STABILITY_SEED
+
+
 def main() -> None:
     if not SCHOOLS.exists():
         raise SystemExit(
@@ -1609,6 +1979,7 @@ def main() -> None:
         )
     projects, meta = build_projects()
     allocation = allocate(projects, meta["budget_total_usd"])
+    apply_rank_stability(projects, allocation, meta["budget_total_usd"])
     source = budget_source(meta)
     weights_out = meta["weights"]
     payload = {
