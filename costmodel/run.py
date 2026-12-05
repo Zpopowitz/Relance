@@ -16,9 +16,13 @@ import csv
 import json
 import math
 import os
+import sys
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from uncertainty import apply_uncertainty
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_PATH = ROOT / "output" / "cost_model.json"
@@ -708,6 +712,18 @@ def percentile(values, p: float) -> float:
     return ordered[lo] + (ordered[hi] - ordered[lo]) * (k - lo)
 
 
+def berdo_by_start_year(ops, capture: float, midpoint: float) -> dict:
+    """BERDO cost of a 3-year wait if the midpoint slips to each whole year."""
+    table = {}
+    if capture <= 0:
+        return table
+    lo = int(math.floor(midpoint))
+    hi = int(math.floor(midpoint + 2.0))
+    for start in range(lo, hi + 1):
+        table[start] = sum(berdo_cost(op, capture, float(start), 3) for op in ops)
+    return table
+
+
 def geometric_sum(annual: float, growth: float, years: int) -> float:
     if years <= 0 or annual <= 0:
         return 0.0
@@ -1365,7 +1381,33 @@ def main():
             ],
         }
         projects_out.append(record)
-        internal.append({"ops": ops, "horizons": horizons, "spec": spec, "record": record})
+        berdo_table = berdo_by_start_year(ops, spec["energy_capture"], mid)
+        base_start = int(math.floor(mid))
+        target_berdo = horizons[3]["berdo"]
+        if berdo_table.get(base_start, 0) > 0:
+            scale = target_berdo / berdo_table[base_start]
+            berdo_table = {year: value * scale for year, value in berdo_table.items()}
+        else:
+            berdo_table[base_start] = target_berdo
+        cap_usd = None
+        if spec["msba"] and spec["msba"].get("apply_sf_cap") and gsf_for_cap > 0:
+            cap_usd = funding_cap_usd(gsf_for_cap)
+        internal.append(
+            {
+                "spec": spec,
+                "record": record,
+                "horizons": horizons,
+                "ops": ops,
+                "capital": raw["capital_plan_usd"],
+                "midpoint": mid,
+                "status": raw["status"],
+                "gsf": gsf_for_cap,
+                "cap_usd": cap_usd,
+                "energy_3yr": horizons[3]["energy"],
+                "wo_3yr": horizons[3]["wo"],
+                "berdo_table": berdo_table,
+            }
+        )
 
     # Rank by 3-year cost of delay, highest first. Ties break on project_id.
     ranked = sorted(projects_out, key=lambda p: (-p["cost_of_delay_usd"]["3yr"], p["project_id"]))
@@ -1707,6 +1749,8 @@ def main():
             "is_simulated": False,
         },
     ]
+    uncertainty = apply_uncertainty(projects_out, internal, ROOT)
+    assumptions.extend(uncertainty["assumptions"])
 
     totals = {
         "project_count": len(projects_out),
@@ -1722,6 +1766,7 @@ def main():
         "msba_eligible_project_count": sum(1 for p in projects_out if p["msba_eligible"]),
         "msba_pipeline_project_count": sum(1 for p in projects_out if p["msba_in_pipeline"]),
         "expended_usd": sum(p["expended_usd"] for p in projects_out),
+        "uncertainty": uncertainty["plan"],
     }
     # source rows: re-read count is already known as 51 for this file. Compute from row_count stored? not stored.
     # Use 51 only if it matches a fresh count.
@@ -1794,6 +1839,16 @@ def main():
         f"${totals['cost_of_delay_5yr_usd']:,.0f}"
     )
     print(f"3-year delay, buildings once: ${totals['cost_of_delay_3yr_buildings_once_usd']:,.0f}")
+    plan = totals["uncertainty"]
+    net_band = plan["net_city_cost_usd"]
+    print(
+        "Funded-list net cost P10/P50/P90: "
+        f"${net_band['p10']:,.0f} / ${net_band['p50']:,.0f} / ${net_band['p90']:,.0f}"
+    )
+    print(
+        "P(funded gross escalated > "
+        f"${plan['envelope_usd']:,.0f}): {plan['probability_gross_escalated_exceeds_envelope']:.1%}"
+    )
     print(f"Energy benchmark EUI p10: {benchmark_eui:.2f} kBtu/sf")
     print(f"District energy price: ${price_per_kbtu:.5f}/kBtu")
     print("Highest 3-year cost of delay:")
