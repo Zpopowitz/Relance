@@ -61,7 +61,7 @@ This run: 3 critical, 25 high, 11 medium, 0 low.
 
 Cost of waiting is joined from `output/cost_model.json` on `project_id`. It is a factor. It is not added into the planning cost the allocation spends.
 
-Why these weights: condition and systems lead, because a failed roof or boiler is why a project is urgent. Work orders show the building is already generating repairs. Enrollment catches both overcrowding and a school that is emptying, which the planning context says not to pour capital into. Age and the low-income share follow the stated priority for the oldest buildings and the highest-need schools. Cost uncertainty flags a number that has already moved, which is a delivery risk. Energy is smaller on purpose: a high bill matters for the Green New Deal goal, and it is not the same thing as a failed boiler. Cost of waiting, when the cost model is present, is 10 percent. The other weights are scaled by 0.9 so they keep the same order of importance. A large project such as White Stadium can lead the cost-of-waiting list without leading the risk list. The allocation does not spend `net_city_cost_usd`. That figure is the escalated gross minus modeled MSBA reimbursement, shown beside the planning cost. Whether reimbursement frees room in the capital envelope is a treasury question, not something this screen assumes.
+Why these weights: condition and systems lead, because a failed roof or boiler is why a project is urgent. Work orders show the building is already generating repairs. Enrollment catches both overcrowding and a school that is emptying, which the planning context says not to pour capital into. Age and the low-income share follow the stated priority for the oldest buildings and the highest-need schools. Cost uncertainty flags a number that has already moved, which is a delivery risk. Energy is smaller on purpose: a high bill matters for the Green New Deal goal, and it is not the same thing as a failed boiler. Cost of waiting, when the cost model is present, is 10 percent. The other weights are scaled by 0.9 so they keep the same order of importance. White Stadium leads this risk list because of the cost of waiting, not because of building condition. The same sentence is on every brief. The allocation does not spend `net_city_cost_usd`. That figure is the escalated gross minus modeled MSBA reimbursement, shown beside the planning cost. Whether reimbursement frees room in the capital envelope is a treasury question, not something this screen assumes.
 
 Work-order volume is divided by **66 orders per year**, the 90th percentile among the 141 buildings, so an ordinary building does not all score as the maximum.
 
@@ -69,14 +69,30 @@ Across those buildings the 2015-16 condition counts are 3 Poor, 59 Fair, 57 Good
 
 ## How the money is allocated
 
-Rank the 39 BPS project numbers by risk score, highest first, breaking ties by project number. Walk down that list and fund a project when its planning cost fits in what remains of the FY27 BPS envelope ($579,188,087). Planning cost is the FY27 published total_budget, counted once per project number, except when the FY27 status is still a study or design line and that amount is less than half the highest budget the city published for the same project number in FY24, FY25, or FY26. In that case the earlier published budget is charged, because the line was cut back toward a study and the building did not get cheaper in this file. If a project does not fit, skip it, record the remaining balance in the reason, and try the next project. Simulated repair, renovation, and replacement ranges are not charged. This is a screen for the School Committee, not a vote. Net cost to the city, after the modeled MSBA reimbursement, is shown beside the planning cost and is not what the allocation spends.
+Rank the 39 BPS project numbers by risk score, highest first, breaking ties by project number. Walk down that list and fund a project when its planning cost fits in what remains of the FY27 BPS envelope ($579,188,087). Planning cost is the FY27 published total_budget, counted once per project number, except when the FY27 status is still a study or design line and that amount is less than half the highest budget the city published for the same project number in FY24, FY25, or FY26. In that case the earlier published budget is charged, because the line was cut back toward a study and the building did not get cheaper in this file. If a project does not fit, skip it, record the remaining balance in the reason, and try the next project. Simulated repair, renovation, and replacement ranges are not charged. Escalated cost and net cost to the city are not charged either. This is a screen for the School Committee, not a vote. See reconciliation for why funded dollars plus deferred dollars exceed the envelope: those lists sum planning costs, and six study lines are charged above their FY27 appropriation.
+
+### Why funded plus deferred is larger than the envelope
+
+No project is in both lists. Funded planning cost $579,143,308 plus what is left unallocated $44,779 equals the FY27 envelope $579,188,087. Funded planning cost plus deferred planning cost $161,901,779 equals $741,045,087, the sum of planning costs, not a second copy of the envelope. Deferred amounts are not escalated construction costs and they are not the MSBA net. The planning-cost total is $161,857,000 above the envelope because 6 study or design lines are charged at a higher budget the city already published in FY24, FY25, or FY26 (CPS24887 (+$19,500,000), CPS25087 (+$9,650,000), CPS25132 (+$17,650,000), CPS25134 (+$19,757,000), CPS25252 (+$47,500,000), CPS25255 (+$47,800,000)). Those restored dollars are inside the funded list, which is why other projects' planning costs do not fit. Adding the 22 funded dollars to the 17 deferred dollars and comparing the sum to the envelope mixes the envelope with the larger planning-cost total.
+
+| Check | Amount |
+|---|---:|
+| FY27 envelope (deduped capital-plan lines) | $579,188,087 |
+| Funded planning cost | $579,143,308 |
+| Left unallocated | $44,779 |
+| Funded + unallocated (equals the envelope) | $579,188,087 |
+| Deferred planning cost | $161,901,779 |
+| Funded + deferred (equals every project's planning cost, once) | $741,045,087 |
+| Planning cost above the FY27 line (restored study budgets) | $161,857,000 |
 
 Result against the **$579,188,087** envelope:
 
-- **Funded:** 22 projects, $579,143,308.
-- **Deferred:** 17 projects, $161,901,779 of planning cost that did not fit.
+- **Funded:** 22 projects, $579,143,308 of planning cost.
+- **Deferred:** 17 projects, $161,901,779 of planning cost that did not fit. These dollars are not escalated, and none of these projects is also in the funded list.
 - **Left unallocated:** $44,779.
 - **Cut line:** the first deferred project is risk rank 20. Projects below that rank are still funded when their planning cost fits in what remains. The reason on each deferred row says how much was left.
+
+White Stadium (CPS25133) ranks 1 of 39 because of its cost of waiting, not because of building condition. The stadium is not in the 141-building inventory, so condition and systems use the district median. What puts it first is the size of the line ($135,000,000) and the cost of delay. Waiting three years adds $22,976,776.
 
 ### Why each deferred project is deferred
 

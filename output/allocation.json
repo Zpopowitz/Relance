@@ -1,6 +1,50 @@
 {
   "budget_total_usd": 579188087,
-  "method": "Rank the 39 BPS project numbers by risk score, highest first, breaking ties by project number. Walk down that list and fund a project when its planning cost fits in what remains of the FY27 BPS envelope ($579,188,087). Planning cost is the FY27 published total_budget, counted once per project number, except when the FY27 status is still a study or design line and that amount is less than half the highest budget the city published for the same project number in FY24, FY25, or FY26. In that case the earlier published budget is charged, because the line was cut back toward a study and the building did not get cheaper in this file. If a project does not fit, skip it, record the remaining balance in the reason, and try the next project. Simulated repair, renovation, and replacement ranges are not charged. This is a screen for the School Committee, not a vote. Net cost to the city, after the modeled MSBA reimbursement, is shown beside the planning cost and is not what the allocation spends.",
+  "capital_plan_total_usd": 579188087,
+  "planning_cost_total_usd": 741045087,
+  "funded_planning_cost_usd": 579143308,
+  "deferred_planning_cost_usd": 161901779,
+  "restored_above_fy27_usd": 161857000,
+  "restored_study_lines": [
+    {
+      "project_id": "CPS24887",
+      "capital_plan_usd": 500000,
+      "planning_cost_usd": 20000000,
+      "added_usd": 19500000
+    },
+    {
+      "project_id": "CPS25087",
+      "capital_plan_usd": 500000,
+      "planning_cost_usd": 10150000,
+      "added_usd": 9650000
+    },
+    {
+      "project_id": "CPS25132",
+      "capital_plan_usd": 500000,
+      "planning_cost_usd": 18150000,
+      "added_usd": 17650000
+    },
+    {
+      "project_id": "CPS25134",
+      "capital_plan_usd": 500000,
+      "planning_cost_usd": 20257000,
+      "added_usd": 19757000
+    },
+    {
+      "project_id": "CPS25252",
+      "capital_plan_usd": 2500000,
+      "planning_cost_usd": 50000000,
+      "added_usd": 47500000
+    },
+    {
+      "project_id": "CPS25255",
+      "capital_plan_usd": 2200000,
+      "planning_cost_usd": 50000000,
+      "added_usd": 47800000
+    }
+  ],
+  "reconciliation": "No project is in both lists. Funded planning cost $579,143,308 plus what is left unallocated $44,779 equals the FY27 envelope $579,188,087. Funded planning cost plus deferred planning cost $161,901,779 equals $741,045,087, the sum of planning costs, not a second copy of the envelope. Deferred amounts are not escalated construction costs and they are not the MSBA net. The planning-cost total is $161,857,000 above the envelope because 6 study or design lines are charged at a higher budget the city already published in FY24, FY25, or FY26 (CPS24887 (+$19,500,000), CPS25087 (+$9,650,000), CPS25132 (+$17,650,000), CPS25134 (+$19,757,000), CPS25252 (+$47,500,000), CPS25255 (+$47,800,000)). Those restored dollars are inside the funded list, which is why other projects' planning costs do not fit. Adding the 22 funded dollars to the 17 deferred dollars and comparing the sum to the envelope mixes the envelope with the larger planning-cost total.",
+  "method": "Rank the 39 BPS project numbers by risk score, highest first, breaking ties by project number. Walk down that list and fund a project when its planning cost fits in what remains of the FY27 BPS envelope ($579,188,087). Planning cost is the FY27 published total_budget, counted once per project number, except when the FY27 status is still a study or design line and that amount is less than half the highest budget the city published for the same project number in FY24, FY25, or FY26. In that case the earlier published budget is charged, because the line was cut back toward a study and the building did not get cheaper in this file. If a project does not fit, skip it, record the remaining balance in the reason, and try the next project. Simulated repair, renovation, and replacement ranges are not charged. Escalated cost and net cost to the city are not charged either. This is a screen for the School Committee, not a vote. See reconciliation for why funded dollars plus deferred dollars exceed the envelope: those lists sum planning costs, and six study lines are charged above their FY27 appropriation.",
   "funded": [
     {
       "project_id": "CPS25133",

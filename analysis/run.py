@@ -1408,8 +1408,48 @@ def allocate(projects: list[dict], budget: int) -> dict:
                 }
             )
     cut = min((item["rank"] for item in deferred), default=0)
+    funded_sum = sum(item["amount_usd"] for item in funded)
+    deferred_sum = sum(item["amount_usd"] for item in deferred)
+    planning_total = funded_sum + deferred_sum
+    restored = []
+    for project in projects:
+        added = project["cost"]["total_usd"] - project["cost"]["capital_plan_usd"]
+        if added > 0:
+            restored.append(
+                {
+                    "project_id": project["project_id"],
+                    "capital_plan_usd": project["cost"]["capital_plan_usd"],
+                    "planning_cost_usd": project["cost"]["total_usd"],
+                    "added_usd": added,
+                }
+            )
+    restored.sort(key=lambda item: item["project_id"])
+    restored_sum = sum(item["added_usd"] for item in restored)
+    names = ", ".join(
+        f"{item['project_id']} (+{usd(item['added_usd'])})" for item in restored
+    ) or "none"
+    reconciliation = (
+        f"No project is in both lists. Funded planning cost {usd(funded_sum)} plus what is left "
+        f"unallocated {usd(remaining)} equals the FY27 envelope {usd(budget)}. "
+        f"Funded planning cost plus deferred planning cost {usd(deferred_sum)} equals "
+        f"{usd(planning_total)}, the sum of planning costs, not a second copy of the envelope. "
+        f"Deferred amounts are not escalated construction costs and they are not the MSBA net. "
+        f"The planning-cost total is {usd(restored_sum)} above the envelope because "
+        f"{len(restored)} study or design lines are charged at a higher budget the city already published "
+        f"in FY24, FY25, or FY26 ({names}). Those restored dollars are inside the funded list, "
+        f"which is why other projects' planning costs do not fit. "
+        f"Adding the {len(funded)} funded dollars to the {len(deferred)} deferred dollars and comparing the sum to the envelope "
+        f"mixes the envelope with the larger planning-cost total."
+    )
     return {
         "budget_total_usd": budget,
+        "capital_plan_total_usd": budget,
+        "planning_cost_total_usd": planning_total,
+        "funded_planning_cost_usd": funded_sum,
+        "deferred_planning_cost_usd": deferred_sum,
+        "restored_above_fy27_usd": restored_sum,
+        "restored_study_lines": restored,
+        "reconciliation": reconciliation,
         "method": (
             "Rank the 39 BPS project numbers by risk score, highest first, breaking ties by project number. "
             "Walk down that list and fund a project when its planning cost fits in what remains of the "
@@ -1419,8 +1459,10 @@ def allocate(projects: list[dict], budget: int) -> dict:
             "or FY26. In that case the earlier published budget is charged, because the line was cut back toward "
             "a study and the building did not get cheaper in this file. If a project does not fit, skip it, "
             "record the remaining balance in the reason, and try the next project. Simulated repair, renovation, "
-            "and replacement ranges are not charged. This is a screen for the School Committee, not a vote. "
-            "Net cost to the city, after the modeled MSBA reimbursement, is shown beside the planning cost and is not what the allocation spends."
+            "and replacement ranges are not charged. Escalated cost and net cost to the city are not charged either. "
+            "This is a screen for the School Committee, not a vote. "
+            "See reconciliation for why funded dollars plus deferred dollars exceed the envelope: "
+            "those lists sum planning costs, and six study lines are charged above their FY27 appropriation."
         ),
         "funded": funded,
         "deferred": deferred,
@@ -1474,11 +1516,33 @@ def sanity(projects: list[dict], allocation: dict, payload: dict) -> None:
     if sorted(funded_ids + deferred_ids) != sorted(project["project_id"] for project in projects):
         errors.append("funded plus deferred does not cover every project exactly once")
     funded_sum = sum(item["amount_usd"] for item in allocation["funded"])
+    deferred_sum = sum(item["amount_usd"] for item in allocation["deferred"])
+    planning_total = sum(project["cost"]["total_usd"] for project in projects)
+    capital_total = sum(project["cost"]["capital_plan_usd"] for project in projects)
     if funded_sum + allocation["unallocated_usd"] != allocation["budget_total_usd"]:
         errors.append(
             f"funded {funded_sum} + unallocated {allocation['unallocated_usd']} "
             f"!= budget {allocation['budget_total_usd']}"
         )
+    if funded_sum + deferred_sum != planning_total:
+        errors.append(f"funded + deferred {funded_sum + deferred_sum} != planning total {planning_total}")
+    if capital_total != allocation["budget_total_usd"]:
+        errors.append("capital plan lines do not sum to the envelope")
+    if allocation.get("planning_cost_total_usd") != planning_total:
+        errors.append("allocation planning_cost_total_usd does not match projects")
+    if allocation.get("funded_planning_cost_usd") != funded_sum:
+        errors.append("funded_planning_cost_usd mismatch")
+    if allocation.get("deferred_planning_cost_usd") != deferred_sum:
+        errors.append("deferred_planning_cost_usd mismatch")
+    restored = sum(
+        project["cost"]["total_usd"] - project["cost"]["capital_plan_usd"] for project in projects
+    )
+    if allocation.get("restored_above_fy27_usd") != restored:
+        errors.append("restored_above_fy27_usd mismatch")
+    if planning_total - capital_total != restored:
+        errors.append("planning total minus envelope is not the restored study lines")
+    if not allocation.get("reconciliation"):
+        errors.append("allocation is missing the reconciliation note")
     if allocation["budget_total_usd"] != payload["budget_total_usd"]:
         errors.append("budget mismatch between projects and allocation")
     running = 0

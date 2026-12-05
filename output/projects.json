@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T17:03:17+00:00",
+  "generated_at": "2026-12-05T17:05:54+00:00",
   "budget_total_usd": 579188087,
   "budget_source": "PUBLIC_capital_plan_fy27.csv, rows where department is Boston Public Schools, one total_budget per project_number (39 projects). The unrounded sum of those published totals is $579188086.8. Whole dollars rounded half-up sum to $579,188,087. The hackathon brief's $605,000,000 does not appear in this file. The file has 51 BPS location rows, not 39 projects, because multi-site projects repeat the full total_budget on every row. Summing those rows double-counts and produces $659,927,256.10, which is the figure in SIMULATED_district_context.json (51 projects, $659,927,256). This pipeline does not use that double-counted total.",
   "weights": {

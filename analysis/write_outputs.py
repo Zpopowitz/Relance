@@ -49,6 +49,19 @@ def top_drivers(project: dict, limit: int = 3) -> list[dict]:
     return sorted(project["risk"]["factors"], key=lambda factor: factor["contribution"], reverse=True)[:limit]
 
 
+def stadium_note(projects: list[dict]) -> str:
+    stadium = next(project for project in projects if project["project_id"] == "CPS25133")
+    delay = stadium["cost"].get("cost_of_delay_3yr_usd")
+    delay_bit = f" Waiting three years adds {usd(delay)}." if delay is not None else ""
+    return (
+        f"White Stadium (CPS25133) ranks {stadium['risk']['rank']} of {len(projects)} "
+        f"because of its cost of waiting, not because of building condition. "
+        f"The stadium is not in the 141-building inventory, so condition and systems use the district median. "
+        f"What puts it first is the size of the line ({usd(stadium['cost']['total_usd'])}) and the cost of delay."
+        f"{delay_bit}"
+    )
+
+
 def write_documents(root: Path, projects: list[dict], allocation: dict, meta: dict, budget_source: str) -> None:
     by_id = {project["project_id"]: project for project in projects}
     funded_ids = {item["project_id"] for item in allocation["funded"]}
@@ -60,9 +73,10 @@ def write_documents(root: Path, projects: list[dict], allocation: dict, meta: di
 
     briefs = root / "output" / "briefs"
     briefs.mkdir(parents=True, exist_ok=True)
+    note = stadium_note(projects)
     for project in projects:
         status, item = decision[project["project_id"]]
-        text = render_brief(project, status, item, len(projects))
+        text = render_brief(project, status, item, len(projects), note)
         (briefs / f"{project['project_id']}.md").write_text(text, encoding="utf-8")
 
     (root / "output" / "methodology.md").write_text(
@@ -76,7 +90,7 @@ def write_documents(root: Path, projects: list[dict], allocation: dict, meta: di
     )
 
 
-def render_brief(project: dict, status: str, item: dict, total_projects: int) -> str:
+def render_brief(project: dict, status: str, item: dict, total_projects: int, stadium_line: str) -> str:
     cost = project["cost"]
     risk = project["risk"]
     drivers = top_drivers(project)
@@ -134,6 +148,8 @@ def render_brief(project: dict, status: str, item: dict, total_projects: int) ->
     return f"""# {project['project_id']} — {project['project_name']}
 
 Requires human sign-off.
+
+{stadium_line}
 
 ## What it is
 
@@ -222,6 +238,7 @@ def render_methodology(projects: list[dict], allocation: dict, meta: dict, budge
             return "n/a"
         return f"{float(value) * 100:.1f}%"
 
+    stadium_line = stadium_note(projects)
     if "cost_of_delay_3yr" in weight_by_key:
         delay_row = (
             f"| Cost of waiting 3 years | {wp('cost_of_delay_3yr')} | "
@@ -301,7 +318,7 @@ This run: {tiers['critical']} critical, {tiers['high']} high, {tiers['medium']} 
 
 {delay_note}
 
-Why these weights: condition and systems lead, because a failed roof or boiler is why a project is urgent. Work orders show the building is already generating repairs. Enrollment catches both overcrowding and a school that is emptying, which the planning context says not to pour capital into. Age and the low-income share follow the stated priority for the oldest buildings and the highest-need schools. Cost uncertainty flags a number that has already moved, which is a delivery risk. Energy is smaller on purpose: a high bill matters for the Green New Deal goal, and it is not the same thing as a failed boiler. Cost of waiting, when the cost model is present, is 10 percent. The other weights are scaled by 0.9 so they keep the same order of importance. A large project such as White Stadium can lead the cost-of-waiting list without leading the risk list. The allocation does not spend `net_city_cost_usd`. That figure is the escalated gross minus modeled MSBA reimbursement, shown beside the planning cost. Whether reimbursement frees room in the capital envelope is a treasury question, not something this screen assumes.
+Why these weights: condition and systems lead, because a failed roof or boiler is why a project is urgent. Work orders show the building is already generating repairs. Enrollment catches both overcrowding and a school that is emptying, which the planning context says not to pour capital into. Age and the low-income share follow the stated priority for the oldest buildings and the highest-need schools. Cost uncertainty flags a number that has already moved, which is a delivery risk. Energy is smaller on purpose: a high bill matters for the Green New Deal goal, and it is not the same thing as a failed boiler. Cost of waiting, when the cost model is present, is 10 percent. The other weights are scaled by 0.9 so they keep the same order of importance. White Stadium leads this risk list because of the cost of waiting, not because of building condition. The same sentence is on every brief. The allocation does not spend `net_city_cost_usd`. That figure is the escalated gross minus modeled MSBA reimbursement, shown beside the planning cost. Whether reimbursement frees room in the capital envelope is a treasury question, not something this screen assumes.
 
 Work-order volume is divided by **{meta['rate_cap']:.0f} orders per year**, the 90th percentile among the {meta['building_count']} buildings, so an ordinary building does not all score as the maximum.
 
@@ -311,12 +328,28 @@ Across those buildings the 2015-16 condition counts are {condition_bits}.
 
 {allocation['method']}
 
+### Why funded plus deferred is larger than the envelope
+
+{allocation.get('reconciliation', '')}
+
+| Check | Amount |
+|---|---:|
+| FY27 envelope (deduped capital-plan lines) | {usd(allocation['budget_total_usd'])} |
+| Funded planning cost | {usd(allocation['funded_planning_cost_usd'])} |
+| Left unallocated | {usd(allocation['unallocated_usd'])} |
+| Funded + unallocated (equals the envelope) | {usd(allocation['funded_planning_cost_usd'] + allocation['unallocated_usd'])} |
+| Deferred planning cost | {usd(allocation['deferred_planning_cost_usd'])} |
+| Funded + deferred (equals every project's planning cost, once) | {usd(allocation['planning_cost_total_usd'])} |
+| Planning cost above the FY27 line (restored study budgets) | {usd(allocation['restored_above_fy27_usd'])} |
+
 Result against the **{usd(allocation['budget_total_usd'])}** envelope:
 
-- **Funded:** {len(allocation['funded'])} projects, {usd(funded_sum)}.
-- **Deferred:** {len(allocation['deferred'])} projects, {usd(deferred_sum)} of planning cost that did not fit.
+- **Funded:** {len(allocation['funded'])} projects, {usd(funded_sum)} of planning cost.
+- **Deferred:** {len(allocation['deferred'])} projects, {usd(deferred_sum)} of planning cost that did not fit. These dollars are not escalated, and none of these projects is also in the funded list.
 - **Left unallocated:** {usd(allocation['unallocated_usd'])}.
 - **Cut line:** the first deferred project is risk rank {allocation['cut_line_rank']}. Projects below that rank are still funded when their planning cost fits in what remains. The reason on each deferred row says how much was left.
+
+{stadium_line}
 
 ### Why each deferred project is deferred
 
