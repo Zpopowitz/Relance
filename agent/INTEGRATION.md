@@ -173,10 +173,16 @@ Or the five highest-risk projects:
 ```
 
 English is always written from the project, allocation, and cost-model files.
-When `XAI_API_KEY` is set, the service asks `grok-4.7` (or `XAI_MODEL`) to translate
-that English into the requested languages and drops a translation that introduces a
-dollar amount the English text does not contain. Offline mode writes English only
-and returns `note` saying the other languages were not translated.
+Chat and tool calling stay on `grok-4.7` (`XAI_MODEL`). Translation uses
+`RELANCE_TRANSLATE_MODEL`, default `grok-4.20-0309-non-reasoning`, with a 180
+second timeout. If that call times out, the service retries once with
+`RELANCE_TRANSLATE_FALLBACK_MODEL` (same fast model when unset) and then skips
+the language. A translation that introduces a dollar amount the English text
+does not contain is dropped. Languages for one run are translated together,
+six at a time. Offline mode writes English only and returns `note`.
+
+Read `data.languages` for a row per requested language. `status` is `written`
+or `skipped`. `path` is set when the file was written.
 
 ```json
 {
@@ -186,6 +192,10 @@ and returns `note` saying the other languages were not translated.
     "model": null,
     "note": "Offline mode: wrote English only. ...",
     "files": [{"project_id": "CPS25087", "lang": "en", "path": "agent/drafts/family/CPS25087/en.md"}],
+    "languages": [
+      {"project_id": "CPS25087", "lang": "en", "status": "written", "path": "agent/drafts/family/CPS25087/en.md"},
+      {"project_id": "CPS25087", "lang": "es", "status": "skipped", "error": "Offline mode: wrote English only. ..."}
+    ],
     "skipped": [],
     "project_ids": ["CPS25087"],
     "header": "DRAFT, machine translation, requires review by BPS Office of Language and Communication Access before release"

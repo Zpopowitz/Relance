@@ -13,10 +13,14 @@ from pathlib import Path
 PACKAGE_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PACKAGE_DIR.parent
 
-# Verified on the demo key. OpenAI-style tool calling, fast.
+# Verified on the demo key. OpenAI-style tool calling for chat.
 DEFAULT_MODEL = "grok-4.7"
-# Documented backup if grok-4.7 misbehaves. Not selected unless XAI_MODEL is set.
+# Fast non-reasoning model. Default for family-summary translation, and the
+# backup if grok-4.7 misbehaves for chat.
 BACKUP_MODEL = "grok-4.20-0309-non-reasoning"
+DEFAULT_TRANSLATE_MODEL = BACKUP_MODEL
+# Family translation HTTP calls. Chat tool-calling stays on a shorter timeout.
+DRAFT_HTTP_TIMEOUT = 180
 DEFAULT_BASE_URL = "https://api.x.ai/v1"
 DEFAULT_PORT = 8787
 ENV_FILE = PACKAGE_DIR / ".env"
@@ -56,9 +60,24 @@ def api_key() -> str | None:
 
 
 def model_name() -> str:
+    """Chat and tool-calling model. Not used for family-summary translation."""
     load_env_file()
     value = os.environ.get("XAI_MODEL", "").strip()
     return value or DEFAULT_MODEL
+
+
+def translate_model() -> str:
+    """Model for family-summary translation. Defaults to the fast non-reasoning model."""
+    load_env_file()
+    value = os.environ.get("RELANCE_TRANSLATE_MODEL", "").strip()
+    return value or DEFAULT_TRANSLATE_MODEL
+
+
+def translate_fallback_model() -> str:
+    """Used once when a translation request times out."""
+    load_env_file()
+    value = os.environ.get("RELANCE_TRANSLATE_FALLBACK_MODEL", "").strip()
+    return value or DEFAULT_TRANSLATE_MODEL
 
 
 def base_url() -> str:

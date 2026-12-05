@@ -10,10 +10,18 @@ from __future__ import annotations
 
 import argparse
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 from agent.audit import append_audit
 from agent.catalog import Catalog, load_catalog
-from agent.config import REPO_ROOT, api_key, base_url, model_name
+from agent.config import (
+    DRAFT_HTTP_TIMEOUT,
+    REPO_ROOT,
+    api_key,
+    base_url,
+    translate_fallback_model,
+    translate_model,
+)
 from agent.grounding import dollar_amounts, fmt_usd, numbers_in_obj
 from agent.llm import HttpxChatClient, LiveModelError
 from agent.scoring import allocate, as_int_usd, weights_for_scoring
@@ -257,38 +265,49 @@ def _normalize_langs(langs: list[str] | None) -> list[str]:
     return chosen
 
 
-def _live_translator():
-    client = HttpxChatClient(api_key() or "", base_url(), timeout=60)
-    model = model_name()
+def _is_timeout(exc: BaseException) -> bool:
+    text = str(exc).lower()
+    return "timed out" in text or "timeout" in text
 
-    def translate(english: str, language_name: str) -> str:
-        data = client.complete(
-            {
-                "model": model,
-                "messages": [
-                    {
-                        "role": "system",
-                        "content": (
-                            "You translate a Boston Public Schools family note. "
-                            "Use about an 8th-grade reading level. "
-                            "Do not add facts. Copy every dollar amount exactly, including the $ sign and commas. "
-                            "Return only the translation of the body."
-                        ),
-                    },
-                    {
-                        "role": "user",
-                        "content": f"Translate into {language_name}.\n\n{english}",
-                    },
-                ],
-            }
-        )
-        message = (data.get("choices") or [{}])[0].get("message") or {}
-        content = message.get("content")
-        if not isinstance(content, str) or not content.strip():
-            raise LiveModelError(f"empty translation for {language_name}")
-        return content.strip()
 
-    return translate, model
+def _complete_translation(client, model: str, english: str, language_name: str) -> str:
+    data = client.complete(
+        {
+            "model": model,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": (
+                        "You translate a Boston Public Schools family note. "
+                        "Use about an 8th-grade reading level. "
+                        "Do not add facts. Copy every dollar amount exactly, including the $ sign and commas. "
+                        "Return only the translation of the body."
+                    ),
+                },
+                {
+                    "role": "user",
+                    "content": f"Translate into {language_name}.\n\n{english}",
+                },
+            ],
+        }
+    )
+    message = (data.get("choices") or [{}])[0].get("message") or {}
+    content = message.get("content")
+    if not isinstance(content, str) or not content.strip():
+        raise LiveModelError(f"empty translation for {language_name}")
+    return content.strip()
+
+
+def _translate_with_fallback(client, english: str, language_name: str) -> tuple[str, str]:
+    """Try the translation model. On a timeout, try the fallback model once."""
+    primary = translate_model()
+    try:
+        return _complete_translation(client, primary, english, language_name), primary
+    except LiveModelError as exc:
+        if not _is_timeout(exc):
+            raise
+    fallback = translate_fallback_model()
+    return _complete_translation(client, fallback, english, language_name), fallback
 
 
 def _translation_is_grounded(english: str, translated: str) -> bool:
@@ -300,6 +319,48 @@ def _translation_is_grounded(english: str, translated: str) -> bool:
     return True
 
 
+def _translate_one(
+    catalog: Catalog,
+    project_id: str,
+    code: str,
+    body: str,
+    sources: list[str],
+    *,
+    translator,
+    client,
+    audit: bool,
+) -> dict:
+    language_name = LANGUAGES[code]
+    used_model = None
+    try:
+        if translator is not None:
+            translated = translator(body, language_name)
+        else:
+            translated, used_model = _translate_with_fallback(client, body, language_name)
+    except Exception as exc:
+        return {"project_id": project_id, "lang": code, "status": "skipped", "error": str(exc)}
+    if not _translation_is_grounded(body, translated):
+        return {
+            "project_id": project_id,
+            "lang": code,
+            "status": "skipped",
+            "error": "Translation included a dollar amount that was not in the English source.",
+        }
+    text = OLCA_HEADER + "\n\n" + translated.strip() + "\n"
+    path = catalog.root / "agent" / "drafts" / "family" / project_id / f"{code}.md"
+    path.write_text(text, encoding="utf-8")
+    relative = path.relative_to(catalog.root).as_posix()
+    if audit:
+        _audit(catalog, project_id, code, text, sources, relative, "live", used_model)
+    return {
+        "project_id": project_id,
+        "lang": code,
+        "status": "written",
+        "path": relative,
+        "model": used_model,
+    }
+
+
 def write_family_summaries(
     catalog: Catalog,
     *,
@@ -307,6 +368,7 @@ def write_family_summaries(
     top: int | None = None,
     langs: list[str] | None = None,
     translator=None,
+    client=None,
     audit: bool = True,
 ) -> dict:
     language_codes = _normalize_langs(langs)
@@ -314,18 +376,19 @@ def write_family_summaries(
     mode = "offline"
     model = None
     note = None
-    if translator is None and api_key():
+    if translator is not None or client is not None:
+        mode = "live"
+        model = translate_model() if client is not None else None
+    elif api_key():
         try:
-            translator, model = _live_translator()
+            client = HttpxChatClient(api_key() or "", base_url(), timeout=DRAFT_HTTP_TIMEOUT)
             mode = "live"
+            model = translate_model()
         except Exception as exc:
-            translator = None
+            client = None
             note = f"Live translation was not started ({exc}). Wrote English only."
             mode = "offline"
-    elif translator is not None:
-        mode = "live"
-        model = model_name()
-    else:
+    if mode == "offline" and note is None and translator is None and client is None:
         names = ", ".join(LANGUAGES[code] for code in language_codes) or "the other home languages"
         verb = "was" if len(language_codes) == 1 else "were"
         note = (
@@ -335,6 +398,8 @@ def write_family_summaries(
         )
     files = []
     skipped = []
+    languages = []
+    prepared = []
     all_sources: list[str] = []
     for item in projects:
         project_id = str(item.get("project_id"))
@@ -352,32 +417,64 @@ def write_family_summaries(
         english_path.write_text(english_text, encoding="utf-8")
         relative = english_path.relative_to(catalog.root).as_posix()
         files.append({"project_id": project_id, "lang": "en", "path": relative})
+        languages.append({"project_id": project_id, "lang": "en", "status": "written", "path": relative})
         if audit:
             _audit(catalog, project_id, "en", english_text, sources, relative, mode, model)
-        if mode != "live" or translator is None:
-            continue
-        for code in language_codes:
-            try:
-                translated = translator(body, LANGUAGES[code])
-            except Exception as exc:
-                skipped.append({"project_id": project_id, "lang": code, "error": str(exc)})
-                continue
-            if not _translation_is_grounded(body, translated):
-                skipped.append(
-                    {
-                        "project_id": project_id,
-                        "lang": code,
-                        "error": "Translation included a dollar amount that was not in the English source.",
-                    }
+        prepared.append({"project_id": project_id, "body": body, "sources": sources})
+        if mode != "live":
+            for code in language_codes:
+                languages.append(
+                    {"project_id": project_id, "lang": code, "status": "skipped", "error": note}
                 )
-                continue
-            text = OLCA_HEADER + "\n\n" + translated.strip() + "\n"
-            path = directory / f"{code}.md"
-            path.write_text(text, encoding="utf-8")
-            rel = path.relative_to(catalog.root).as_posix()
-            files.append({"project_id": project_id, "lang": code, "path": rel})
-            if audit:
-                _audit(catalog, project_id, code, text, sources, rel, "live", model)
+    if mode == "live" and (translator is not None or client is not None):
+        jobs = [
+            (row["project_id"], code, row["body"], row["sources"])
+            for row in prepared
+            for code in language_codes
+        ]
+
+        def run(job: tuple) -> dict:
+            project_id, code, body, sources = job
+            return _translate_one(
+                catalog,
+                project_id,
+                code,
+                body,
+                sources,
+                translator=translator,
+                client=client,
+                audit=audit,
+            )
+
+        if jobs:
+            with ThreadPoolExecutor(max_workers=6) as pool:
+                outcomes = list(pool.map(run, jobs))
+        else:
+            outcomes = []
+        by_key = {(item["project_id"], item["lang"]): item for item in outcomes}
+        english_rows = {row["project_id"]: row for row in languages}
+        languages = []
+        for row in prepared:
+            languages.append(english_rows[row["project_id"]])
+            for code in language_codes:
+                outcome = by_key[(row["project_id"], code)]
+                languages.append(outcome)
+                if outcome["status"] == "written":
+                    files.append(
+                        {
+                            "project_id": outcome["project_id"],
+                            "lang": code,
+                            "path": outcome["path"],
+                        }
+                    )
+                else:
+                    skipped.append(
+                        {
+                            "project_id": outcome["project_id"],
+                            "lang": code,
+                            "error": outcome.get("error"),
+                        }
+                    )
     return {
         "ok": True,
         "data": {
@@ -385,6 +482,7 @@ def write_family_summaries(
             "model": model,
             "note": note,
             "files": files,
+            "languages": languages,
             "skipped": skipped,
             "project_ids": [str(item.get("project_id")) for item in projects],
             "header": OLCA_HEADER,
