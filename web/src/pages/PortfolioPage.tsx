@@ -5,7 +5,8 @@ import { useReview } from "../context/ReviewContext";
 import { ContextBadges } from "../components/ContextBadges";
 import { DecisionPill, TierPill } from "../components/Pills";
 import { ScoreBar } from "../components/ScoreBar";
-import { formatCompactUSD, formatDateTime, formatUSD } from "../lib/format";
+import { formatCompactUSD, formatDateTime, formatUSD, humanizeKey } from "../lib/format";
+import { outputUrl } from "../lib/paths";
 import { TIER_RANK, typeLabel } from "../lib/labels";
 
 type SortKey = "rank" | "name" | "school" | "type" | "cost" | "score" | "tier" | "decision";
@@ -76,45 +77,141 @@ export function PortfolioPage() {
     }
   }
 
+  const lead = ranked.find((item) => catalog.architectureById.has(item.project.project_id));
+  const leadArch = lead ? catalog.architectureById.get(lead.project.project_id) : undefined;
+  const heroSheet = leadArch?.sheets.find((sheet) => sheet.sheet_number === "A-101") ?? leadArch?.sheets[0];
+  const heroSrc = outputUrl(heroSheet?.svg_path);
+  const signals = Object.entries(catalog.publishedWeights)
+    .sort((left, right) => right[1] - left[1])
+    .slice(0, 4);
+
   return (
     <div data-testid="page-portfolio">
-      <header className="page-head">
+      <section className="hero" id="analyze">
+        <div className="hero-copy">
+          <p className="eyebrow">
+            <span className="dot" aria-hidden="true" /> A clearer future for Boston&apos;s schools
+          </p>
+          <h1>
+            Good decisions.
+            <br />
+            <em>Better spaces.</em>
+          </h1>
+          <p>
+            From a capital plan to a school&apos;s next chapter.
+            <br />
+            Understand the need. Set the priority. See the possibility.
+          </p>
+          <a className="primary" href="#priorities">
+            Explore the priorities <span aria-hidden="true">→</span>
+          </a>
+          <p className="hero-note">
+            {catalog.projects.length} projects. One clear path forward.
+          </p>
+        </div>
+        <div className="hero-art">
+          <div className="art-label">
+            <span>The next chapter</span>
+            <span>{lead ? `01 / ${lead.project.school_name}` : "Plan study"}</span>
+          </div>
+          {heroSrc ? (
+            <img src={heroSrc} alt={heroSheet ? `${heroSheet.title} for ${lead?.project.school_name ?? "the lead project"}` : ""} />
+          ) : (
+            <div className="hero-fallback" />
+          )}
+          <div className="art-caption">
+            <div>
+              Room to learn.
+              <small>
+                {lead ? `${lead.project.school_name} · Concept study` : "Concept study"}
+              </small>
+            </div>
+            {lead ? (
+              <Link to={`/projects/${encodeURIComponent(lead.project.project_id)}`} aria-label={`Open ${lead.project.school_name}`}>
+                →
+              </Link>
+            ) : null}
+          </div>
+        </div>
+      </section>
+
+      <section className="metrics" aria-label="Portfolio totals">
         <div>
-          <h1>Portfolio</h1>
-          <p className="lede">
-            Projects ranked by risk, highest first. Funded and deferred follow the $
-            {(catalog.budgetTotal / 1_000_000).toFixed(0)} million budget, the weights on this screen, and any reviewer
-            overrides.
+          <span>Capital plan</span>
+          <strong>{formatCompactUSD(catalog.budgetTotal)}</strong>
+          <p>{formatUSD(catalog.budgetTotal)} · counted once per project</p>
+        </div>
+        <div>
+          <span>Projects analyzed</span>
+          <strong>
+            {catalog.projects.length}
+            <i>projects</i>
+          </strong>
+          <p>Sum of project costs {formatUSD(totalCost)}</p>
+        </div>
+        <div>
+          <span>Funded</span>
+          <strong>
+            {allocation.funded.length}
+            <i>projects</i>
+          </strong>
+          <p>
+            {formatUSD(allocation.fundedUsd)} · {allocation.deferred.length} deferred · {formatCompactUSD(allocation.unallocatedUsd)} unallocated
+          </p>
+        </div>
+      </section>
+
+      <section className="approach">
+        <div>
+          <p className="eyebrow">
+            <span className="dot" aria-hidden="true" /> 01 / Analyze
+          </p>
+          <h2>
+            Complex data.
+            <br />
+            A considered answer.
+          </h2>
+          <p>Every score can be traced back to a published weight and a source file.</p>
+          <Link className="text-button" to="/methodology">
+            Understand the score →
+          </Link>
+        </div>
+        <div className="signals">
+          {signals.map(([key, weight]) => {
+            const pct = Math.round(weight * 1000) / 10;
+            return (
+              <div key={key}>
+                <span className="signal-weight">
+                  {pct}
+                  <small>%</small>
+                </span>
+                <div>
+                  <h3>{catalog.factorLabels[key] || humanizeKey(key)}</h3>
+                  <p>Published weight in the planning index.</p>
+                </div>
+                <span className="signal-line" style={{ width: `${Math.min(100, weight * 100)}%` }} />
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="page-heading" id="priorities">
+        <div>
+          <p className="eyebrow">
+            <span className="dot" aria-hidden="true" /> 02 / Assess
+          </p>
+          <h1>What matters first.</h1>
+          <p>
+            Every project, ordered by risk. Funded and deferred follow the {formatCompactUSD(catalog.budgetTotal)} budget,
+            the weights on this screen, and any reviewer overrides.
             {catalog.generatedAt ? ` Data generated ${formatDateTime(catalog.generatedAt)}.` : ""}
           </p>
         </div>
-      </header>
-
-      <section className="kpi-grid" aria-label="Portfolio totals">
-        <article className="kpi">
-          <p>Projects</p>
-          <strong className="num">{catalog.projects.length}</strong>
-        </article>
-        <article className="kpi">
-          <p>Sum of project costs</p>
-          <strong className="num">{formatCompactUSD(totalCost)}</strong>
-          <span>{formatUSD(totalCost)}</span>
-        </article>
-        <article className="kpi">
-          <p>Capital budget</p>
-          <strong className="num">{formatCompactUSD(catalog.budgetTotal)}</strong>
-          <span>{formatCompactUSD(allocation.unallocatedUsd)} still unallocated</span>
-        </article>
-        <article className="kpi">
-          <p>Funded</p>
-          <strong className="num">{allocation.funded.length}</strong>
-          <span>{formatUSD(allocation.fundedUsd)}</span>
-        </article>
-        <article className="kpi">
-          <p>Deferred</p>
-          <strong className="num">{allocation.deferred.length}</strong>
-          <span>{formatUSD(allocation.deferredUsd)}</span>
-        </article>
+        <div className="heading-aside">
+          <span className="dot" aria-hidden="true" /> {ranked.length} projects analyzed
+          <small>Higher score, higher planning priority</small>
+        </div>
       </section>
 
       {catalog.costModel ? (
@@ -186,7 +283,7 @@ export function PortfolioPage() {
               return (
                 <tr key={row.project.project_id}>
                   <td className="num rank-cell">
-                    {row.liveRank}
+                    {String(row.liveRank).padStart(2, "0")}
                     {row.project.risk.rank !== row.liveRank ? (
                       <span className="was">was {row.project.risk.rank}</span>
                     ) : null}

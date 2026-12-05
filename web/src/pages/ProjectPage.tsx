@@ -1,22 +1,16 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useCatalog } from "../context/DataContext";
 import { useReview } from "../context/ReviewContext";
 import { FactorBreakdown } from "../components/FactorBreakdown";
 import { MarkdownView } from "../components/MarkdownView";
-import { DecisionPill, SimulatedBadge, TierPill } from "../components/Pills";
+import { SimulatedBadge } from "../components/Pills";
 import { ContextBadges } from "../components/ContextBadges";
 import { DelayLegend, DelayStack } from "../components/DelayStack";
 import { AssistantActions } from "../components/AssistantActions";
-import { DrawingsTab } from "../components/DrawingsTab";
-import { SheetViewer } from "../components/SheetViewer";
+import { DrawingStudio } from "../components/DrawingStudio";
 import { UncertaintyBlock } from "../components/UncertaintyBlock";
-
-const MassingPanel = lazy(() =>
-  import("../components/MassingPanel").then((mod) => ({ default: mod.MassingPanel })),
-);
 import { formatNumber, formatUSD, humanizeKey } from "../lib/format";
-import { typeLabel } from "../lib/labels";
 import { tierFromScore } from "../lib/scoring";
 import { normalizeProgram } from "../lib/normalize";
 import { outputUrl } from "../lib/paths";
@@ -128,50 +122,35 @@ export function ProjectPage() {
 
   return (
     <div data-testid="page-project">
-      <p className="crumb">
-        <Link to="/">Portfolio</Link>
-        <span aria-hidden="true"> / </span>
-        <span>{project.project_name}</span>
-      </p>
-      <header className="page-head project-head">
-        <div>
-          <p className="eyebrow">
-            Rank {row.liveRank} of {ranked.length}
-            {row.project.risk.rank !== row.liveRank ? ` · published rank ${row.project.risk.rank}` : ""}
-          </p>
-          <h1>{project.project_name}</h1>
-          <p className="lede">
-            {project.school_name}
-            {project.neighborhood ? ` · ${project.neighborhood}` : ""}
-            {project.building_id ? ` · ${project.building_id}` : ""}
-            {" · "}
-            {typeLabel(project.project_type)}
-            {" · "}
-            <code>{project.project_id}</code>
-          </p>
-          <div className="head-pills">
-            <TierPill tier={row.liveTier} />
-            <DecisionPill decision={decision} />
-            {row.scoreOverridden ? <span className="pill">Score override</span> : null}
-            {row.funding !== "auto" ? <span className="pill">Funding override: {row.funding}</span> : null}
-          </div>
-        </div>
-        <div className="head-links">
-          {previous ? (
-            <Link to={`/projects/${encodeURIComponent(previous.project.project_id)}`}>
-              Higher risk · {previous.project.project_name}
-            </Link>
-          ) : (
-            <span />
-          )}
-          {next ? (
-            <Link to={`/projects/${encodeURIComponent(next.project.project_id)}`}>
-              Lower risk · {next.project.project_name}
-            </Link>
-          ) : null}
-          <Link to={`/weights?project=${encodeURIComponent(project.project_id)}#override-form`}>Adjust this project</Link>
-        </div>
-      </header>
+      <DrawingStudio
+        project={project}
+        row={row}
+        ranked={ranked}
+        architecture={architecture}
+        program={program}
+        programState={programState}
+        decision={decision}
+      />
+      <div className="project-jump">
+        {previous ? (
+          <Link to={`/projects/${encodeURIComponent(previous.project.project_id)}`}>
+            Higher risk · {previous.project.project_name}
+          </Link>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <Link to={`/projects/${encodeURIComponent(next.project.project_id)}`}>
+            Lower risk · {next.project.project_name}
+          </Link>
+        ) : null}
+        <Link to={`/weights?project=${encodeURIComponent(project.project_id)}#override-form`}>Adjust this project</Link>
+        {row.scoreOverridden ? <span className="pill">Score override</span> : null}
+        {row.funding !== "auto" ? <span className="pill">Funding override: {row.funding}</span> : null}
+        {row.project.risk.rank !== row.liveRank ? (
+          <span className="muted">Published rank {row.project.risk.rank}</span>
+        ) : null}
+      </div>
 
       {decision === "deferred" && deferReason ? <p className="callout">{deferReason}</p> : null}
 
@@ -272,7 +251,6 @@ export function ProjectPage() {
         program={program}
         programState={programState}
       />
-      <DrawingsTab projectId={project.project_id} />
     </div>
   );
 }
@@ -479,13 +457,6 @@ function ArchitectureSection({
           })}
         </ul>
       ) : null}
-      {architecture.model_glb || architecture.render ? (
-        <Suspense fallback={null}>
-          <MassingPanel project={architecture} />
-        </Suspense>
-      ) : null}
-      <h3>Base concept plan set</h3>
-      <SheetViewer sheets={architecture.sheets} pdfPath={architecture.planset_pdf_path} />
     </section>
     );
 }
