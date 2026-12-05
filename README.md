@@ -1,11 +1,5 @@
 # Relance
 
-## ▶ One-click demo
-
-Download the ZIP or clone the repo. Double-click `Run-Relance-Demo.bat` on Windows, `Run-Relance-Demo.command` on macOS, or `run-relance-demo.sh` on Linux. The browser opens at http://localhost:5173.
-
-Prerequisites: Python 3.11+ and Node.js LTS. An optional xAI key goes in `agent/.env`. The launcher copies `agent/.env.example` there if the file is missing, and the assistant runs offline without a key.
-
 Relance is a decision-support tool for Boston Public Schools capital planning staff and the city's Public Facilities Department. It ranks the 39 projects in the FY27–31 capital plan, shows what the published envelope can fund, and turns the projects that need a new or rebuilt school into a program and drawings a committee can read.
 
 Nothing here is a vote. Every figure should be traceable to a file, simulated inputs are labeled, and a person signs off before a number is used in public.
@@ -26,7 +20,7 @@ Nothing here is a vote. Every figure should be traceable to a file, simulated in
 | Folder | What it does |
 |---|---|
 | `agent/` | Staff assistant on port 8787 (offline without a key), family translations, and committee-memo drafts |
-| `web/` | Dashboard on port 5173: ranking, weights, allocation, drawings, sequencing |
+| `web/` | Dashboard on port 5173: one scrolling Portfolio page. There is no tab bar. A project row still opens its detail, including drawings. |
 
 **Architect** draws the buildings.
 
