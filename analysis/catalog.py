@@ -7,6 +7,9 @@ Anything still ambiguous is called out in notes so a planner can see it.
 
 from __future__ import annotations
 
+import os
+from pathlib import Path
+
 # cost_option values match SIMULATED_cost_options.csv OPTION exactly.
 # They are used only to show an estimate band, never as the charged cost.
 
@@ -407,3 +410,25 @@ CATALOG: dict[str, dict] = {
         "notes": [],
     },
 }
+
+
+def _catalog_from_env() -> dict:
+    """Optional crosswalk from RELANCE_CROSSWALK. The embedded map is the default."""
+    raw = os.environ.get("RELANCE_CROSSWALK", "").strip()
+    if not raw:
+        return CATALOG
+    path = Path(raw)
+    text = path.read_text(encoding="utf-8")
+    try:
+        import yaml
+    except ImportError as exc:
+        raise SystemExit("Reading a YAML crosswalk requires PyYAML. pip install pyyaml") from exc
+    loaded = yaml.safe_load(text)
+    projects = loaded.get("projects") if isinstance(loaded, dict) else None
+    if not isinstance(projects, dict) or not projects:
+        raise SystemExit(f"{path} must contain a projects map.")
+    return projects
+
+
+if os.environ.get("RELANCE_CROSSWALK", "").strip():
+    CATALOG = _catalog_from_env()

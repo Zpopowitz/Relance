@@ -4,7 +4,9 @@ import { fileURLToPath } from "node:url";
 
 const webRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = path.resolve(webRoot, "..");
-const outputDir = path.join(repoRoot, "output");
+const outputDir = process.env.RELANCE_OUTPUT_DIR
+  ? path.resolve(process.env.RELANCE_OUTPUT_DIR)
+  : path.join(repoRoot, "output");
 const fixtureDir = path.join(webRoot, "src", "fixtures", "bundle");
 const destDir = path.join(webRoot, "public", "data");
 

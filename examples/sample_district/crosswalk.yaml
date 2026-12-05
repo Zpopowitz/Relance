@@ -1,0 +1,50 @@
+# SYNTHETIC crosswalk. Not Boston Public Schools.
+projects:
+  SYN-01:
+    school_name: Maple Elementary
+    buildings: [BLD-01]
+    project_type: systems_repair
+    needs_building_program: false
+    cost_option: null
+    msba_queries: []
+    notes: ["SYNTHETIC example project."]
+  SYN-02:
+    school_name: Cedar High
+    buildings: [BLD-02]
+    project_type: major_renovation
+    needs_building_program: true
+    cost_option: "Renovate in place"
+    msba_queries: []
+    notes: ["SYNTHETIC example project."]
+  SYN-03:
+    school_name: Districtwide
+    buildings: []
+    project_type: systems_repair
+    needs_building_program: false
+    cost_option: null
+    msba_queries: []
+    notes: ["SYNTHETIC district program with no building."]
+  SYN-04:
+    school_name: Oak School
+    buildings: [BLD-04]
+    project_type: systems_repair
+    needs_building_program: false
+    cost_option: null
+    msba_queries: []
+    notes: ["SYNTHETIC example project."]
+  SYN-05:
+    school_name: Pine School
+    buildings: [BLD-05]
+    project_type: systems_repair
+    needs_building_program: false
+    cost_option: null
+    msba_queries: []
+    notes: ["SYNTHETIC example project."]
+  SYN-06:
+    school_name: Birch School
+    buildings: [BLD-06]
+    project_type: new_construction
+    needs_building_program: true
+    cost_option: "Replace (new building)"
+    msba_queries: []
+    notes: ["SYNTHETIC example project."]

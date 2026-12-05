@@ -1,0 +1,45 @@
+# Copy this file, point the paths at your files, and edit the crosswalk.
+# SYNTHETIC template. It is not Boston Public Schools data.
+# Run: python -m relance validate --config config/district.example.yaml
+#      python -m relance run --config config/district.example.yaml --out output/my-district
+district: Example District
+department: Example District Schools
+fiscal_year: FY27
+# Leave blank to use the sum of total_budget, counted once per project_number.
+budget_envelope_usd: null
+inputs:
+  # Folder of CSVs named like the BPS bundle, or set each path below.
+  schools_dir: examples/sample_district/data
+  capital_projects: examples/sample_district/data/PUBLIC_capital_plan_fy27.csv
+  buildings: examples/sample_district/data/DERIVED_school_buildings.csv
+  cost_options: examples/sample_district/data/SIMULATED_cost_options.csv
+  systems: examples/sample_district/data/SIMULATED_building_systems.csv
+  work_orders: null
+  enrollment_history: null
+  cost_model: null
+  enrichment: null
+crosswalk: examples/sample_district/crosswalk.yaml
+weights:
+  building_condition: 0.20
+  systems_health: 0.18
+  building_age: 0.10
+  work_order_pressure: 0.12
+  enrollment_mismatch: 0.12
+  energy_intensity: 0.08
+  cost_uncertainty: 0.10
+  equity_need: 0.10
+external_weights:
+  berdo_emissions_gap: 0.12
+  flood_exposure: 0.10
+  deferral_equity: 0.10
+escalation_rate: 0.051
+discount_rate: 0.02
+sequencing:
+  horizon:
+    - FY27
+    - FY28
+    - FY29
+    - FY30
+    - FY31
+  risk_rate: 0.02
+apply_weights: false

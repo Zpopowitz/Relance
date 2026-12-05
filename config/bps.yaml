@@ -1,0 +1,47 @@
+# Default district. These values match the pipeline that produced main.
+# Do not change them if you need output/allocation.json to match that run.
+district: Boston Public Schools
+department: Boston Public Schools
+fiscal_year: FY27
+# Deduplicated FY27 BPS total. The scorer still sums the capital-plan file.
+# The $605,000,000 brief figure matches neither this envelope nor the
+# double-counted 51-row sum ($659,927,256).
+budget_envelope_usd: 579188087
+inputs:
+  schools_dir: data/grokathon/data/schools
+  capital_projects: data/grokathon/data/schools/PUBLIC_capital_plan_fy27.csv
+  buildings: data/grokathon/data/schools/DERIVED_school_buildings.csv
+  cost_options: data/grokathon/data/schools/SIMULATED_cost_options.csv
+  systems: data/grokathon/data/schools/SIMULATED_building_systems.csv
+  work_orders: data/grokathon/data/schools/SIMULATED_work_orders.csv
+  enrollment_history: data/grokathon/data/schools/PUBLIC_enrollment_history.csv
+  # Joined when present. Not required for a first run.
+  cost_model: output/cost_model.json
+  enrichment: output/enrichment/buildings_enrichment.json
+crosswalk: config/bps_crosswalk.yaml
+# Base weights before the 0.9 cost-of-waiting scale and the 0.68 enrichment scale.
+# building_condition stays the largest single weight after those scales.
+weights:
+  building_condition: 0.20
+  systems_health: 0.18
+  building_age: 0.10
+  work_order_pressure: 0.12
+  enrollment_mismatch: 0.12
+  energy_intensity: 0.08
+  cost_uncertainty: 0.10
+  equity_need: 0.10
+external_weights:
+  berdo_emissions_gap: 0.12
+  flood_exposure: 0.10
+  deferral_equity: 0.10
+escalation_rate: 0.051
+discount_rate: 0.02
+sequencing:
+  horizon:
+    - FY27
+    - FY28
+    - FY29
+    - FY30
+    - FY31
+  risk_rate: 0.02
+apply_weights: false

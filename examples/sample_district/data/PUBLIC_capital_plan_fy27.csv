@@ -1,0 +1,7 @@
+department,project_number,location,project_title,project_description,publish_status,total_budget,sub_category,expended
+Example District Schools,SYN-01,Maple Elementary,Maple Elementary boiler,Replace the boiler. SYNTHETIC example. Not a Boston Public Schools building or budget.,In Construction,800000,Capital Maintenance,0
+Example District Schools,SYN-02,Cedar High,Cedar High renovation study,SYNTHETIC study of a renovation. SYNTHETIC example. Not a Boston Public Schools building or budget.,To Be Scheduled,500000,Studies & Planning,0
+Example District Schools,SYN-03,,District security cameras,SYNTHETIC cameras at unnamed schools. SYNTHETIC example. Not a Boston Public Schools building or budget.,Annual Program,200000,Capital Maintenance,0
+Example District Schools,SYN-04,Oak School,Oak School roof,SYNTHETIC roof replacement. SYNTHETIC example. Not a Boston Public Schools building or budget.,In Design,400000,Capital Maintenance,0
+Example District Schools,SYN-05,Pine School,Pine School windows,SYNTHETIC window replacement. SYNTHETIC example. Not a Boston Public Schools building or budget.,In Construction,350000,MSBA SOGR,0
+Example District Schools,SYN-06,Birch School,Birch School addition study,SYNTHETIC addition study. SYNTHETIC example. Not a Boston Public Schools building or budget.,In Design,250000,Studies & Planning,0
