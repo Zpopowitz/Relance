@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T17:28:27+00:00",
+  "generated_at": "2026-12-05T18:18:19+00:00",
   "issue_count": 25,
   "by_severity": {
     "high": 9,
@@ -50,7 +50,7 @@
     },
     {
       "source_file": "output/projects.json",
-      "field_or_row": "data_flags contain 'district median' for CPS25133, CPS25134, CPS24683, CPS25090, CPS25087, CPS25252, CPS25132, CPS25007, CPS25376, CPS25172, CPS25085, CPS24979, CPS25238, CPS24970, CPS25366, CPS25056, CPS25370",
+      "field_or_row": "data_flags contain 'district median' for CPS25133, CPS24683, CPS25090, CPS25134, CPS25252, CPS25087, CPS25007, CPS25376, CPS25172, CPS25085, CPS24979, CPS25238, CPS25366, CPS25132, CPS24970, CPS25056, CPS25370",
       "issue": "Where a project has no matched building, or a matched building is missing a factor, the score uses the district median for that factor.",
       "impact": "Those projects cannot rise or fall on their own roof, age, or energy. Rank order among them is driven by the factors that did match, plus the median filler.",
       "severity": "high",
@@ -60,7 +60,7 @@
     },
     {
       "source_file": "output/projects.json",
-      "field_or_row": "Planning cost restored from an earlier capital plan for CPS25255, CPS24887, CPS25134, CPS25087, CPS25252, CPS25132",
+      "field_or_row": "Planning cost restored from an earlier capital plan for CPS24887, CPS25255, CPS25134, CPS25252, CPS25087, CPS25132",
       "issue": "Several FY27 lines are a few hundred thousand to a few million dollars while FY24\u2013FY26 published a construction-scale budget for the same project number. The allocation charges the earlier published budget when the FY27 line is under half of it and the status is In Design or To Be Scheduled.",
       "impact": "This is the main reason funded-plus-deferred planning cost ($741 million) is larger than the FY27 envelope ($579 million). Blackstone, Allston, West Roxbury, Mel King, Ruth Batson, and Shaw-Taylor move by tens of millions.",
       "severity": "high",
@@ -170,7 +170,7 @@
     },
     {
       "source_file": "output/projects.json",
-      "field_or_row": "simulated cost-option band on CPS25255, CPS25369, CPS24887, CPS25051, CPS25367, CPS25087, CPS25252, CPS25132, CPS25370",
+      "field_or_row": "simulated cost-option band on CPS25369, CPS24887, CPS25255, CPS25051, CPS25252, CPS25087, CPS25367, CPS25132, CPS25370",
       "issue": "SIMULATED_cost_options.csv widens the low-high estimate band. Those figures are not the amount charged and are not bids.",
       "impact": "A reader who quotes the high end of the band is quoting a simulated replacement or renovation price, not the capital plan.",
       "severity": "med",

@@ -17,6 +17,7 @@ STAGES = (
     "cost_model",
     "uncertainty",
     "enrichment",
+    "equity",
     "plans",
     "architecture",
     "sequencing",
@@ -131,6 +132,18 @@ def run_pipeline(config_path: Path, out: Path, stages: list[str] | None = None) 
             log.append({"stage": "enrichment", "status": "ok", "reason": f"used {enrichment}"})
         else:
             _skip(log, "enrichment", "no enrichment file is configured; BERDO, flood, and high-needs stay off")
+
+    if "equity" in selected:
+        projects_path = out / "projects.json"
+        allocation_path = out / "allocation.json"
+        enrich_path = out / "enrichment" / "buildings_enrichment.json"
+        if not projects_path.exists() or not allocation_path.exists():
+            _skip(log, "equity", "projects.json or allocation.json is missing, so the equity distribution was not rebuilt")
+        elif not enrich_path.exists():
+            _skip(log, "equity", "buildings_enrichment.json is missing, so the equity distribution was not rebuilt")
+        else:
+            result = _run([_python(), str(ROOT / "enrichment" / "equity_report.py")], env, ROOT)
+            _record(log, "equity", result)
 
     if "plans" in selected:
         if schools is None or not (schools / "DERIVED_school_buildings.csv").exists():

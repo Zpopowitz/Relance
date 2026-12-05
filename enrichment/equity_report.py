@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import urllib.request
 from collections import defaultdict
 from datetime import datetime, timezone
@@ -17,6 +18,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output" / "enrichment"
+
+
+def output_dir() -> Path:
+    """Folder that holds projects.json and allocation.json.
+
+    The district pipeline sets RELANCE_OUT. Reading allocation from that folder
+    at run time is what keeps the equity dollars on the same funded set as the score.
+    """
+    env = os.environ.get("RELANCE_OUT")
+    if env:
+        return Path(env)
+    return ROOT / "output"
 CACHE = Path(__file__).resolve().parent / "cache"
 ARTIFACTS = Path("/opt/cursor/artifacts")
 
@@ -172,10 +185,19 @@ def fetch_neighborhoods():
     return json.loads(path.read_text())
 
 
-def build_projects():
-    projects = load(ROOT / "output/projects.json")
-    allocation = load(ROOT / "output/allocation.json")
-    enrichment = load(OUT / "buildings_enrichment.json")
+def build_projects(folder: Path | None = None):
+    folder = folder or output_dir()
+    projects = load(folder / "projects.json")
+    allocation = load(folder / "allocation.json")
+    enrichment_path = folder / "enrichment" / "buildings_enrichment.json"
+    enrichment = load(enrichment_path)
+    funded_rows = allocation["funded"]
+    funded_sum = sum(row["amount_usd"] for row in funded_rows)
+    stated = allocation.get("funded_planning_cost_usd")
+    if stated is not None and stated != funded_sum:
+        raise SystemExit(
+            f"allocation.json funded_planning_cost_usd is {stated} but the funded rows sum to {funded_sum}"
+        )
     buildings = {row["building_id"]: row for row in enrichment["buildings"]}
     funded = {row["project_id"]: row for row in allocation["funded"]}
     deferred = {row["project_id"]: row for row in allocation["deferred"]}
@@ -272,8 +294,9 @@ def build_projects():
         "risk_cut": round(risk_cut, 1),
         "budget_note": projects.get("budget_source"),
         "allocation_method": allocation.get("method"),
-        "funded_total": sum(row["amount_usd"] for row in allocation["funded"]),
+        "funded_total": funded_sum,
         "deferred_total": sum(row["amount_usd"] for row in allocation["deferred"]),
+        "allocation_path": str(folder / "allocation.json"),
     }
 
 
@@ -635,11 +658,12 @@ def render_pngs():
 
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     pairs = [
-        (OUT / "equity_map.svg", ARTIFACTS / "equity_map.png"),
-        (OUT / "equity_bars.svg", ARTIFACTS / "equity_bars.png"),
+        (OUT / "equity_map.svg", OUT / "equity-map.png", ARTIFACTS / "equity-map.png"),
+        (OUT / "equity_bars.svg", OUT / "equity-bars.png", ARTIFACTS / "equity-bars.png"),
     ]
-    for svg, png in pairs:
-        cairosvg.svg2png(url=str(svg), write_to=str(png), output_width=1600 if "bars" in svg.name else 1600)
+    for svg, png, artifact in pairs:
+        cairosvg.svg2png(url=str(svg), write_to=str(png), output_width=1600)
+        artifact.write_bytes(png.read_bytes())
         print("png", png, png.stat().st_size)
 
 
@@ -647,11 +671,18 @@ def issue(issues, **kwargs):
     issues.append(kwargs)
 
 
-def build_issues(bundle):
-    projects = load(ROOT / "output/projects.json")
-    cost = load(ROOT / "output/cost_model.json")
-    enrichment = load(OUT / "buildings_enrichment.json")
-    architecture = load(ROOT / "output/architecture/index.json")
+def build_issues(bundle, folder: Path | None = None):
+    folder = folder or output_dir()
+    projects = load(folder / "projects.json")
+    cost_path = folder / "cost_model.json"
+    if not cost_path.exists():
+        cost_path = ROOT / "output" / "cost_model.json"
+    arch_path = folder / "architecture" / "index.json"
+    if not arch_path.exists():
+        arch_path = ROOT / "output" / "architecture" / "index.json"
+    cost = load(cost_path)
+    enrichment = load(folder / "enrichment" / "buildings_enrichment.json")
+    architecture = load(arch_path)
     issues = []
 
     def ids_with(predicate):
@@ -940,8 +971,11 @@ def build_issues(bundle):
 
 
 def main():
+    global OUT
+    folder = output_dir()
+    OUT = folder / "enrichment"
     OUT.mkdir(parents=True, exist_ok=True)
-    bundle = build_projects()
+    bundle = build_projects(folder)
     groups = {
         "neighborhood": order_groups(
             group_rows(bundle, lambda building: building["neighborhood"]),
@@ -1001,7 +1035,8 @@ def main():
     payload = {
         "generated_at": generated_at,
         "method": (
-            "Dollars are the allocation planning cost in output/allocation.json, the amount placed inside or outside the FY27 envelope. "
+            "Dollars are read from allocation.json at run time: funded_usd is the sum of funded[].amount_usd "
+            f"({bundle['funded_total']:,} on this run, from {bundle['allocation_path']}). "
             "A project with no linked building is district-wide and is not spread across neighborhoods, quartiles, or flood classes. "
             "A project with buildings is split evenly across those buildings, and each building's share is counted in that building's neighborhood, "
             "its own high-needs quartile, its own child-poverty quartile, and its own flood class. "
@@ -1032,7 +1067,7 @@ def main():
     write_map(bundle, neighborhoods)
     write_bars(groups)
     render_pngs()
-    issues = build_issues(bundle)
+    issues = build_issues(bundle, folder)
     register = {
         "generated_at": generated_at,
         "issue_count": len(issues),
@@ -1047,7 +1082,10 @@ def main():
         ),
         "issues": issues,
     }
-    (ROOT / "output" / "data_issues.json").write_text(json.dumps(register, indent=2) + "\n")
+    (folder / "data_issues.json").write_text(json.dumps(register, indent=2) + "\n")
+    written = json.loads((OUT / "equity_distribution.json").read_text())
+    if written["funded_usd"] != bundle["funded_total"]:
+        raise SystemExit("equity_distribution.json funded_usd does not match allocation.json")
     print("HEADLINES")
     for line in lines:
         print("-", line)

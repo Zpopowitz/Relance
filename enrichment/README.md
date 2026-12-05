@@ -21,7 +21,7 @@ Raw downloads are cached in `enrichment/cache/` and gitignored. Pass `--refresh`
 
 `python enrichment/test_logic.py` checks the BERDO payment math, flood ordinal, and distance formula without the network.
 
-`python enrichment/equity_report.py` joins the scored projects, the allocation, and the building indicators. It writes `output/enrichment/equity_distribution.json`, `equity_map.svg`, `equity_bars.svg`, and `output/data_issues.json`. PNG copies of the two graphics go to `/opt/cursor/artifacts/` when that folder exists.
+`python enrichment/equity_report.py` reads `output/allocation.json` at run time and rewrites `equity_distribution.json`, `equity_map.svg`, `equity-map.png`, `equity_bars.svg`, and `equity-bars.png`. `python -m relance run` calls the same script after the score and the allocation exist, so the equity dollars follow the current funded set.
 
 ## What is in v1
 
