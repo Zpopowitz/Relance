@@ -124,6 +124,40 @@ Adding the cost of waiting across all 39 projects double-counts a building that 
 - Mapping "South Boston Education Complex" to Excel High at 95 G Street, and "Farragut" to the Kennedy Academy building at 10 Fenwood.
 - Ruth Batson Academy's MSBA ID points at the McCormack building. The current DESE name Ruth Batson Academy sits on a different building. The design line is joined to the McCormack building and flagged.
 
+## How wide the numbers are
+
+The point estimates above are one path: escalation at 5.1 percent, the posted MSBA rate, the capital-plan budget as published, and no extra schedule slip. A second layer, in the same JSON, asks how far those dollars move when the uncertain inputs move. It is a Monte Carlo: 5,000 draws, NumPy, seed 20261205, so a rerun matches. The point estimates are not replaced. P50 is the middle of the draws. It sits above the point estimate when the distribution leans toward overruns and delays.
+
+Five inputs move. Each one is in the assumptions list with its source.
+
+| Input | Distribution | Source |
+| --- | --- | --- |
+| Escalation | Triangular, 3.25% / 5.1% / 7% | Low is MSBA's own FY26 planning assumption. Mode is the school-building index used in the point estimate. The 7% high is a judgment inside the annual ENR Building Cost Index changes (about 2%, 4%, 9%, 14%, 3% for 2019–2023) cited by the Massachusetts Debt Affordability Committee in December 2023. |
+| Midpoint slip | 0 to 2 years, by scope. New buildings and renovations: mode half a year, high 2 years. Systems repairs: high 1.5 years. Program allowances: high 1 year. Already in construction: mode zero, high 1 year. | Judgment, scaled to the length of the work. The point estimate adds no slip. |
+| Contingency | Around the capital-plan figure, mode zero. New building −15% to +30%. Major renovation −5% to +25%. Systems repair −5% to +15%. A program allowance −10% to +20%. In construction −5% to +15%. | Endpoints are judgments inside the accuracy bands in AACE International Recommended Practice 18R-97 (estimate classes 1 through 4). |
+| MSBA rate | An invited project: the posted rate, minus up to 2 maintenance points, plus up to 2 for a repair or up to 5 for a Core renovation. Floor 31%, cap 80%. A line that is not yet invited (the $50 million reserve): zero unless a 50% invitation draw succeeds. | 963 CMR 2.10 for the points. The 50% invitation chance is a midpoint judgment. The reserve is not an invitation. |
+| Energy and BERDO shares | The 70 / 55 / 50 / 25 percent shares move by ±20% relative, together. | Judgment on top of the judgments already in the point estimate. |
+
+Escalation is drawn once per trial for the whole plan, because it is a market price. The other four are drawn separately for each project.
+
+On each project, `range.net_city_cost_usd` and `range.cost_of_delay_3yr_usd` hold P10, P50, and P90. `top_drivers` is the tornado: each input is set to its low end and its high end while the others stay at the point estimate. The largest absolute swing is first. A negative swing means the high end of that input lowers the city cost. A higher MSBA rate does that.
+
+Work-order tickets stay at the simulated point estimate. They are not one of the five varied inputs.
+
+### The funded list and the $579.2 million envelope
+
+`totals.uncertainty` uses the funded project ids in `output/allocation.json`. That package fills the envelope. Six of the funded lines are studies whose FY27 appropriation is a fraction of an earlier published budget, and the allocation charges the earlier budget (Shaw-Taylor at $50 million rather than $2.2 million, and five others). The plan-level draws scale those six projects by that ratio. Per-project ranges stay on the FY27 appropriation, so a project's P50 will not add up to the plan P50.
+
+On that funded package, in this run:
+
+- Gross escalated cost, P10 / P50 / P90: **$685.5 million / $712.7 million / $741.4 million**. The point estimate of the same package is $658.2 million.
+- Net cost to the city, P10 / P50 / P90: **$483.2 million / $513.7 million / $544.5 million**.
+- The chance the gross escalated cost exceeds the $579.2 million envelope: **100 percent** of the 5,000 draws. The low end, $685.5 million, is already about $106 million over the envelope.
+
+The same 22 projects, escalated from the FY27 appropriations only, stay under the envelope in every draw (gross P90 about $529 million). The envelope is full because of the restored study budgets. Escalation then pushes that full package over the line in every trial.
+
+The chart of the five funded projects with the widest net-cost range is `output/cost_model_charts/tornado.svg`. The widest is the Accelerated Repair reserve, because the draw often assigns it no reimbursement at all. Its point estimate, $23.8 million net, is close to the P10. The median net is about $53.5 million.
+
 ## How to rebuild the file
 
 ```bash

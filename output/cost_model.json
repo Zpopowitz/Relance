@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T16:58:37Z",
+  "generated_at": "2026-12-05T17:24:16Z",
   "schema_version": "1",
   "description": "For each FY27 Boston Public Schools capital project: escalated cost at the construction midpoint, expected MSBA reimbursement, net cost to the city, and the cost of waiting 1, 3, and 5 years. Read costmodel/METHOD.md before using the numbers in a public meeting.",
   "assumptions": [
@@ -198,9 +198,73 @@
     {
       "key": "agent_e_berdo",
       "label": "Whether Agent E's enrichment file replaced the BERDO calculation",
-      "value": "output/enrichment was not present. BERDO is calculated here from the 2023 school energy reports and the BERDO ordinance.",
+      "value": "output/enrichment had no building-level annual_acp_usd field. BERDO is calculated in this pipeline.",
       "unit": "note",
       "source": "output/enrichment/ if present at run time",
+      "is_simulated": false
+    },
+    {
+      "key": "uncertainty_draws",
+      "label": "Monte Carlo draws. One shared escalation rate per draw. Other inputs are drawn separately for each project.",
+      "value": 5000,
+      "unit": "draws",
+      "source": "NumPy Generator seed 20261205. costmodel/uncertainty.py.",
+      "is_simulated": false
+    },
+    {
+      "key": "uncertainty_seed",
+      "label": "Random seed for the Monte Carlo",
+      "value": 20261205,
+      "unit": "seed",
+      "source": "Fixed so a rerun produces the same ranges.",
+      "is_simulated": false
+    },
+    {
+      "key": "escalation_triangular",
+      "label": "Escalation rate distribution. The point estimate still uses the mode, 5.1 percent.",
+      "value": "triangular low 0.0325, mode 0.051, high 0.07",
+      "unit": "share per year",
+      "source": "Low: MSBA Project Funding Level Policy memo, August 20, 2025, FY26 assumption 3.25 percent. Mode: ENR 3Q 2026 cost report, U.S. Commerce new school buildings index, +5.1 percent. High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+      "is_simulated": false
+    },
+    {
+      "key": "midpoint_slip",
+      "label": "Extra years added to the construction midpoint, by scope",
+      "value": "new and renovation triangular(0, 0.5, 2); systems triangular(0, 0.25, 1.5); program triangular(0, 0.25, 1); in construction triangular(0, 0, 1)",
+      "unit": "years",
+      "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+      "is_simulated": false
+    },
+    {
+      "key": "contingency_by_scope",
+      "label": "Design and construction contingency around the capital-plan figure. Mode is zero, so the point estimate is unchanged.",
+      "value": "new -15%/+30%; major renovation -5%/+25%; systems -5%/+15%; program allowance -10%/+20%; in construction -5%/+15%",
+      "unit": "share of capital-plan budget",
+      "source": "Endpoints are judgments inside AACE International Recommended Practice 18R-97 class accuracy bands. See costmodel/METHOD.md.",
+      "is_simulated": false
+    },
+    {
+      "key": "msba_rate_uncertainty",
+      "label": "MSBA rate band. Invited projects vary by the maintenance points and, for Core renovations, the renovation points. A line that is not yet invited is zero unless the invitation draw succeeds.",
+      "value": "invited: posted rate -2 points to +2 points (ARP) or +5 points (Core), floor 31 percent, cap 80 percent. Not invited: 0 with probability 0.5, otherwise the ARP band.",
+      "unit": "share of escalated cost",
+      "source": "963 CMR 2.10. Maintenance incentive up to 2 points can be added or rescinded. A Core renovation can still be awarded up to 5 points for reusing a building. No rate is taken above 80 percent or below the 31-point statutory floor except when the project has not been invited, in which case the low end is zero. The June 2025 MSBA rate policy limits decreases after a feasibility agreement; the 2-point downside is the maintenance incentive, which the point estimate does not rely on. Judgment of 50 percent. The $50 million line is a reserve for future Accelerated Repair invitations, not a project MSBA has invited. Until an invitation, the reimbursement in these draws is zero. MSBA invitation is discretionary (963 CMR 2.00 and the MassInc 2025 report in context/). Fifty percent is the midpoint used here, not a counted success rate.",
+      "is_simulated": false
+    },
+    {
+      "key": "energy_berdo_share_uncertainty",
+      "label": "Relative band on the energy and BERDO share judgments",
+      "value": 0.2,
+      "unit": "share of the point-estimate share, plus or minus",
+      "source": "Judgment. The energy and BERDO shares (70, 55, 50, or 25 percent of the gap) move together by plus or minus 20 percent relative. A 70 percent share is drawn between 56 and 84 percent.",
+      "is_simulated": false
+    },
+    {
+      "key": "funded_list_envelope",
+      "label": "Envelope the funded list is tested against, on gross escalated cost",
+      "value": 579188087,
+      "unit": "usd",
+      "source": "Unduplicated FY27 BPS capital-plan total. The same figure is budget_total_usd in output/allocation.json. The funded list is the project_id set in that file's funded array.",
       "is_simulated": false
     }
   ],
@@ -287,7 +351,81 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 7
+      "cost_of_delay_3yr_rank": 7,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 23661597,
+          "p50": 53498604,
+          "p90": 64976426
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 3407812,
+          "p50": 6376902,
+          "p90": 11623133
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "msba_reimbursement_rate",
+          "label": "MSBA reimbursement rate",
+          "low": 0.0,
+          "high": 0.6094,
+          "unit": "share of escalated cost",
+          "source": "Judgment of 50 percent. The $50 million line is a reserve for future Accelerated Repair invitations, not a project MSBA has invited. Until an invitation, the reimbursement in these draws is zero. MSBA invitation is discretionary (963 CMR 2.00 and the MassInc 2025 report in context/). Fifty percent is the midpoint used here, not a counted success rate.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": -35373709,
+          "swing_cost_of_delay_3yr_usd": -5692891,
+          "net_at_low_usd": 58046783,
+          "net_at_high_usd": 22673073,
+          "delay_3yr_at_low_usd": 9341797,
+          "delay_3yr_at_high_usd": 3648906
+        },
+        {
+          "input": "contingency",
+          "label": "Program-allowance contingency",
+          "low": -0.1,
+          "high": 0.2,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment for a district spending allowance (cameras, technology, a reserve) rather than a bid. Anchored to AACE 18R-97 Class 3. Endpoints used: -10 percent and +20 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 7150203,
+          "swing_cost_of_delay_3yr_usd": 1150723,
+          "net_at_low_usd": 21450608,
+          "net_at_high_usd": 28600811,
+          "delay_3yr_at_low_usd": 3452168,
+          "delay_3yr_at_high_usd": 4602890
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 2552699,
+          "swing_cost_of_delay_3yr_usd": 3384230,
+          "net_at_low_usd": 22597434,
+          "net_at_high_usd": 25150133,
+          "delay_3yr_at_low_usd": 2275631,
+          "delay_3yr_at_high_usd": 5659861
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 1215534,
+          "swing_cost_of_delay_3yr_usd": 195623,
+          "net_at_low_usd": 23834009,
+          "net_at_high_usd": 25049543,
+          "delay_3yr_at_low_usd": 3835742,
+          "delay_3yr_at_high_usd": 4031365
+        }
+      ]
     },
     {
       "project_id": "CPS24887",
@@ -384,7 +522,66 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 35
+      "cost_of_delay_3yr_rank": 35,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 617433,
+          "p50": 675496,
+          "p90": 752127
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 81936,
+          "p50": 108797,
+          "p90": 142564
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "Major-renovation contingency",
+          "low": -0.05,
+          "high": 0.25,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment inside AACE 18R-97 Class 3 (budget authorization: low about -10 to -20 percent, high about +10 to +30 percent). Occupied renovations run to the high side. Endpoints used: -5 percent and +25 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 183022,
+          "swing_cost_of_delay_3yr_usd": 29455,
+          "net_at_low_usd": 579568,
+          "net_at_high_usd": 762590,
+          "delay_3yr_at_low_usd": 93273,
+          "delay_3yr_at_high_usd": 122728
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 87160,
+          "swing_cost_of_delay_3yr_usd": 90269,
+          "net_at_low_usd": 568238,
+          "net_at_high_usd": 655398,
+          "delay_3yr_at_low_usd": 57223,
+          "delay_3yr_at_high_usd": 147493
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 2.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 63814,
+          "swing_cost_of_delay_3yr_usd": 10270,
+          "net_at_low_usd": 610072,
+          "net_at_high_usd": 673886,
+          "delay_3yr_at_low_usd": 98182,
+          "delay_3yr_at_high_usd": 108452
+        }
+      ]
     },
     {
       "project_id": "CPS24969",
@@ -525,7 +722,66 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 27
+      "cost_of_delay_3yr_rank": 27,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 3468342,
+          "p50": 3694004,
+          "p90": 3965080
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 453315,
+          "p50": 596305,
+          "p90": 756925
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "Systems-repair contingency",
+          "low": -0.05,
+          "high": 0.15,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment inside AACE 18R-97 Class 2 (detailed estimate: low about -5 to -15 percent, high about +5 to +20 percent). A roof, window, or HVAC package is more defined than a renovation. Endpoints used: -5 percent and +15 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 696561,
+          "swing_cost_of_delay_3yr_usd": 112102,
+          "net_at_low_usd": 3308667,
+          "net_at_high_usd": 4005228,
+          "delay_3yr_at_low_usd": 532482,
+          "delay_3yr_at_high_usd": 644584
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 373020,
+          "swing_cost_of_delay_3yr_usd": 494529,
+          "net_at_low_usd": 3302109,
+          "net_at_high_usd": 3675129,
+          "delay_3yr_at_low_usd": 332533,
+          "delay_3yr_at_high_usd": 827062
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.5,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 269803,
+          "swing_cost_of_delay_3yr_usd": 43421,
+          "net_at_low_usd": 3482807,
+          "net_at_high_usd": 3752610,
+          "delay_3yr_at_low_usd": 560508,
+          "delay_3yr_at_high_usd": 603929
+        }
+      ]
     },
     {
       "project_id": "CPS24970",
@@ -647,7 +903,66 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 9
+      "cost_of_delay_3yr_rank": 9,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 16528501,
+          "p50": 17376865,
+          "p90": 18554034
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 2183949,
+          "p50": 2808743,
+          "p90": 3486916
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "In-construction contingency",
+          "low": -0.05,
+          "high": 0.15,
+          "unit": "share of capital-plan budget",
+          "source": "The FY27 plan already marks the project In Construction, so the band is tightened toward AACE 18R-97 Class 1 (bid/construction: high about +3 to +15 percent). Endpoints used: -5 percent and +15 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 3321636,
+          "swing_cost_of_delay_3yr_usd": 534570,
+          "net_at_low_usd": 15777770,
+          "net_at_high_usd": 19099406,
+          "delay_3yr_at_low_usd": 2540095,
+          "delay_3yr_at_high_usd": 3074665
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 444420,
+          "swing_cost_of_delay_3yr_usd": 2137750,
+          "net_at_low_usd": 16388437,
+          "net_at_high_usd": 16832856,
+          "delay_3yr_at_low_usd": 1651255,
+          "delay_3yr_at_high_usd": 3789006
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 847017,
+          "swing_cost_of_delay_3yr_usd": 136315,
+          "net_at_low_usd": 16608179,
+          "net_at_high_usd": 17455196,
+          "delay_3yr_at_low_usd": 2673737,
+          "delay_3yr_at_high_usd": 2810053
+        }
+      ]
     },
     {
       "project_id": "CPS24979",
@@ -729,7 +1044,66 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 15
+      "cost_of_delay_3yr_rank": 15,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 11637686,
+          "p50": 12614537,
+          "p90": 13859761
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 1543708,
+          "p50": 2038350,
+          "p90": 2587395
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "Program-allowance contingency",
+          "low": -0.1,
+          "high": 0.2,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment for a district spending allowance (cameras, technology, a reserve) rather than a bid. Anchored to AACE 18R-97 Class 3. Endpoints used: -10 percent and +20 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 3608188,
+          "swing_cost_of_delay_3yr_usd": 580686,
+          "net_at_low_usd": 10824564,
+          "net_at_high_usd": 14432752,
+          "delay_3yr_at_low_usd": 1742058,
+          "delay_3yr_at_high_usd": 2322744
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 1288162,
+          "swing_cost_of_delay_3yr_usd": 1707775,
+          "net_at_low_usd": 11403284,
+          "net_at_high_usd": 12691445,
+          "delay_3yr_at_low_usd": 1148346,
+          "delay_3yr_at_high_usd": 2856121
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 613392,
+          "swing_cost_of_delay_3yr_usd": 98717,
+          "net_at_low_usd": 12027293,
+          "net_at_high_usd": 12640685,
+          "delay_3yr_at_low_usd": 1935620,
+          "delay_3yr_at_high_usd": 2034337
+        }
+      ]
     },
     {
       "project_id": "CPS25007",
@@ -811,7 +1185,66 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 6
+      "cost_of_delay_3yr_rank": 6,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 24670287,
+          "p50": 26829191,
+          "p90": 29412481
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 3271961,
+          "p50": 4328458,
+          "p90": 5526722
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "Program-allowance contingency",
+          "low": -0.1,
+          "high": 0.2,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment for a district spending allowance (cameras, technology, a reserve) rather than a bid. Anchored to AACE 18R-97 Class 3. Endpoints used: -10 percent and +20 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 7662175,
+          "swing_cost_of_delay_3yr_usd": 1233117,
+          "net_at_low_usd": 22986526,
+          "net_at_high_usd": 30648701,
+          "delay_3yr_at_low_usd": 3699352,
+          "delay_3yr_at_high_usd": 4932469
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 2735478,
+          "swing_cost_of_delay_3yr_usd": 3626550,
+          "net_at_low_usd": 24215468,
+          "net_at_high_usd": 26950946,
+          "delay_3yr_at_low_usd": 2438572,
+          "delay_3yr_at_high_usd": 6065122
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 1302570,
+          "swing_cost_of_delay_3yr_usd": 209630,
+          "net_at_low_usd": 25540584,
+          "net_at_high_usd": 26843154,
+          "delay_3yr_at_low_usd": 4110391,
+          "delay_3yr_at_high_usd": 4320020
+        }
+      ]
     },
     {
       "project_id": "CPS25043",
@@ -964,7 +1397,81 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 24
+      "cost_of_delay_3yr_rank": 24,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 4480594,
+          "p50": 4706364,
+          "p90": 5012960
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 611314,
+          "p50": 778213,
+          "p90": 956921
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "In-construction contingency",
+          "low": -0.05,
+          "high": 0.15,
+          "unit": "share of capital-plan budget",
+          "source": "The FY27 plan already marks the project In Construction, so the band is tightened toward AACE 18R-97 Class 1 (bid/construction: high about +3 to +15 percent). Endpoints used: -5 percent and +15 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 900644,
+          "swing_cost_of_delay_3yr_usd": 144946,
+          "net_at_low_usd": 4278060,
+          "net_at_high_usd": 5178704,
+          "delay_3yr_at_low_usd": 705243,
+          "delay_3yr_at_high_usd": 850188
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 60248,
+          "swing_cost_of_delay_3yr_usd": 569772,
+          "net_at_low_usd": 4473331,
+          "net_at_high_usd": 4533579,
+          "delay_3yr_at_low_usd": 467228,
+          "delay_3yr_at_high_usd": 1037000
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 229664,
+          "swing_cost_of_delay_3yr_usd": 36961,
+          "net_at_low_usd": 4503221,
+          "net_at_high_usd": 4732886,
+          "delay_3yr_at_low_usd": 741479,
+          "delay_3yr_at_high_usd": 778440
+        },
+        {
+          "input": "energy_berdo_share",
+          "label": "Energy and BERDO share of the efficiency gap",
+          "low": -0.2,
+          "high": 0.2,
+          "unit": "relative change in the share",
+          "source": "Judgment. The energy and BERDO shares (70, 55, 50, or 25 percent of the gap) move together by plus or minus 20 percent relative. A 70 percent share is drawn between 56 and 84 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 0,
+          "swing_cost_of_delay_3yr_usd": 5726,
+          "net_at_low_usd": 4503221,
+          "net_at_high_usd": 4503221,
+          "delay_3yr_at_low_usd": 738616,
+          "delay_3yr_at_high_usd": 744342
+        }
+      ]
     },
     {
       "project_id": "CPS25051",
@@ -1139,7 +1646,96 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 2
+      "cost_of_delay_3yr_rank": 2,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 46316330,
+          "p50": 51453382,
+          "p90": 57727049
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 8006857,
+          "p50": 10145185,
+          "p90": 12709892
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "Major-renovation contingency",
+          "low": -0.05,
+          "high": 0.25,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment inside AACE 18R-97 Class 3 (budget authorization: low about -10 to -20 percent, high about +10 to +30 percent). Occupied renovations run to the high side. Endpoints used: -5 percent and +25 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 14301198,
+          "swing_cost_of_delay_3yr_usd": 2301573,
+          "net_at_low_usd": 45287128,
+          "net_at_high_usd": 59588326,
+          "delay_3yr_at_low_usd": 9143351,
+          "delay_3yr_at_high_usd": 11444924
+        },
+        {
+          "input": "msba_reimbursement_rate",
+          "label": "MSBA reimbursement rate",
+          "low": 0.5989,
+          "high": 0.6689,
+          "unit": "share of escalated cost",
+          "source": "963 CMR 2.10. Maintenance incentive up to 2 points can be added or rescinded. A Core renovation can still be awarded up to 5 points for reusing a building. No rate is taken above 80 percent or below the 31-point statutory floor except when the project has not been invited, in which case the low end is zero. The June 2025 MSBA rate policy limits decreases after a feasibility agreement; the 2-point downside is the maintenance incentive, which the point estimate does not rely on.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": -8756091,
+          "swing_cost_of_delay_3yr_usd": -1409167,
+          "net_at_low_usd": 50172401,
+          "net_at_high_usd": 41416310,
+          "delay_3yr_at_low_usd": 9929566,
+          "delay_3yr_at_high_usd": 8520398
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 7663995,
+          "swing_cost_of_delay_3yr_usd": 7196838,
+          "net_at_low_usd": 44009276,
+          "net_at_high_usd": 51673270,
+          "delay_3yr_at_low_usd": 6286907,
+          "delay_3yr_at_high_usd": 13483745
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 2.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 4986399,
+          "swing_cost_of_delay_3yr_usd": 802489,
+          "net_at_low_usd": 47670661,
+          "net_at_high_usd": 52657059,
+          "delay_3yr_at_low_usd": 9526946,
+          "delay_3yr_at_high_usd": 10329436
+        },
+        {
+          "input": "energy_berdo_share",
+          "label": "Energy and BERDO share of the efficiency gap",
+          "low": -0.2,
+          "high": 0.2,
+          "unit": "relative change in the share",
+          "source": "Judgment. The energy and BERDO shares (70, 55, 50, or 25 percent of the gap) move together by plus or minus 20 percent relative. A 70 percent share is drawn between 56 and 84 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 0,
+          "swing_cost_of_delay_3yr_usd": 710981,
+          "net_at_low_usd": 47670661,
+          "net_at_high_usd": 47670661,
+          "delay_3yr_at_low_usd": 9171456,
+          "delay_3yr_at_high_usd": 9882437
+        }
+      ]
     },
     {
       "project_id": "CPS25056",
@@ -1238,7 +1834,66 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 29
+      "cost_of_delay_3yr_rank": 29,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 2266311,
+          "p50": 2419529,
+          "p90": 2606895
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 294178,
+          "p50": 389385,
+          "p90": 500111
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "Systems-repair contingency",
+          "low": -0.05,
+          "high": 0.15,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment inside AACE 18R-97 Class 2 (detailed estimate: low about -5 to -15 percent, high about +5 to +20 percent). A roof, window, or HVAC package is more defined than a renovation. Endpoints used: -5 percent and +15 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 456047,
+          "swing_cost_of_delay_3yr_usd": 73394,
+          "net_at_low_usd": 2166225,
+          "net_at_high_usd": 2622272,
+          "delay_3yr_at_low_usd": 348623,
+          "delay_3yr_at_high_usd": 422017
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 305376,
+          "swing_cost_of_delay_3yr_usd": 333980,
+          "net_at_low_usd": 2133327,
+          "net_at_high_usd": 2438703,
+          "delay_3yr_at_low_usd": 214833,
+          "delay_3yr_at_high_usd": 548813
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.5,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 176644,
+          "swing_cost_of_delay_3yr_usd": 28428,
+          "net_at_low_usd": 2280237,
+          "net_at_high_usd": 2456881,
+          "delay_3yr_at_low_usd": 366971,
+          "delay_3yr_at_high_usd": 395400
+        }
+      ]
     },
     {
       "project_id": "CPS25085",
@@ -1320,7 +1975,66 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 10
+      "cost_of_delay_3yr_rank": 10,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 15734234,
+          "p50": 17042800,
+          "p90": 18729335
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 2084995,
+          "p50": 2755834,
+          "p90": 3510357
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "Program-allowance contingency",
+          "low": -0.1,
+          "high": 0.2,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment for a district spending allowance (cameras, technology, a reserve) rather than a bid. Anchored to AACE 18R-97 Class 3. Endpoints used: -10 percent and +20 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 4875930,
+          "swing_cost_of_delay_3yr_usd": 784711,
+          "net_at_low_usd": 14627789,
+          "net_at_high_usd": 19503719,
+          "delay_3yr_at_low_usd": 2354133,
+          "delay_3yr_at_high_usd": 3138844
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 1740759,
+          "swing_cost_of_delay_3yr_usd": 2307804,
+          "net_at_low_usd": 15409843,
+          "net_at_high_usd": 17150602,
+          "delay_3yr_at_low_usd": 1551819,
+          "delay_3yr_at_high_usd": 3859623
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 828908,
+          "swing_cost_of_delay_3yr_usd": 133401,
+          "net_at_low_usd": 16253099,
+          "net_at_high_usd": 17082007,
+          "delay_3yr_at_low_usd": 2615703,
+          "delay_3yr_at_high_usd": 2749104
+        }
+      ]
     },
     {
       "project_id": "CPS25087",
@@ -1415,7 +2129,66 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 36
+      "cost_of_delay_3yr_rank": 36,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 588052,
+          "p50": 663425,
+          "p90": 761597
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 79575,
+          "p50": 106736,
+          "p90": 140635
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "New-building contingency",
+          "low": -0.15,
+          "high": 0.3,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment inside AACE 18R-97 Class 4 (concept/study: low about -15 to -30 percent, high about +20 to +50 percent). Endpoints used: -15 percent and +30 percent, mode at the capital-plan figure.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 274532,
+          "swing_cost_of_delay_3yr_usd": 44182,
+          "net_at_low_usd": 518561,
+          "net_at_high_usd": 793093,
+          "delay_3yr_at_low_usd": 83455,
+          "delay_3yr_at_high_usd": 127637
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 87160,
+          "swing_cost_of_delay_3yr_usd": 90269,
+          "net_at_low_usd": 568238,
+          "net_at_high_usd": 655398,
+          "delay_3yr_at_low_usd": 57223,
+          "delay_3yr_at_high_usd": 147493
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 2.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 63814,
+          "swing_cost_of_delay_3yr_usd": 10270,
+          "net_at_low_usd": 610072,
+          "net_at_high_usd": 673886,
+          "delay_3yr_at_low_usd": 98182,
+          "delay_3yr_at_high_usd": 108452
+        }
+      ]
     },
     {
       "project_id": "CPS25090",
@@ -1497,7 +2270,66 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 37
+      "cost_of_delay_3yr_rank": 37,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 586635,
+          "p50": 662863,
+          "p90": 759033
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 79430,
+          "p50": 106830,
+          "p90": 140107
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "New-building contingency",
+          "low": -0.15,
+          "high": 0.3,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment inside AACE 18R-97 Class 4 (concept/study: low about -15 to -30 percent, high about +20 to +50 percent). Endpoints used: -15 percent and +30 percent, mode at the capital-plan figure.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 274532,
+          "swing_cost_of_delay_3yr_usd": 44182,
+          "net_at_low_usd": 518561,
+          "net_at_high_usd": 793093,
+          "delay_3yr_at_low_usd": 83455,
+          "delay_3yr_at_high_usd": 127637
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 87160,
+          "swing_cost_of_delay_3yr_usd": 90269,
+          "net_at_low_usd": 568238,
+          "net_at_high_usd": 655398,
+          "delay_3yr_at_low_usd": 57223,
+          "delay_3yr_at_high_usd": 147493
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 2.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 63814,
+          "swing_cost_of_delay_3yr_usd": 10270,
+          "net_at_low_usd": 610072,
+          "net_at_high_usd": 673886,
+          "delay_3yr_at_low_usd": 98182,
+          "delay_3yr_at_high_usd": 108452
+        }
+      ]
     },
     {
       "project_id": "CPS25132",
@@ -1608,7 +2440,66 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 38
+      "cost_of_delay_3yr_rank": 38,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 585685,
+          "p50": 663572,
+          "p90": 758022
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 79379,
+          "p50": 107210,
+          "p90": 140425
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "New-building contingency",
+          "low": -0.15,
+          "high": 0.3,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment inside AACE 18R-97 Class 4 (concept/study: low about -15 to -30 percent, high about +20 to +50 percent). Endpoints used: -15 percent and +30 percent, mode at the capital-plan figure.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 274532,
+          "swing_cost_of_delay_3yr_usd": 44182,
+          "net_at_low_usd": 518560,
+          "net_at_high_usd": 793092,
+          "delay_3yr_at_low_usd": 83455,
+          "delay_3yr_at_high_usd": 127637
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 87160,
+          "swing_cost_of_delay_3yr_usd": 90269,
+          "net_at_low_usd": 568237,
+          "net_at_high_usd": 655397,
+          "delay_3yr_at_low_usd": 57223,
+          "delay_3yr_at_high_usd": 147493
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 2.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 63814,
+          "swing_cost_of_delay_3yr_usd": 10270,
+          "net_at_low_usd": 610071,
+          "net_at_high_usd": 673885,
+          "delay_3yr_at_low_usd": 98182,
+          "delay_3yr_at_high_usd": 108452
+        }
+      ]
     },
     {
       "project_id": "CPS25133",
@@ -1694,7 +2585,66 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 1
+      "cost_of_delay_3yr_rank": 1,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 142135751,
+          "p50": 149364491,
+          "p90": 159507456
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 18774252,
+          "p50": 24163591,
+          "p90": 29916552
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "In-construction contingency",
+          "low": -0.05,
+          "high": 0.15,
+          "unit": "share of capital-plan budget",
+          "source": "The FY27 plan already marks the project In Construction, so the band is tightened toward AACE 18R-97 Class 1 (bid/construction: high about +3 to +15 percent). Endpoints used: -5 percent and +15 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 28553991,
+          "swing_cost_of_delay_3yr_usd": 4595355,
+          "net_at_low_usd": 135631458,
+          "net_at_high_usd": 164185449,
+          "delay_3yr_at_low_usd": 21827937,
+          "delay_3yr_at_high_usd": 26423292
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 5730972,
+          "swing_cost_of_delay_3yr_usd": 18690574,
+          "net_at_low_usd": 139945870,
+          "net_at_high_usd": 145676842,
+          "delay_3yr_at_low_usd": 14092980,
+          "delay_3yr_at_high_usd": 32783554
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 7281268,
+          "swing_cost_of_delay_3yr_usd": 1171816,
+          "net_at_low_usd": 142769955,
+          "net_at_high_usd": 150051223,
+          "delay_3yr_at_low_usd": 22976776,
+          "delay_3yr_at_high_usd": 24148591
+        }
+      ]
     },
     {
       "project_id": "CPS25134",
@@ -1792,7 +2742,66 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 39
+      "cost_of_delay_3yr_rank": 39,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 603827,
+          "p50": 647435,
+          "p90": 697523
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 78569,
+          "p50": 104292,
+          "p90": 133830
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "Systems-repair contingency",
+          "low": -0.05,
+          "high": 0.15,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment inside AACE 18R-97 Class 2 (detailed estimate: low about -5 to -15 percent, high about +5 to +20 percent). A roof, window, or HVAC package is more defined than a renovation. Endpoints used: -5 percent and +15 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 122014,
+          "swing_cost_of_delay_3yr_usd": 19636,
+          "net_at_low_usd": 579568,
+          "net_at_high_usd": 701582,
+          "delay_3yr_at_low_usd": 93273,
+          "delay_3yr_at_high_usd": 112910
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 87160,
+          "swing_cost_of_delay_3yr_usd": 90269,
+          "net_at_low_usd": 568238,
+          "net_at_high_usd": 655398,
+          "delay_3yr_at_low_usd": 57223,
+          "delay_3yr_at_high_usd": 147493
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.5,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 47261,
+          "swing_cost_of_delay_3yr_usd": 7606,
+          "net_at_low_usd": 610072,
+          "net_at_high_usd": 657332,
+          "delay_3yr_at_low_usd": 98182,
+          "delay_3yr_at_high_usd": 105788
+        }
+      ]
     },
     {
       "project_id": "CPS25140",
@@ -1913,7 +2922,66 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 32
+      "cost_of_delay_3yr_rank": 32,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 1143312,
+          "p50": 1215599,
+          "p90": 1303357
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 150856,
+          "p50": 197145,
+          "p90": 250032
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "Systems-repair contingency",
+          "low": -0.05,
+          "high": 0.15,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment inside AACE 18R-97 Class 2 (detailed estimate: low about -5 to -15 percent, high about +5 to +20 percent). A roof, window, or HVAC package is more defined than a renovation. Endpoints used: -5 percent and +15 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 229318,
+          "swing_cost_of_delay_3yr_usd": 36905,
+          "net_at_low_usd": 1089259,
+          "net_at_high_usd": 1318576,
+          "delay_3yr_at_low_usd": 176572,
+          "delay_3yr_at_high_usd": 213477
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 112559,
+          "swing_cost_of_delay_3yr_usd": 161102,
+          "net_at_low_usd": 1091937,
+          "net_at_high_usd": 1204496,
+          "delay_3yr_at_low_usd": 111233,
+          "delay_3yr_at_high_usd": 272335
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.5,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 88823,
+          "swing_cost_of_delay_3yr_usd": 14295,
+          "net_at_low_usd": 1146588,
+          "net_at_high_usd": 1235411,
+          "delay_3yr_at_low_usd": 185798,
+          "delay_3yr_at_high_usd": 200093
+        }
+      ]
     },
     {
       "project_id": "CPS25172",
@@ -1995,7 +3063,66 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 4
+      "cost_of_delay_3yr_rank": 4,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 28140536,
+          "p50": 30456200,
+          "p90": 33486023
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 3731436,
+          "p50": 4926396,
+          "p90": 6280742
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "Program-allowance contingency",
+          "low": -0.1,
+          "high": 0.2,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment for a district spending allowance (cameras, technology, a reserve) rather than a bid. Anchored to AACE 18R-97 Class 3. Endpoints used: -10 percent and +20 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 8707017,
+          "swing_cost_of_delay_3yr_usd": 1401270,
+          "net_at_low_usd": 26121052,
+          "net_at_high_usd": 34828070,
+          "delay_3yr_at_low_usd": 4203809,
+          "delay_3yr_at_high_usd": 5605078
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 3108498,
+          "swing_cost_of_delay_3yr_usd": 4121079,
+          "net_at_low_usd": 27517577,
+          "net_at_high_usd": 30626075,
+          "delay_3yr_at_low_usd": 2771105,
+          "delay_3yr_at_high_usd": 6892184
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 1480193,
+          "swing_cost_of_delay_3yr_usd": 238216,
+          "net_at_low_usd": 29023391,
+          "net_at_high_usd": 30503584,
+          "delay_3yr_at_low_usd": 4670898,
+          "delay_3yr_at_high_usd": 4909114
+        }
+      ]
     },
     {
       "project_id": "CPS25233",
@@ -2166,7 +3293,66 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 30
+      "cost_of_delay_3yr_rank": 30,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 1374525,
+          "p50": 1460178,
+          "p90": 1568753
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 179722,
+          "p50": 235883,
+          "p90": 298939
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "Systems-repair contingency",
+          "low": -0.05,
+          "high": 0.15,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment inside AACE 18R-97 Class 2 (detailed estimate: low about -5 to -15 percent, high about +5 to +20 percent). A roof, window, or HVAC package is more defined than a renovation. Endpoints used: -5 percent and +15 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 275181,
+          "swing_cost_of_delay_3yr_usd": 44286,
+          "net_at_low_usd": 1307111,
+          "net_at_high_usd": 1582292,
+          "delay_3yr_at_low_usd": 210361,
+          "delay_3yr_at_high_usd": 254647
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 135071,
+          "swing_cost_of_delay_3yr_usd": 193322,
+          "net_at_low_usd": 1310325,
+          "net_at_high_usd": 1445395,
+          "delay_3yr_at_low_usd": 131954,
+          "delay_3yr_at_high_usd": 325276
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.5,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 106588,
+          "swing_cost_of_delay_3yr_usd": 17154,
+          "net_at_low_usd": 1375906,
+          "net_at_high_usd": 1482493,
+          "delay_3yr_at_low_usd": 221432,
+          "delay_3yr_at_high_usd": 238586
+        }
+      ]
     },
     {
       "project_id": "CPS25234",
@@ -2342,7 +3528,66 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 21
+      "cost_of_delay_3yr_rank": 21,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 6952842,
+          "p50": 7378199,
+          "p90": 7949423
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 908249,
+          "p50": 1192342,
+          "p90": 1520974
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "Systems-repair contingency",
+          "low": -0.05,
+          "high": 0.15,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment inside AACE 18R-97 Class 2 (detailed estimate: low about -5 to -15 percent, high about +5 to +20 percent). A roof, window, or HVAC package is more defined than a renovation. Endpoints used: -5 percent and +15 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 1393123,
+          "swing_cost_of_delay_3yr_usd": 224203,
+          "net_at_low_usd": 6617333,
+          "net_at_high_usd": 8010456,
+          "delay_3yr_at_low_usd": 1066921,
+          "delay_3yr_at_high_usd": 1291124
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 746040,
+          "swing_cost_of_delay_3yr_usd": 989059,
+          "net_at_low_usd": 6604218,
+          "net_at_high_usd": 7350258,
+          "delay_3yr_at_low_usd": 667021,
+          "delay_3yr_at_high_usd": 1656080
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.5,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 539607,
+          "swing_cost_of_delay_3yr_usd": 86842,
+          "net_at_low_usd": 6965614,
+          "net_at_high_usd": 7505221,
+          "delay_3yr_at_low_usd": 1122972,
+          "delay_3yr_at_high_usd": 1209814
+        }
+      ]
     },
     {
       "project_id": "CPS25235",
@@ -2518,7 +3763,81 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 12
+      "cost_of_delay_3yr_rank": 12,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 11563810,
+          "p50": 12287231,
+          "p90": 13199792
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 1698076,
+          "p50": 2170037,
+          "p90": 2707467
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "Systems-repair contingency",
+          "low": -0.05,
+          "high": 0.15,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment inside AACE 18R-97 Class 2 (detailed estimate: low about -5 to -15 percent, high about +5 to +20 percent). A roof, window, or HVAC package is more defined than a renovation. Endpoints used: -5 percent and +15 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 2321871,
+          "swing_cost_of_delay_3yr_usd": 373672,
+          "net_at_low_usd": 11028889,
+          "net_at_high_usd": 13350760,
+          "delay_3yr_at_low_usd": 1957769,
+          "delay_3yr_at_high_usd": 2331441
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 1243399,
+          "swing_cost_of_delay_3yr_usd": 1648432,
+          "net_at_low_usd": 11007031,
+          "net_at_high_usd": 12250430,
+          "delay_3yr_at_low_usd": 1291269,
+          "delay_3yr_at_high_usd": 2939701
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.5,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 899345,
+          "swing_cost_of_delay_3yr_usd": 169840,
+          "net_at_low_usd": 11609357,
+          "net_at_high_usd": 12508701,
+          "delay_3yr_at_low_usd": 2051187,
+          "delay_3yr_at_high_usd": 2221026
+        },
+        {
+          "input": "energy_berdo_share",
+          "label": "Energy and BERDO share of the efficiency gap",
+          "low": -0.2,
+          "high": 0.2,
+          "unit": "relative change in the share",
+          "source": "Judgment. The energy and BERDO shares (70, 55, 50, or 25 percent of the gap) move together by plus or minus 20 percent relative. A 70 percent share is drawn between 56 and 84 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 0,
+          "swing_cost_of_delay_3yr_usd": 68453,
+          "net_at_low_usd": 11609357,
+          "net_at_high_usd": 11609357,
+          "delay_3yr_at_low_usd": 2016960,
+          "delay_3yr_at_high_usd": 2085413
+        }
+      ]
     },
     {
       "project_id": "CPS25238",
@@ -2600,7 +3919,66 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 16
+      "cost_of_delay_3yr_rank": 16,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 11246841,
+          "p50": 12185377,
+          "p90": 13392612
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 1493545,
+          "p50": 1963772,
+          "p90": 2506424
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "Program-allowance contingency",
+          "low": -0.1,
+          "high": 0.2,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment for a district spending allowance (cameras, technology, a reserve) rather than a bid. Anchored to AACE 18R-97 Class 3. Endpoints used: -10 percent and +20 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 3482807,
+          "swing_cost_of_delay_3yr_usd": 560508,
+          "net_at_low_usd": 10448421,
+          "net_at_high_usd": 13931228,
+          "delay_3yr_at_low_usd": 1681523,
+          "delay_3yr_at_high_usd": 2242031
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 1243399,
+          "swing_cost_of_delay_3yr_usd": 1648432,
+          "net_at_low_usd": 11007031,
+          "net_at_high_usd": 12250430,
+          "delay_3yr_at_low_usd": 1108442,
+          "delay_3yr_at_high_usd": 2756874
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 592077,
+          "swing_cost_of_delay_3yr_usd": 95286,
+          "net_at_low_usd": 11609357,
+          "net_at_high_usd": 12201434,
+          "delay_3yr_at_low_usd": 1868359,
+          "delay_3yr_at_high_usd": 1963646
+        }
+      ]
     },
     {
       "project_id": "CPS25252",
@@ -2700,7 +4078,81 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 33
+      "cost_of_delay_3yr_rank": 33,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 1028387,
+          "p50": 1131349,
+          "p90": 1266763
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 139149,
+          "p50": 182371,
+          "p90": 235185
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "Major-renovation contingency",
+          "low": -0.05,
+          "high": 0.25,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment inside AACE 18R-97 Class 3 (budget authorization: low about -10 to -20 percent, high about +10 to +30 percent). Occupied renovations run to the high side. Endpoints used: -5 percent and +25 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 315723,
+          "swing_cost_of_delay_3yr_usd": 50811,
+          "net_at_low_usd": 999788,
+          "net_at_high_usd": 1315511,
+          "delay_3yr_at_low_usd": 160902,
+          "delay_3yr_at_high_usd": 211713
+        },
+        {
+          "input": "msba_reimbursement_rate",
+          "label": "MSBA reimbursement rate",
+          "low": 0.5989,
+          "high": 0.6689,
+          "unit": "share of escalated cost",
+          "source": "963 CMR 2.10. Maintenance incentive up to 2 points can be added or rescinded. A Core renovation can still be awarded up to 5 points for reusing a building. No rate is taken above 80 percent or below the 31-point statutory floor except when the project has not been invited, in which case the low end is zero. The June 2025 MSBA rate policy limits decreases after a feasibility agreement; the 2-point downside is the maintenance incentive, which the point estimate does not rely on.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": -193305,
+          "swing_cost_of_delay_3yr_usd": -31110,
+          "net_at_low_usd": 1107639,
+          "net_at_high_usd": 914333,
+          "delay_3yr_at_low_usd": 178259,
+          "delay_3yr_at_high_usd": 147149
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 75118,
+          "swing_cost_of_delay_3yr_usd": 143195,
+          "net_at_low_usd": 1015685,
+          "net_at_high_usd": 1090803,
+          "delay_3yr_at_low_usd": 102283,
+          "delay_3yr_at_high_usd": 245478
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 2.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 110083,
+          "swing_cost_of_delay_3yr_usd": 17716,
+          "net_at_low_usd": 1052409,
+          "net_at_high_usd": 1162492,
+          "delay_3yr_at_low_usd": 169370,
+          "delay_3yr_at_high_usd": 187086
+        }
+      ]
     },
     {
       "project_id": "CPS25255",
@@ -2812,7 +4264,81 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 34
+      "cost_of_delay_3yr_rank": 34,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 994188,
+          "p50": 1092994,
+          "p90": 1214242
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 134904,
+          "p50": 176264,
+          "p90": 224437
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "Major-renovation contingency",
+          "low": -0.05,
+          "high": 0.25,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment inside AACE 18R-97 Class 3 (budget authorization: low about -10 to -20 percent, high about +10 to +30 percent). Occupied renovations run to the high side. Endpoints used: -5 percent and +25 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 303935,
+          "swing_cost_of_delay_3yr_usd": 48914,
+          "net_at_low_usd": 962462,
+          "net_at_high_usd": 1266397,
+          "delay_3yr_at_low_usd": 154894,
+          "delay_3yr_at_high_usd": 203808
+        },
+        {
+          "input": "msba_reimbursement_rate",
+          "label": "MSBA reimbursement rate",
+          "low": 0.5630999999999999,
+          "high": 0.6331,
+          "unit": "share of escalated cost",
+          "source": "963 CMR 2.10. Maintenance incentive up to 2 points can be added or rescinded. A Core renovation can still be awarded up to 5 points for reusing a building. No rate is taken above 80 percent or below the 31-point statutory floor except when the project has not been invited, in which case the low end is zero. The June 2025 MSBA rate policy limits decreases after a feasibility agreement; the 2-point downside is the maintenance incentive, which the point estimate does not rely on.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": -170109,
+          "swing_cost_of_delay_3yr_usd": -27377,
+          "net_at_low_usd": 1061720,
+          "net_at_high_usd": 891612,
+          "delay_3yr_at_low_usd": 170869,
+          "delay_3yr_at_high_usd": 143492
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 72314,
+          "swing_cost_of_delay_3yr_usd": 137849,
+          "net_at_low_usd": 977765,
+          "net_at_high_usd": 1050079,
+          "delay_3yr_at_low_usd": 98464,
+          "delay_3yr_at_high_usd": 236313
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 2.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 105973,
+          "swing_cost_of_delay_3yr_usd": 17055,
+          "net_at_low_usd": 1013118,
+          "net_at_high_usd": 1119091,
+          "delay_3yr_at_low_usd": 163047,
+          "delay_3yr_at_high_usd": 180102
+        }
+      ]
     },
     {
       "project_id": "CPS25260",
@@ -3011,7 +4537,81 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 13
+      "cost_of_delay_3yr_rank": 13,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 11569364,
+          "p50": 12310520,
+          "p90": 13210109
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 1685392,
+          "p50": 2159163,
+          "p90": 2702924
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "Systems-repair contingency",
+          "low": -0.05,
+          "high": 0.15,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment inside AACE 18R-97 Class 2 (detailed estimate: low about -5 to -15 percent, high about +5 to +20 percent). A roof, window, or HVAC package is more defined than a renovation. Endpoints used: -5 percent and +15 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 2321871,
+          "swing_cost_of_delay_3yr_usd": 373672,
+          "net_at_low_usd": 11028889,
+          "net_at_high_usd": 13350760,
+          "delay_3yr_at_low_usd": 1946987,
+          "delay_3yr_at_high_usd": 2320659
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 1243399,
+          "swing_cost_of_delay_3yr_usd": 1648432,
+          "net_at_low_usd": 11007031,
+          "net_at_high_usd": 12250430,
+          "delay_3yr_at_low_usd": 1280487,
+          "delay_3yr_at_high_usd": 2928919
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.5,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 899345,
+          "swing_cost_of_delay_3yr_usd": 159415,
+          "net_at_low_usd": 11609357,
+          "net_at_high_usd": 12508701,
+          "delay_3yr_at_low_usd": 2040405,
+          "delay_3yr_at_high_usd": 2199819
+        },
+        {
+          "input": "energy_berdo_share",
+          "label": "Energy and BERDO share of the efficiency gap",
+          "low": -0.2,
+          "high": 0.2,
+          "unit": "relative change in the share",
+          "source": "Judgment. The energy and BERDO shares (70, 55, 50, or 25 percent of the gap) move together by plus or minus 20 percent relative. A 70 percent share is drawn between 56 and 84 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 0,
+          "swing_cost_of_delay_3yr_usd": 59625,
+          "net_at_low_usd": 11609357,
+          "net_at_high_usd": 11609357,
+          "delay_3yr_at_low_usd": 2010592,
+          "delay_3yr_at_high_usd": 2070217
+        }
+      ]
     },
     {
       "project_id": "CPS25306",
@@ -3135,7 +4735,66 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 3
+      "cost_of_delay_3yr_rank": 3,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 31245111,
+          "p50": 33272525,
+          "p90": 35604104
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 4086476,
+          "p50": 5367685,
+          "p90": 6804664
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "Systems-repair contingency",
+          "low": -0.05,
+          "high": 0.15,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment inside AACE 18R-97 Class 2 (detailed estimate: low about -5 to -15 percent, high about +5 to +20 percent). A roof, window, or HVAC package is more defined than a renovation. Endpoints used: -5 percent and +15 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 6269053,
+          "swing_cost_of_delay_3yr_usd": 1008914,
+          "net_at_low_usd": 29777999,
+          "net_at_high_usd": 36047052,
+          "delay_3yr_at_low_usd": 4794857,
+          "delay_3yr_at_high_usd": 5803771
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 3357178,
+          "swing_cost_of_delay_3yr_usd": 4450765,
+          "net_at_low_usd": 29718983,
+          "net_at_high_usd": 33076161,
+          "delay_3yr_at_low_usd": 2995308,
+          "delay_3yr_at_high_usd": 7446074
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.5,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 2428231,
+          "swing_cost_of_delay_3yr_usd": 390789,
+          "net_at_low_usd": 31345263,
+          "net_at_high_usd": 33773494,
+          "delay_3yr_at_low_usd": 5047085,
+          "delay_3yr_at_high_usd": 5437874
+        }
+      ]
     },
     {
       "project_id": "CPS25313",
@@ -3289,7 +4948,66 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 20
+      "cost_of_delay_3yr_rank": 20,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 6755707,
+          "p50": 7310911,
+          "p90": 8034315
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 904110,
+          "p50": 1185896,
+          "p90": 1515729
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "Program-allowance contingency",
+          "low": -0.1,
+          "high": 0.2,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment for a district spending allowance (cameras, technology, a reserve) rather than a bid. Anchored to AACE 18R-97 Class 3. Endpoints used: -10 percent and +20 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 2089684,
+          "swing_cost_of_delay_3yr_usd": 336305,
+          "net_at_low_usd": 6269053,
+          "net_at_high_usd": 8358737,
+          "delay_3yr_at_low_usd": 1012504,
+          "delay_3yr_at_high_usd": 1348809
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 746040,
+          "swing_cost_of_delay_3yr_usd": 989059,
+          "net_at_low_usd": 6604218,
+          "net_at_high_usd": 7350258,
+          "delay_3yr_at_low_usd": 668655,
+          "delay_3yr_at_high_usd": 1657714
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 355246,
+          "swing_cost_of_delay_3yr_usd": 57172,
+          "net_at_low_usd": 6965614,
+          "net_at_high_usd": 7320860,
+          "delay_3yr_at_low_usd": 1124606,
+          "delay_3yr_at_high_usd": 1181778
+        }
+      ]
     },
     {
       "project_id": "CPS25314",
@@ -3443,7 +5161,66 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 19
+      "cost_of_delay_3yr_rank": 19,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 8339209,
+          "p50": 8862495,
+          "p90": 9519441
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 1095365,
+          "p50": 1433371,
+          "p90": 1822119
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "Systems-repair contingency",
+          "low": -0.05,
+          "high": 0.15,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment inside AACE 18R-97 Class 2 (detailed estimate: low about -5 to -15 percent, high about +5 to +20 percent). A roof, window, or HVAC package is more defined than a renovation. Endpoints used: -5 percent and +15 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 1671747,
+          "swing_cost_of_delay_3yr_usd": 269044,
+          "net_at_low_usd": 7940800,
+          "net_at_high_usd": 9612547,
+          "delay_3yr_at_low_usd": 1281808,
+          "delay_3yr_at_high_usd": 1550851
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 895247,
+          "swing_cost_of_delay_3yr_usd": 1186871,
+          "net_at_low_usd": 7925062,
+          "net_at_high_usd": 8820310,
+          "delay_3yr_at_low_usd": 801928,
+          "delay_3yr_at_high_usd": 1988799
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.5,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 647528,
+          "swing_cost_of_delay_3yr_usd": 104210,
+          "net_at_low_usd": 8358737,
+          "net_at_high_usd": 9006265,
+          "delay_3yr_at_low_usd": 1349069,
+          "delay_3yr_at_high_usd": 1453279
+        }
+      ]
     },
     {
       "project_id": "CPS25319",
@@ -3630,7 +5407,81 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 5
+      "cost_of_delay_3yr_rank": 5,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 25578491,
+          "p50": 26851600,
+          "p90": 28595524
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 3517211,
+          "p50": 4450645,
+          "p90": 5468955
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "In-construction contingency",
+          "low": -0.05,
+          "high": 0.15,
+          "unit": "share of capital-plan budget",
+          "source": "The FY27 plan already marks the project In Construction, so the band is tightened toward AACE 18R-97 Class 1 (bid/construction: high about +3 to +15 percent). Endpoints used: -5 percent and +15 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 5133344,
+          "swing_cost_of_delay_3yr_usd": 826138,
+          "net_at_low_usd": 24383382,
+          "net_at_high_usd": 29516726,
+          "delay_3yr_at_low_usd": 4032334,
+          "delay_3yr_at_high_usd": 4858472
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 343391,
+          "swing_cost_of_delay_3yr_usd": 3247493,
+          "net_at_low_usd": 25496355,
+          "net_at_high_usd": 25839746,
+          "delay_3yr_at_low_usd": 2675740,
+          "delay_3yr_at_high_usd": 5923233
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 1309003,
+          "swing_cost_of_delay_3yr_usd": 210665,
+          "net_at_low_usd": 25666718,
+          "net_at_high_usd": 26975721,
+          "delay_3yr_at_low_usd": 4238869,
+          "delay_3yr_at_high_usd": 4449534
+        },
+        {
+          "input": "energy_berdo_share",
+          "label": "Energy and BERDO share of the efficiency gap",
+          "low": -0.2,
+          "high": 0.2,
+          "unit": "relative change in the share",
+          "source": "Judgment. The energy and BERDO shares (70, 55, 50, or 25 percent of the gap) move together by plus or minus 20 percent relative. A 70 percent share is drawn between 56 and 84 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 0,
+          "swing_cost_of_delay_3yr_usd": 40494,
+          "net_at_low_usd": 25666718,
+          "net_at_high_usd": 25666718,
+          "delay_3yr_at_low_usd": 4218622,
+          "delay_3yr_at_high_usd": 4259116
+        }
+      ]
     },
     {
       "project_id": "CPS25353",
@@ -3847,7 +5698,81 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 11
+      "cost_of_delay_3yr_rank": 11,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 11569634,
+          "p50": 12303986,
+          "p90": 13239031
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 2052119,
+          "p50": 2540728,
+          "p90": 3083116
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "Systems-repair contingency",
+          "low": -0.05,
+          "high": 0.15,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment inside AACE 18R-97 Class 2 (detailed estimate: low about -5 to -15 percent, high about +5 to +20 percent). A roof, window, or HVAC package is more defined than a renovation. Endpoints used: -5 percent and +15 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 2321871,
+          "swing_cost_of_delay_3yr_usd": 373672,
+          "net_at_low_usd": 11028889,
+          "net_at_high_usd": 13350760,
+          "delay_3yr_at_low_usd": 2322069,
+          "delay_3yr_at_high_usd": 2695741
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 1243399,
+          "swing_cost_of_delay_3yr_usd": 1648432,
+          "net_at_low_usd": 11007031,
+          "net_at_high_usd": 12250430,
+          "delay_3yr_at_low_usd": 1655570,
+          "delay_3yr_at_high_usd": 3304001
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.5,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 899345,
+          "swing_cost_of_delay_3yr_usd": 171918,
+          "net_at_low_usd": 11609357,
+          "net_at_high_usd": 12508701,
+          "delay_3yr_at_low_usd": 2415487,
+          "delay_3yr_at_high_usd": 2587405
+        },
+        {
+          "input": "energy_berdo_share",
+          "label": "Energy and BERDO share of the efficiency gap",
+          "low": -0.2,
+          "high": 0.2,
+          "unit": "relative change in the share",
+          "source": "Judgment. The energy and BERDO shares (70, 55, 50, or 25 percent of the gap) move together by plus or minus 20 percent relative. A 70 percent share is drawn between 56 and 84 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 0,
+          "swing_cost_of_delay_3yr_usd": 216985,
+          "net_at_low_usd": 11609357,
+          "net_at_high_usd": 11609357,
+          "delay_3yr_at_low_usd": 2306995,
+          "delay_3yr_at_high_usd": 2523980
+        }
+      ]
     },
     {
       "project_id": "CPS25366",
@@ -3931,7 +5856,66 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 28
+      "cost_of_delay_3yr_rank": 28,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 2253133,
+          "p50": 2437149,
+          "p90": 2675082
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 298024,
+          "p50": 394108,
+          "p90": 503554
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "Program-allowance contingency",
+          "low": -0.1,
+          "high": 0.2,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment for a district spending allowance (cameras, technology, a reserve) rather than a bid. Anchored to AACE 18R-97 Class 3. Endpoints used: -10 percent and +20 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 696561,
+          "swing_cost_of_delay_3yr_usd": 112102,
+          "net_at_low_usd": 2089684,
+          "net_at_high_usd": 2786246,
+          "delay_3yr_at_low_usd": 336305,
+          "delay_3yr_at_high_usd": 448406
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 248680,
+          "swing_cost_of_delay_3yr_usd": 329686,
+          "net_at_low_usd": 2201406,
+          "net_at_high_usd": 2450086,
+          "delay_3yr_at_low_usd": 221688,
+          "delay_3yr_at_high_usd": 551375
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 118415,
+          "swing_cost_of_delay_3yr_usd": 19057,
+          "net_at_low_usd": 2321871,
+          "net_at_high_usd": 2440287,
+          "delay_3yr_at_low_usd": 373672,
+          "delay_3yr_at_high_usd": 392729
+        }
+      ]
     },
     {
       "project_id": "CPS25367",
@@ -4074,7 +6058,81 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 14
+      "cost_of_delay_3yr_rank": 14,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 12066158,
+          "p50": 13116037,
+          "p90": 14612483
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 1622708,
+          "p50": 2152813,
+          "p90": 2768935
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "Major-renovation contingency",
+          "low": -0.05,
+          "high": 0.25,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment inside AACE 18R-97 Class 3 (budget authorization: low about -10 to -20 percent, high about +10 to +30 percent). Occupied renovations run to the high side. Endpoints used: -5 percent and +25 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 3570514,
+          "swing_cost_of_delay_3yr_usd": 574623,
+          "net_at_low_usd": 11306628,
+          "net_at_high_usd": 14877142,
+          "delay_3yr_at_low_usd": 1846896,
+          "delay_3yr_at_high_usd": 2421519
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 1487478,
+          "swing_cost_of_delay_3yr_usd": 1725422,
+          "net_at_low_usd": 11184465,
+          "net_at_high_usd": 12671943,
+          "delay_3yr_at_low_usd": 1153566,
+          "delay_3yr_at_high_usd": 2878988
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 2.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 1244931,
+          "swing_cost_of_delay_3yr_usd": 203190,
+          "net_at_low_usd": 11901714,
+          "net_at_high_usd": 13146645,
+          "delay_3yr_at_low_usd": 1942666,
+          "delay_3yr_at_high_usd": 2145856
+        },
+        {
+          "input": "energy_berdo_share",
+          "label": "Energy and BERDO share of the efficiency gap",
+          "low": -0.2,
+          "high": 0.2,
+          "unit": "relative change in the share",
+          "source": "Judgment. The energy and BERDO shares (70, 55, 50, or 25 percent of the gap) move together by plus or minus 20 percent relative. A 70 percent share is drawn between 56 and 84 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 0,
+          "swing_cost_of_delay_3yr_usd": 2269,
+          "net_at_low_usd": 11901714,
+          "net_at_high_usd": 11901714,
+          "delay_3yr_at_low_usd": 1941532,
+          "delay_3yr_at_high_usd": 1943800
+        }
+      ]
     },
     {
       "project_id": "CPS25370",
@@ -4172,7 +6230,66 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 22
+      "cost_of_delay_3yr_rank": 22,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 5455760,
+          "p50": 5730839,
+          "p90": 6129314
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 720489,
+          "p50": 925376,
+          "p90": 1154021
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "In-construction contingency",
+          "low": -0.05,
+          "high": 0.15,
+          "unit": "share of capital-plan budget",
+          "source": "The FY27 plan already marks the project In Construction, so the band is tightened toward AACE 18R-97 Class 1 (bid/construction: high about +3 to +15 percent). Endpoints used: -5 percent and +15 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 1096140,
+          "swing_cost_of_delay_3yr_usd": 176408,
+          "net_at_low_usd": 5206664,
+          "net_at_high_usd": 6302804,
+          "delay_3yr_at_low_usd": 837938,
+          "delay_3yr_at_high_usd": 1014346
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 146658,
+          "swing_cost_of_delay_3yr_usd": 705458,
+          "net_at_low_usd": 5408184,
+          "net_at_high_usd": 5554843,
+          "delay_3yr_at_low_usd": 544621,
+          "delay_3yr_at_high_usd": 1250078
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 279516,
+          "swing_cost_of_delay_3yr_usd": 44984,
+          "net_at_low_usd": 5480699,
+          "net_at_high_usd": 5760215,
+          "delay_3yr_at_low_usd": 882040,
+          "delay_3yr_at_high_usd": 927024
+        }
+      ]
     },
     {
       "project_id": "CPS25369",
@@ -4272,7 +6389,66 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 8
+      "cost_of_delay_3yr_rank": 8,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 18101094,
+          "p50": 19694293,
+          "p90": 21847133
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 2396028,
+          "p50": 3184384,
+          "p90": 4122737
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "Major-renovation contingency",
+          "low": -0.05,
+          "high": 0.25,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment inside AACE 18R-97 Class 3 (budget authorization: low about -10 to -20 percent, high about +10 to +30 percent). Occupied renovations run to the high side. Endpoints used: -5 percent and +25 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 5355771,
+          "swing_cost_of_delay_3yr_usd": 861935,
+          "net_at_low_usd": 16959942,
+          "net_at_high_usd": 22315714,
+          "delay_3yr_at_low_usd": 2729459,
+          "delay_3yr_at_high_usd": 3591394
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 2231218,
+          "swing_cost_of_delay_3yr_usd": 2588133,
+          "net_at_low_usd": 16776697,
+          "net_at_high_usd": 19007915,
+          "delay_3yr_at_low_usd": 1689465,
+          "delay_3yr_at_high_usd": 4277598
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 2.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 1867397,
+          "swing_cost_of_delay_3yr_usd": 300531,
+          "net_at_low_usd": 17852571,
+          "net_at_high_usd": 19719968,
+          "delay_3yr_at_low_usd": 2873115,
+          "delay_3yr_at_high_usd": 3173646
+        }
+      ]
     },
     {
       "project_id": "CPS25376",
@@ -4356,7 +6532,66 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 26
+      "cost_of_delay_3yr_rank": 26,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 3529905,
+          "p50": 3844967,
+          "p90": 4232581
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 466223,
+          "p50": 621113,
+          "p90": 798901
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "Program-allowance contingency",
+          "low": -0.1,
+          "high": 0.2,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment for a district spending allowance (cameras, technology, a reserve) rather than a bid. Anchored to AACE 18R-97 Class 3. Endpoints used: -10 percent and +20 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 1098129,
+          "swing_cost_of_delay_3yr_usd": 176728,
+          "net_at_low_usd": 3294387,
+          "net_at_high_usd": 4392516,
+          "delay_3yr_at_low_usd": 530184,
+          "delay_3yr_at_high_usd": 706912
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 522960,
+          "swing_cost_of_delay_3yr_usd": 541617,
+          "net_at_low_usd": 3409428,
+          "net_at_high_usd": 3932388,
+          "delay_3yr_at_low_usd": 343340,
+          "delay_3yr_at_high_usd": 884956
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 186682,
+          "swing_cost_of_delay_3yr_usd": 30044,
+          "net_at_low_usd": 3660430,
+          "net_at_high_usd": 3847112,
+          "delay_3yr_at_low_usd": 589094,
+          "delay_3yr_at_high_usd": 619137
+        }
+      ]
     },
     {
       "project_id": "CPS25395",
@@ -4532,7 +6767,96 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 17
+      "cost_of_delay_3yr_rank": 17,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 8277013,
+          "p50": 8755906,
+          "p90": 9377674
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 1134763,
+          "p50": 1443058,
+          "p90": 1787769
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "In-construction contingency",
+          "low": -0.05,
+          "high": 0.15,
+          "unit": "share of capital-plan budget",
+          "source": "The FY27 plan already marks the project In Construction, so the band is tightened toward AACE 18R-97 Class 1 (bid/construction: high about +3 to +15 percent). Endpoints used: -5 percent and +15 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 1673048,
+          "swing_cost_of_delay_3yr_usd": 269253,
+          "net_at_low_usd": 7946978,
+          "net_at_high_usd": 9620026,
+          "delay_3yr_at_low_usd": 1310316,
+          "delay_3yr_at_high_usd": 1579569
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 111917,
+          "swing_cost_of_delay_3yr_usd": 1058416,
+          "net_at_low_usd": 8309716,
+          "net_at_high_usd": 8421633,
+          "delay_3yr_at_low_usd": 868178,
+          "delay_3yr_at_high_usd": 1926593
+        },
+        {
+          "input": "msba_reimbursement_rate",
+          "label": "MSBA reimbursement rate",
+          "low": 0.5694,
+          "high": 0.6094,
+          "unit": "share of escalated cost",
+          "source": "963 CMR 2.10. Maintenance incentive up to 2 points can be added or rescinded. A Core renovation can still be awarded up to 5 points for reusing a building. No rate is taken above 80 percent or below the 31-point statutory floor except when the project has not been invited, in which case the low end is zero. The June 2025 MSBA rate policy limits decreases after a feasibility agreement; the 2-point downside is the maintenance incentive, which the point estimate does not rely on.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": -814928,
+          "swing_cost_of_delay_3yr_usd": -131151,
+          "net_at_low_usd": 8772705,
+          "net_at_high_usd": 7957776,
+          "delay_3yr_at_low_usd": 1443205,
+          "delay_3yr_at_high_usd": 1312054
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 426627,
+          "swing_cost_of_delay_3yr_usd": 68660,
+          "net_at_low_usd": 8365240,
+          "net_at_high_usd": 8791868,
+          "delay_3yr_at_low_usd": 1377629,
+          "delay_3yr_at_high_usd": 1446289
+        },
+        {
+          "input": "energy_berdo_share",
+          "label": "Energy and BERDO share of the efficiency gap",
+          "low": -0.2,
+          "high": 0.2,
+          "unit": "relative change in the share",
+          "source": "Judgment. The energy and BERDO shares (70, 55, 50, or 25 percent of the gap) move together by plus or minus 20 percent relative. A 70 percent share is drawn between 56 and 84 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 0,
+          "swing_cost_of_delay_3yr_usd": 12268,
+          "net_at_low_usd": 8365240,
+          "net_at_high_usd": 8365240,
+          "delay_3yr_at_low_usd": 1371495,
+          "delay_3yr_at_high_usd": 1383763
+        }
+      ]
     },
     {
       "project_id": "CPS25396",
@@ -4720,7 +7044,96 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 25
+      "cost_of_delay_3yr_rank": 25,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 2654406,
+          "p50": 2812386,
+          "p90": 3008147
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 580131,
+          "p50": 683230,
+          "p90": 796843
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "In-construction contingency",
+          "low": -0.05,
+          "high": 0.15,
+          "unit": "share of capital-plan budget",
+          "source": "The FY27 plan already marks the project In Construction, so the band is tightened toward AACE 18R-97 Class 1 (bid/construction: high about +3 to +15 percent). Endpoints used: -5 percent and +15 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 537314,
+          "swing_cost_of_delay_3yr_usd": 86473,
+          "net_at_low_usd": 2552242,
+          "net_at_high_usd": 3089557,
+          "delay_3yr_at_low_usd": 640800,
+          "delay_3yr_at_high_usd": 727273
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 35943,
+          "swing_cost_of_delay_3yr_usd": 339920,
+          "net_at_low_usd": 2668739,
+          "net_at_high_usd": 2704682,
+          "delay_3yr_at_low_usd": 498804,
+          "delay_3yr_at_high_usd": 838723
+        },
+        {
+          "input": "msba_reimbursement_rate",
+          "label": "MSBA reimbursement rate",
+          "low": 0.5694,
+          "high": 0.6094,
+          "unit": "share of escalated cost",
+          "source": "963 CMR 2.10. Maintenance incentive up to 2 points can be added or rescinded. A Core renovation can still be awarded up to 5 points for reusing a building. No rate is taken above 80 percent or below the 31-point statutory floor except when the project has not been invited, in which case the low end is zero. The June 2025 MSBA rate policy limits decreases after a feasibility agreement; the 2-point downside is the maintenance incentive, which the point estimate does not rely on.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": -261721,
+          "swing_cost_of_delay_3yr_usd": -42120,
+          "net_at_low_usd": 2817432,
+          "net_at_high_usd": 2555710,
+          "delay_3yr_at_low_usd": 683479,
+          "delay_3yr_at_high_usd": 641358
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 137015,
+          "swing_cost_of_delay_3yr_usd": 22051,
+          "net_at_low_usd": 2686571,
+          "net_at_high_usd": 2823586,
+          "delay_3yr_at_low_usd": 662418,
+          "delay_3yr_at_high_usd": 684469
+        },
+        {
+          "input": "energy_berdo_share",
+          "label": "Energy and BERDO share of the efficiency gap",
+          "low": -0.2,
+          "high": 0.2,
+          "unit": "relative change in the share",
+          "source": "Judgment. The energy and BERDO shares (70, 55, 50, or 25 percent of the gap) move together by plus or minus 20 percent relative. A 70 percent share is drawn between 56 and 84 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 0,
+          "swing_cost_of_delay_3yr_usd": 90936,
+          "net_at_low_usd": 2686571,
+          "net_at_high_usd": 2686571,
+          "delay_3yr_at_low_usd": 616951,
+          "delay_3yr_at_high_usd": 707886
+        }
+      ]
     },
     {
       "project_id": "CPS25397",
@@ -4890,7 +7303,96 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 31
+      "cost_of_delay_3yr_rank": 31,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 1225103,
+          "p50": 1298385,
+          "p90": 1386886
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 183747,
+          "p50": 229641,
+          "p90": 279713
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "In-construction contingency",
+          "low": -0.05,
+          "high": 0.15,
+          "unit": "share of capital-plan budget",
+          "source": "The FY27 plan already marks the project In Construction, so the band is tightened toward AACE 18R-97 Class 1 (bid/construction: high about +3 to +15 percent). Endpoints used: -5 percent and +15 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 247893,
+          "swing_cost_of_delay_3yr_usd": 39895,
+          "net_at_low_usd": 1177493,
+          "net_at_high_usd": 1425386,
+          "delay_3yr_at_low_usd": 209373,
+          "delay_3yr_at_high_usd": 249267
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 16583,
+          "swing_cost_of_delay_3yr_usd": 156824,
+          "net_at_low_usd": 1231239,
+          "net_at_high_usd": 1247822,
+          "delay_3yr_at_low_usd": 143862,
+          "delay_3yr_at_high_usd": 300686
+        },
+        {
+          "input": "msba_reimbursement_rate",
+          "label": "MSBA reimbursement rate",
+          "low": 0.5694,
+          "high": 0.6094,
+          "unit": "share of escalated cost",
+          "source": "963 CMR 2.10. Maintenance incentive up to 2 points can be added or rescinded. A Core renovation can still be awarded up to 5 points for reusing a building. No rate is taken above 80 percent or below the 31-point statutory floor except when the project has not been invited, in which case the low end is zero. The June 2025 MSBA rate policy limits decreases after a feasibility agreement; the 2-point downside is the maintenance incentive, which the point estimate does not rely on.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": -120747,
+          "swing_cost_of_delay_3yr_usd": -19432,
+          "net_at_low_usd": 1299839,
+          "net_at_high_usd": 1179093,
+          "delay_3yr_at_low_usd": 229062,
+          "delay_3yr_at_high_usd": 209630
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 63213,
+          "swing_cost_of_delay_3yr_usd": 10173,
+          "net_at_low_usd": 1239466,
+          "net_at_high_usd": 1302679,
+          "delay_3yr_at_low_usd": 219346,
+          "delay_3yr_at_high_usd": 229519
+        },
+        {
+          "input": "energy_berdo_share",
+          "label": "Energy and BERDO share of the efficiency gap",
+          "low": -0.2,
+          "high": 0.2,
+          "unit": "relative change in the share",
+          "source": "Judgment. The energy and BERDO shares (70, 55, 50, or 25 percent of the gap) move together by plus or minus 20 percent relative. A 70 percent share is drawn between 56 and 84 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 0,
+          "swing_cost_of_delay_3yr_usd": 7523,
+          "net_at_low_usd": 1239466,
+          "net_at_high_usd": 1239466,
+          "delay_3yr_at_low_usd": 215585,
+          "delay_3yr_at_high_usd": 223108
+        }
+      ]
     },
     {
       "project_id": "CPS25398",
@@ -5061,7 +7563,96 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 23
+      "cost_of_delay_3yr_rank": 23,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 4532141,
+          "p50": 4797267,
+          "p90": 5127832
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 619230,
+          "p50": 788889,
+          "p90": 967920
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "contingency",
+          "label": "In-construction contingency",
+          "low": -0.05,
+          "high": 0.15,
+          "unit": "share of capital-plan budget",
+          "source": "The FY27 plan already marks the project In Construction, so the band is tightened toward AACE 18R-97 Class 1 (bid/construction: high about +3 to +15 percent). Endpoints used: -5 percent and +15 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 917130,
+          "swing_cost_of_delay_3yr_usd": 147599,
+          "net_at_low_usd": 4356369,
+          "net_at_high_usd": 5273499,
+          "delay_3yr_at_low_usd": 714751,
+          "delay_3yr_at_high_usd": 862350
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 61351,
+          "swing_cost_of_delay_3yr_usd": 580201,
+          "net_at_low_usd": 4555214,
+          "net_at_high_usd": 4616564,
+          "delay_3yr_at_low_usd": 472380,
+          "delay_3yr_at_high_usd": 1052582
+        },
+        {
+          "input": "msba_reimbursement_rate",
+          "label": "MSBA reimbursement rate",
+          "low": 0.5694,
+          "high": 0.6094,
+          "unit": "share of escalated cost",
+          "source": "963 CMR 2.10. Maintenance incentive up to 2 points can be added or rescinded. A Core renovation can still be awarded up to 5 points for reusing a building. No rate is taken above 80 percent or below the 31-point statutory floor except when the project has not been invited, in which case the low end is zero. The June 2025 MSBA rate policy limits decreases after a feasibility agreement; the 2-point downside is the maintenance incentive, which the point estimate does not rely on.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": -446727,
+          "swing_cost_of_delay_3yr_usd": -71894,
+          "net_at_low_usd": 4809014,
+          "net_at_high_usd": 4362288,
+          "delay_3yr_at_low_usd": 787598,
+          "delay_3yr_at_high_usd": 715704
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.0,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 233868,
+          "swing_cost_of_delay_3yr_usd": 37638,
+          "net_at_low_usd": 4585651,
+          "net_at_high_usd": 4819519,
+          "delay_3yr_at_low_usd": 751651,
+          "delay_3yr_at_high_usd": 789289
+        },
+        {
+          "input": "energy_berdo_share",
+          "label": "Energy and BERDO share of the efficiency gap",
+          "low": -0.2,
+          "high": 0.2,
+          "unit": "relative change in the share",
+          "source": "Judgment. The energy and BERDO shares (70, 55, 50, or 25 percent of the gap) move together by plus or minus 20 percent relative. A 70 percent share is drawn between 56 and 84 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 0,
+          "swing_cost_of_delay_3yr_usd": 4586,
+          "net_at_low_usd": 4585651,
+          "net_at_high_usd": 4585651,
+          "delay_3yr_at_low_usd": 749358,
+          "delay_3yr_at_high_usd": 753944
+        }
+      ]
     },
     {
       "project_id": "CPS25399",
@@ -5262,7 +7853,96 @@
         "data/schools/SIMULATED_work_orders.csv",
         "data/schools/rules/PUBLIC_963_cmr_2_msba_regulations.pdf"
       ],
-      "cost_of_delay_3yr_rank": 18
+      "cost_of_delay_3yr_rank": 18,
+      "range": {
+        "net_city_cost_usd": {
+          "p10": 513427,
+          "p50": 549285,
+          "p90": 590389
+        },
+        "cost_of_delay_3yr_usd": {
+          "p10": 1199162,
+          "p50": 1401529,
+          "p90": 1604772
+        }
+      },
+      "top_drivers": [
+        {
+          "input": "energy_berdo_share",
+          "label": "Energy and BERDO share of the efficiency gap",
+          "low": -0.2,
+          "high": 0.2,
+          "unit": "relative change in the share",
+          "source": "Judgment. The energy and BERDO shares (70, 55, 50, or 25 percent of the gap) move together by plus or minus 20 percent relative. A 70 percent share is drawn between 56 and 84 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 0,
+          "swing_cost_of_delay_3yr_usd": 495368,
+          "net_at_low_usd": 517868,
+          "net_at_high_usd": 517868,
+          "delay_3yr_at_low_usd": 1113651,
+          "delay_3yr_at_high_usd": 1609019
+        },
+        {
+          "input": "contingency",
+          "label": "Systems-repair contingency",
+          "low": -0.05,
+          "high": 0.15,
+          "unit": "share of capital-plan budget",
+          "source": "Judgment inside AACE 18R-97 Class 2 (detailed estimate: low about -5 to -15 percent, high about +5 to +20 percent). A roof, window, or HVAC package is more defined than a renovation. Endpoints used: -5 percent and +15 percent.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 103574,
+          "swing_cost_of_delay_3yr_usd": 16669,
+          "net_at_low_usd": 491975,
+          "net_at_high_usd": 595548,
+          "delay_3yr_at_low_usd": 1357168,
+          "delay_3yr_at_high_usd": 1373837
+        },
+        {
+          "input": "midpoint_slip_years",
+          "label": "Construction midpoint slips later",
+          "low": 0.0,
+          "high": 1.5,
+          "unit": "years",
+          "source": "Judgment. The high is 0 to 2 years by scope: 2 years for a new building or major renovation (about half of a 4.5-year new-building duration), 1.5 years for a systems repair, 1 year for a program allowance, and 1 year with the mode at zero once the plan says In Construction. The point estimate adds no slip.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 40118,
+          "swing_cost_of_delay_3yr_usd": 83511,
+          "net_at_low_usd": 517868,
+          "net_at_high_usd": 557986,
+          "delay_3yr_at_low_usd": 1361335,
+          "delay_3yr_at_high_usd": 1444846
+        },
+        {
+          "input": "escalation_rate",
+          "label": "Construction escalation rate",
+          "low": 0.0325,
+          "high": 0.07,
+          "unit": "share per year",
+          "source": "High of 7 percent is a planning judgment inside the annual ENR Building Cost Index changes cited by the Massachusetts Debt Affordability Committee, FY25 recommendation to the Governor, December 15, 2023: about 2 percent (2019), 4 percent (2020), 9 percent (2021), 14 percent (2022), and 3 percent (2023). https://www.mass.gov/doc/attachment-to-the-fy25-recommendation-to-the-governor/download",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": 50838,
+          "swing_cost_of_delay_3yr_usd": 72763,
+          "net_at_low_usd": 493184,
+          "net_at_high_usd": 544023,
+          "delay_3yr_at_low_usd": 1327657,
+          "delay_3yr_at_high_usd": 1400420
+        },
+        {
+          "input": "msba_reimbursement_rate",
+          "label": "MSBA reimbursement rate",
+          "low": 0.5694,
+          "high": 0.6094,
+          "unit": "share of escalated cost",
+          "source": "963 CMR 2.10. Maintenance incentive up to 2 points can be added or rescinded. A Core renovation can still be awarded up to 5 points for reusing a building. No rate is taken above 80 percent or below the 31-point statutory floor except when the project has not been invited, in which case the low end is zero. The June 2025 MSBA rate policy limits decreases after a feasibility agreement; the 2-point downside is the maintenance incentive, which the point estimate does not rely on.",
+          "is_judgment": true,
+          "swing_net_city_cost_usd": -50450,
+          "swing_cost_of_delay_3yr_usd": -8119,
+          "net_at_low_usd": 543093,
+          "net_at_high_usd": 492643,
+          "delay_3yr_at_low_usd": 1365395,
+          "delay_3yr_at_high_usd": 1357276
+        }
+      ]
     }
   ],
   "totals": {
@@ -5278,7 +7958,108 @@
     "cost_of_delay_3yr_buildings_once_usd": 87433165,
     "msba_eligible_project_count": 9,
     "msba_pipeline_project_count": 8,
-    "expended_usd": 44596838
+    "expended_usd": 44596838,
+    "uncertainty": {
+      "draws": 5000,
+      "seed": 20261205,
+      "method": "Five thousand draws. Escalation is one shared triangular draw for the whole plan in each draw. Contingency, midpoint slip, the MSBA rate, and the energy/BERDO share are drawn independently by project. Percentiles are nearest dollar. The point estimates elsewhere in this file are the mode of the inputs, with zero slip, and are not replaced by P50. The plan-level totals use the funded package: each project's draw is multiplied by allocation amount_usd divided by its FY27 capital-plan budget when those two differ.",
+      "funded_project_ids": [
+        "CPS25133",
+        "CPS25255",
+        "CPS25369",
+        "CPS25319",
+        "CPS24887",
+        "CPS25397",
+        "CPS25395",
+        "CPS25051",
+        "CPS25396",
+        "CPS25367",
+        "CPS25134",
+        "CPS25306",
+        "CPS24683",
+        "CPS25353",
+        "CPS25090",
+        "CPS25087",
+        "CPS25252",
+        "CPS25132",
+        "CPS25043",
+        "CPS25233",
+        "CPS25140",
+        "CPS25056"
+      ],
+      "funded_source": "output/allocation.json funded array. Where amount_usd differs from the FY27 capital-plan budget, the plan-level total scales that project's draws by amount_usd / capital_plan_usd. Those higher amounts are earlier published budgets Agent A charges for six study lines. Per-project ranges stay on the FY27 budget.",
+      "funded_project_count": 22,
+      "funded_amount_adjustments": [
+        {
+          "project_id": "CPS25255",
+          "fy27_capital_plan_usd": 2200000,
+          "funded_amount_usd": 50000000,
+          "scale": 22.7273
+        },
+        {
+          "project_id": "CPS24887",
+          "fy27_capital_plan_usd": 500000,
+          "funded_amount_usd": 20000000,
+          "scale": 40.0
+        },
+        {
+          "project_id": "CPS25134",
+          "fy27_capital_plan_usd": 500000,
+          "funded_amount_usd": 20257000,
+          "scale": 40.514
+        },
+        {
+          "project_id": "CPS25087",
+          "fy27_capital_plan_usd": 500000,
+          "funded_amount_usd": 10150000,
+          "scale": 20.3
+        },
+        {
+          "project_id": "CPS25252",
+          "fy27_capital_plan_usd": 2500000,
+          "funded_amount_usd": 50000000,
+          "scale": 20.0
+        },
+        {
+          "project_id": "CPS25132",
+          "fy27_capital_plan_usd": 500000,
+          "funded_amount_usd": 18150000,
+          "scale": 36.3
+        }
+      ],
+      "envelope_usd": 579188087,
+      "envelope_basis": "Unduplicated FY27 capital-plan total, the same figure as output/allocation.json budget_total_usd.",
+      "point_estimate_gross_escalated_usd": 658239819,
+      "point_estimate_net_city_cost_usd": 462580537,
+      "net_city_cost_usd": {
+        "p10": 483209052,
+        "p50": 513693825,
+        "p90": 544521874
+      },
+      "gross_escalated_usd": {
+        "p10": 685545684,
+        "p50": 712655961,
+        "p90": 741388071
+      },
+      "probability_gross_escalated_exceeds_envelope": 1.0,
+      "fy27_budgets_only": {
+        "gross_escalated_usd": {
+          "p10": 486188877,
+          "p50": 506647423,
+          "p90": 528585847
+        },
+        "probability_gross_escalated_exceeds_envelope": 0.0,
+        "note": "Same funded projects, with no scale-up of the six study lines. Their FY27 appropriations sum well below the envelope, so escalated gross stays under $579.2 million."
+      },
+      "tornado_project_ids": [
+        "CPS24683",
+        "CPS25133",
+        "CPS25051",
+        "CPS25306",
+        "CPS25369"
+      ],
+      "tornado_chart": "output/cost_model_charts/tornado.svg"
+    }
   },
   "data_problems": [
     "PUBLIC_capital_plan_fy27.csv has 51 Boston Public Schools rows and 39 project numbers. Multi-site projects repeat the full total_budget on every row. Summing every row double-counts those projects and produces $659,927,256, which is the figure in SIMULATED_district_context.json (it says 51 projects). Counted once, the 39 projects total $579,188,087. The $605 million figure in the product brief matches neither total. This model uses the unduplicated project-number total.",
@@ -5299,8 +8080,13 @@
     "An August 19, 2026 MSBA staff memo recommends higher funding limits effective January 1, 2027 ($625 per square foot for the building and $75 for sitework). This model uses the limits already in effect on January 1, 2026, because the August 2026 board vote was not in the local source set."
   ],
   "agent_a_reconciliation": {
-    "status": "not_present",
-    "detail": "output/projects.json was not on disk when this file was generated. project_id values are the FY27 capital plan project_number codes (for example CPS25051)."
+    "status": "compared",
+    "agent_a_project_count": 39,
+    "ids_only_in_agent_a": [],
+    "ids_only_in_cost_model": [],
+    "capital_plan_usd_mismatches": [],
+    "agent_a_capital_plan_sum_usd": 579188087.0,
+    "agent_a_budget_total_usd": 579188087
   },
-  "agent_e_berdo": "output/enrichment was not present. BERDO is calculated here from the 2023 school energy reports and the BERDO ordinance."
+  "agent_e_berdo": "output/enrichment had no building-level annual_acp_usd field. BERDO is calculated in this pipeline."
 }

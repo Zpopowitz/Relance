@@ -13,7 +13,7 @@ Also on every project:
 - `building_id` — the primary BPS building id (`BPS-116`), or `null` when the project names no building (cameras, the repair reserve, White Stadium)
 - `building_ids` — every building included in the operating-cost math. For a one-building project this is a one-item list equal to `building_id`.
 
-Join Agent A's `output/projects.json` on `project_id`. When that file is present, the pipeline writes `agent_a_reconciliation` with id mismatches and any `cost.capital_plan_usd` that differs by more than a dollar. As of the first run, `output/projects.json` was not on disk.
+Join Agent A's `output/projects.json` on `project_id`. When that file is present, the pipeline writes `agent_a_reconciliation` with id mismatches and any `cost.capital_plan_usd` that differs by more than a dollar.
 
 `msba_reimbursement_rate` is a fraction. `0.5894` means 58.94 percent. Multiply by 100 for a label.
 
@@ -27,6 +27,32 @@ For the plan and for each project, show two capital numbers side by side:
 Keep the raw `capital_plan_usd` available as the appropriation in the published plan. Do not replace it with the net. The city capital plan carries the full project budget. MSBA pays the city back later. Whether that payback creates room for more projects is a treasury question. Until someone confirms it, allocate the capital budget against `capital_plan_usd`, and show the net beside it so the committee can see the state share.
 
 `msba_eligible` false means the reimbursement is zero on purpose (city maintenance, athletics, a study that is not an MSBA project). `msba_in_pipeline` true means the school is on the October 2026 MSBA list for this work. The $50 million Accelerated Repair reserve is eligible and is not a named pipeline project.
+
+## Ranges and the tornado
+
+The point estimates stay in `net_city_cost_usd` and `cost_of_delay_usd`. Do not replace them with P50.
+
+Next to each point estimate, draw the band in `range`:
+
+- `range.net_city_cost_usd` is `{p10, p50, p90}` for the net cost to the city
+- `range.cost_of_delay_3yr_usd` is the same three percentiles for the 3-year cost of waiting
+
+P50 can sit above the point estimate. Slip and contingency both lean toward overruns, and the Accelerated Repair reserve is reimbursed in only half the draws. Say that in the caption. A whisker from P10 to P90, with a tick at P50 and a mark at the point estimate, is the right picture.
+
+`top_drivers` is the tornado for that project, longest swing first. Each row has `label`, `low`, `high`, `unit`, `source`, `swing_net_city_cost_usd`, and `swing_cost_of_delay_3yr_usd`, plus the net cost and the 3-year delay at each end. A negative `swing_net_city_cost_usd` means the high end of the input lowers the city bill. Plot `net_at_low_usd` to `net_at_high_usd`, and mark `net_city_cost_usd` on the same axis.
+
+The five funded projects with the widest net-cost band are drawn in `output/cost_model_charts/tornado.svg` (`totals.uncertainty.tornado_chart`). The dashboard can use that file or rebuild the same bars from `top_drivers`.
+
+## Plan-level uncertainty
+
+`totals.uncertainty` is the funded list, the project ids in `output/allocation.json` `funded`.
+
+- `net_city_cost_usd` and `gross_escalated_usd` are `{p10, p50, p90}` for the sum of that package
+- `probability_gross_escalated_exceeds_envelope` is the share of the 5,000 draws in which gross escalated cost exceeds `envelope_usd` (579188087). It is a fraction: `1.0` means every draw.
+- Six study lines are scaled by `funded_amount_adjustments` (allocation amount divided by the FY27 budget). Per-project ranges are not scaled. Do not add project P50s and expect the plan P50.
+- `fy27_budgets_only` repeats the gross test with no scale-up. Show it as a footnote so the 100 percent result is not read as "the FY27 appropriations themselves blow the envelope."
+
+Header sentence the dashboard can bind to: the funded package's gross escalated cost is $686–$741 million from P10 to P90, against a $579.2 million envelope, and it exceeds that envelope in every draw.
 
 ## Cost of waiting chart
 
