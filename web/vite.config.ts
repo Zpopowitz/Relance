@@ -18,6 +18,8 @@ const dataTypes: Record<string, string> = {
   ".jpeg": "image/jpeg",
   ".webp": "image/webp",
   ".glb": "model/gltf-binary",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
   ".gltf": "model/gltf+json",
 };
 

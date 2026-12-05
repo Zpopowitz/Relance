@@ -40,6 +40,13 @@ interface ReviewValue {
   latestApproval: ApprovalSnapshot | null;
   liveDiffersFromApproval: boolean;
   approve: (approver: string, note: string) => { ok: true } | { ok: false; error: string };
+  budgetScenarioPct: number;
+  scenarioBudget: number;
+  setBudgetScenario: (pct: number) => void;
+  commitBudgetScenario: () => void;
+  signoff: import("../lib/storage").SignoffStep[];
+  recordSignoff: (input: { stage: "prepared" | "reviewed" | "approved"; name: string; role: string }) => Promise<{ ok: true; digest?: string } | { ok: false; error: string }>;
+  approveDraft: (input: { projectId: string; draft: string; sources: string[] }) => { ok: true } | { ok: false; error: string };
   restoreSnapshot: (id: string) => void;
   resetSession: () => void;
 }
@@ -56,7 +63,7 @@ function initialReview(catalog: Catalog): PersistedReview {
   const prepared = prepareWeights(catalog.publishedWeights, catalog.factorOrder);
   const stored = loadReview(storageKey(catalog.source, catalog.generatedAt));
   if (!stored) {
-    return { reviewerName: "", weights: prepared, overrides: {}, audit: [], approvals: [] };
+    return { reviewerName: "", weights: prepared, overrides: {}, audit: [], approvals: [], budgetScenarioPct: 0, signoff: [] };
   }
   const merged: Record<string, number> = { ...prepared };
   for (const key of catalog.factorOrder) {
@@ -70,6 +77,8 @@ function initialReview(catalog: Catalog): PersistedReview {
     overrides: stored.overrides ?? {},
     audit: Array.isArray(stored.audit) ? stored.audit : [],
     approvals: Array.isArray(stored.approvals) ? stored.approvals : [],
+    budgetScenarioPct: stored.budgetScenarioPct ?? 0,
+    signoff: stored.signoff ?? [],
   };
 }
 
@@ -107,9 +116,10 @@ export function ReviewProvider({ catalog, children }: { catalog: Catalog; childr
     [catalog.projects, catalog.publishedWeights, state.overrides, state.weights],
   );
 
+  const scenarioBudget = catalog.budgetTotal * (1 + state.budgetScenarioPct / 100);
   const allocation = useMemo(
-    () => allocateBudget(ranked, catalog.budgetTotal),
-    [catalog.budgetTotal, ranked],
+    () => allocateBudget(ranked, scenarioBudget),
+    [ranked, scenarioBudget],
   );
 
   const signature = useMemo(() => {
@@ -277,6 +287,95 @@ export function ReviewProvider({ catalog, children }: { catalog: Catalog; childr
     setState((prev) => ({ ...prev, weights, overrides, audit: [entry, ...prev.audit] }));
   };
 
+  const setBudgetScenario = (pct: number) => {
+    if (!ensureReviewer()) return;
+    const next = Math.min(20, Math.max(-20, Math.round(pct)));
+    setState((prev) => ({ ...prev, budgetScenarioPct: next }));
+  };
+
+  const commitBudgetScenario = () => {
+    const previous = stateRef.current;
+    const actor = previous.reviewerName.trim();
+    if (actor.length < 2) return;
+    const pct = previous.budgetScenarioPct;
+    const envelope = catalog.budgetTotal * (1 + pct / 100);
+    const entry = makeEntry(
+      actor,
+      "budget_scenario",
+      "",
+      `Envelope ${pct >= 0 ? "+" : ""}${pct}% → ${formatUSD(envelope)}. The cut line was recomputed in rank order, skipping projects that do not fit.`,
+      "Changed the budget scenario.",
+    );
+    setState((prev) => ({ ...prev, audit: [entry, ...prev.audit] }));
+  };
+
+  const recordSignoff = async (input: { stage: "prepared" | "reviewed" | "approved"; name: string; role: string }) => {
+    const name = input.name.trim();
+    const role = input.role.trim();
+    if (name.length < 2 || role.length < 2) {
+      return { ok: false as const, error: "Enter a name and a role for this step." };
+    }
+    const order = ["prepared", "reviewed", "approved"] as const;
+    const have = new Set(stateRef.current.signoff.map((step) => step.stage));
+    const needed = order[order.indexOf(input.stage) - 1];
+    if (needed && !have.has(needed)) {
+      return { ok: false as const, error: `Record ${needed} before ${input.stage}.` };
+    }
+    let digest: string | undefined;
+    if (input.stage === "approved") {
+      const rows = snapshotRows(allocation).map((row) => ({
+        project_id: row.project_id,
+        rank: row.rank,
+        score: row.score,
+        decision: row.decision,
+        amount_usd: row.amount_usd,
+      }));
+      const payload = {
+        budget_usd: scenarioBudget,
+        scenario_pct: stateRef.current.budgetScenarioPct,
+        weights: stateRef.current.weights,
+        overrides: stateRef.current.overrides,
+        ranking: rows,
+      };
+      const { canonicalJson, sha256Hex } = await import("../lib/canonical");
+      digest = await sha256Hex(canonicalJson(payload));
+    }
+    const step = {
+      stage: input.stage,
+      name,
+      role,
+      at: new Date().toISOString(),
+      digest,
+    };
+    const detail = digest
+      ? `Approved. This exact ranking was approved. SHA-256 ${digest}`
+      : `${input.stage[0].toUpperCase()}${input.stage.slice(1)} by ${name}, ${role}.`;
+    const entry = makeEntry(name, `signoff_${input.stage}`, "", detail, `Sign-off chain: ${input.stage}.`);
+    setState((prev) => ({
+      ...prev,
+      signoff: [...prev.signoff.filter((item) => item.stage !== input.stage), step],
+      audit: [entry, ...prev.audit],
+    }));
+    return { ok: true as const, digest };
+  };
+
+  const approveDraft = (input: { projectId: string; draft: string; sources: string[] }) => {
+    if (!ensureReviewer()) {
+      return { ok: false as const, error: "Enter your name in the header before approving a draft." };
+    }
+    const actor = stateRef.current.reviewerName.trim();
+    const sources = input.sources.length ? ` Sources: ${input.sources.join("; ")}` : "";
+    const entry = makeEntry(
+      actor,
+      "draft_approved",
+      input.projectId,
+      `Approved an assistant draft. ${input.draft}${sources}`,
+      "DRAFT, requires staff sign-off. Staff approved this draft for the audit log.",
+    );
+    setState((prev) => ({ ...prev, audit: [entry, ...prev.audit] }));
+    return { ok: true as const };
+  };
+
   const resetSession = () => {
     committed.current = published;
     setState((prev) => ({
@@ -285,6 +384,8 @@ export function ReviewProvider({ catalog, children }: { catalog: Catalog; childr
       overrides: {},
       audit: [],
       approvals: [],
+      budgetScenarioPct: 0,
+      signoff: [],
     }));
   };
 
@@ -314,6 +415,13 @@ export function ReviewProvider({ catalog, children }: { catalog: Catalog; childr
     latestApproval,
     liveDiffersFromApproval,
     approve,
+    budgetScenarioPct: state.budgetScenarioPct,
+    scenarioBudget,
+    setBudgetScenario,
+    commitBudgetScenario,
+    signoff: state.signoff,
+    recordSignoff,
+    approveDraft,
     restoreSnapshot,
     resetSession,
   };

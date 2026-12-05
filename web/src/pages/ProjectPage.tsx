@@ -6,7 +6,10 @@ import { FactorBreakdown } from "../components/FactorBreakdown";
 import { MarkdownView } from "../components/MarkdownView";
 import { DecisionPill, SimulatedBadge, TierPill } from "../components/Pills";
 import { DelayLegend, DelayStack } from "../components/DelayStack";
+import { AssistantActions } from "../components/AssistantActions";
+import { DrawingsTab } from "../components/DrawingsTab";
 import { SheetViewer } from "../components/SheetViewer";
+import { UncertaintyBlock } from "../components/UncertaintyBlock";
 
 const MassingPanel = lazy(() =>
   import("../components/MassingPanel").then((mod) => ({ default: mod.MassingPanel })),
@@ -171,6 +174,9 @@ export function ProjectPage() {
 
       {decision === "deferred" && deferReason ? <p className="callout">{deferReason}</p> : null}
 
+      <UncertaintyBlock project={project} />
+      <AssistantActions projectId={project.project_id} />
+
       <div className="split">
         <section className="card">
           <h2>Cost</h2>
@@ -260,6 +266,7 @@ export function ProjectPage() {
         program={program}
         programState={programState}
       />
+      <DrawingsTab projectId={project.project_id} />
     </div>
   );
 }
@@ -471,7 +478,7 @@ function ArchitectureSection({
           <MassingPanel project={architecture} />
         </Suspense>
       ) : null}
-      <h3>Plan set</h3>
+      <h3>Base concept plan set</h3>
       <SheetViewer sheets={architecture.sheets} pdfPath={architecture.planset_pdf_path} />
     </section>
     );

@@ -10,6 +10,9 @@ const LINKS = [
   { to: "/cost", label: "Cost of waiting", end: false },
   { to: "/weights", label: "Weights & sign-off", end: false },
   { to: "/methodology", label: "Data & methodology", end: false },
+  { to: "/sequencing", label: "Sequencing", end: false },
+  { to: "/equity", label: "Equity", end: false },
+  { to: "/data-issues", label: "Data issues", end: false },
 ];
 
 export function Layout() {
@@ -94,8 +97,9 @@ export function Layout() {
       <footer className="site-footer">
         <p>
           Relance is a planning aid for this exercise. It is not School Committee policy and it is not a condition
-          assessment. Simulated findings are labeled and are not real building conditions. Reviewer names, overrides, and
-          the audit log stay in this browser until you export them.
+          assessment. Simulated findings are labeled and are not real building conditions. No student PII is used. Every figure is
+          public or simulated, and simulated inputs stay labeled. Reviewer names, overrides, and the audit log stay in
+          this browser until you export them.
         </p>
       </footer>
     </div>

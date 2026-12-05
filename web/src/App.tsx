@@ -4,7 +4,10 @@ import { DataGate } from "./context/DataContext";
 import { ReviewProvider } from "./context/ReviewContext";
 import { AllocationPage } from "./pages/AllocationPage";
 import { CostPage } from "./pages/CostPage";
+import { DataIssuesPage } from "./pages/DataIssuesPage";
+import { EquityPage } from "./pages/EquityPage";
 import { MethodologyPage } from "./pages/MethodologyPage";
+import { SequencingPage } from "./pages/SequencingPage";
 import { PortfolioPage } from "./pages/PortfolioPage";
 import { ProjectPage } from "./pages/ProjectPage";
 import { WeightsPage } from "./pages/WeightsPage";
@@ -32,6 +35,9 @@ function Router() {
           <Route path="allocation" element={<AllocationPage />} />
           <Route path="cost" element={<CostPage />} />
           <Route path="methodology" element={<MethodologyPage />} />
+          <Route path="sequencing" element={<SequencingPage />} />
+          <Route path="equity" element={<EquityPage />} />
+          <Route path="data-issues" element={<DataIssuesPage />} />
           <Route
             path="*"
             element={

@@ -47,6 +47,23 @@ export interface Project {
   risk: ProjectRisk;
   data_flags: string[];
   brief_path: string;
+  rank_stability: RankStability | null;
+}
+
+export interface RankStability {
+  median: number;
+  p10: number;
+  p90: number;
+  label: string;
+  pct_funded: number | null;
+  pct_in_top10: number | null;
+}
+
+export interface StabilityMembership {
+  project_id: string;
+  pct_funded: number | null;
+  median_rank: number | null;
+  base_rank: number | null;
 }
 
 export interface ProjectsFile {
@@ -79,6 +96,7 @@ export interface ArchProject {
   model_glb: string | null;
   render: string | null;
   render_cutaway: string | null;
+  walkthrough: string | null;
   sources: string[];
   assumptions: string[];
 }
@@ -132,6 +150,8 @@ export interface PublishedAllocation {
   deferred: PublishedDeferred[];
   cut_line_rank: number;
   unallocated_usd: number;
+  robust_funded: StabilityMembership[];
+  swing_projects: StabilityMembership[];
 }
 
 export type FundingChoice = "auto" | "fund" | "defer";
@@ -204,6 +224,12 @@ export interface DelaySlice {
   is_simulated: boolean;
 }
 
+export interface CostRange {
+  p10: number;
+  p50: number;
+  p90: number;
+}
+
 export interface CostModelProject {
   project_id: string;
   project_name: string;
@@ -222,6 +248,8 @@ export interface CostModelProject {
   delay_3yr_usd: number;
   delay_5yr_usd: number;
   delay_3yr_rank: number;
+  range: CostRange | null;
+  delay_range: CostRange | null;
   horizons: Record<"1yr" | "3yr" | "5yr", DelaySlice[]>;
   notes: string[];
   data_flags: string[];
@@ -242,5 +270,17 @@ export interface CostModel {
     delay_3yr_once_usd: number;
     delay_5yr_usd: number;
   };
+  uncertainty: PackageUncertainty | null;
   projects: CostModelProject[];
+}
+
+export interface PackageUncertainty {
+  draws: number | null;
+  envelope_usd: number | null;
+  gross: CostRange | null;
+  net: CostRange | null;
+  gross_fy27_only: CostRange | null;
+  point_gross: number | null;
+  point_net: number | null;
+  method: string;
 }
