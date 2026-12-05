@@ -77,7 +77,11 @@
         "Every program room is drawn at its net area. The largest difference between drawn area and program NSF is 0.00%. Circulation (corridors, stairs, elevator, entry, toilets) is drawn and is inside the 1.50 grossing factor, not in the net total.",
         "The existing building is 194,260 gross square feet (DERIVED_school_buildings, year built 1975, 2015 condition Good). The plan is a right-sized concept of the program. It is not a measured drawing of that building, and a renovation may reuse, cut back, or leave part of the existing structure.",
         "SIMULATED_building_attributes includes a design capacity for this building. That figure is synthetic and is not used as the design enrollment."
-      ]
+      ],
+      "model_glb": "output/architecture/CPS24887/model.glb",
+      "model_blend": "output/architecture/CPS24887/model.blend",
+      "render": "output/architecture/CPS24887/render.png",
+      "render_cutaway": "output/architecture/CPS24887/render_cutaway.png"
     },
     {
       "project_id": "CPS25051",
@@ -160,7 +164,11 @@
         "Every program room is drawn at its net area. The largest difference between drawn area and program NSF is 0.00%. Circulation (corridors, stairs, elevator, entry, toilets) is drawn and is inside the 1.50 grossing factor, not in the net total.",
         "The existing building is 671,701 gross square feet (DERIVED_school_buildings, year built 1977, 2015 condition Good). The plan is a right-sized concept of the program. It is not a measured drawing of that building, and a renovation may reuse, cut back, or leave part of the existing structure.",
         "SIMULATED_building_attributes includes a design capacity for this building. That figure is synthetic and is not used as the design enrollment."
-      ]
+      ],
+      "model_glb": "output/architecture/CPS25051/model.glb",
+      "model_blend": "output/architecture/CPS25051/model.blend",
+      "render": "output/architecture/CPS25051/render.png",
+      "render_cutaway": "output/architecture/CPS25051/render_cutaway.png"
     },
     {
       "project_id": "CPS25087",
@@ -238,7 +246,11 @@
         "Every program room is drawn at its net area. The largest difference between drawn area and program NSF is 0.00%. Circulation (corridors, stairs, elevator, entry, toilets) is drawn and is inside the 1.50 grossing factor, not in the net total.",
         "The existing building is 167,604 gross square feet (DERIVED_school_buildings, year built 1975, 2015 condition Good). The plan is a right-sized concept of the program. It is not a measured drawing of that building, and a renovation may reuse, cut back, or leave part of the existing structure.",
         "SIMULATED_building_attributes includes a design capacity for this building. That figure is synthetic and is not used as the design enrollment."
-      ]
+      ],
+      "model_glb": "output/architecture/CPS25087/model.glb",
+      "model_blend": "output/architecture/CPS25087/model.blend",
+      "render": "output/architecture/CPS25087/render.png",
+      "render_cutaway": "output/architecture/CPS25087/render_cutaway.png"
     },
     {
       "project_id": "CPS25090",
@@ -307,7 +319,11 @@
         "Program gross area is 57,144 sf. The 963 CMR elementary table allows about 34,020 sf at 180 gsf per student (published bracket 0-299, enrollment used 189). The concept does not shrink classrooms below the regulatory range to hit the cap. Schematic design has to reconcile the two limits.",
         "The memo's elementary benchmark is a K-5 model. It is applied to K-6 enrollment, excluding pre-K, because 963 CMR treats grades 1-6 as one classroom type. Pre-K rooms are extra and are called out in Other.",
         "Every program room is drawn at its net area. The largest difference between drawn area and program NSF is 0.00%. Circulation (corridors, stairs, elevator, entry, toilets) is drawn and is inside the 1.50 grossing factor, not in the net total."
-      ]
+      ],
+      "model_glb": "output/architecture/CPS25090/model.glb",
+      "model_blend": "output/architecture/CPS25090/model.blend",
+      "render": "output/architecture/CPS25090/render.png",
+      "render_cutaway": "output/architecture/CPS25090/render_cutaway.png"
     },
     {
       "project_id": "CPS25132",
@@ -387,7 +403,11 @@
         "Every program room is drawn at its net area. The largest difference between drawn area and program NSF is 0.00%. Circulation (corridors, stairs, elevator, entry, toilets) is drawn and is inside the 1.50 grossing factor, not in the net total.",
         "The existing building is 108,220 gross square feet (DERIVED_school_buildings, year built 1976, 2015 condition Good). The plan is a right-sized concept of the program. It is not a measured drawing of that building, and a renovation may reuse, cut back, or leave part of the existing structure.",
         "SIMULATED_building_attributes includes a design capacity for this building. That figure is synthetic and is not used as the design enrollment."
-      ]
+      ],
+      "model_glb": "output/architecture/CPS25132/model.glb",
+      "model_blend": "output/architecture/CPS25132/model.blend",
+      "render": "output/architecture/CPS25132/render.png",
+      "render_cutaway": "output/architecture/CPS25132/render_cutaway.png"
     },
     {
       "project_id": "CPS25252",
@@ -468,7 +488,11 @@
         "Every program room is drawn at its net area. The largest difference between drawn area and program NSF is 0.00%. Circulation (corridors, stairs, elevator, entry, toilets) is drawn and is inside the 1.50 grossing factor, not in the net total.",
         "The existing building is 115,941 gross square feet (DERIVED_school_buildings, year built 1967, 2015 condition Good). The plan is a right-sized concept of the program. It is not a measured drawing of that building, and a renovation may reuse, cut back, or leave part of the existing structure.",
         "SIMULATED_building_attributes includes a design capacity for this building. That figure is synthetic and is not used as the design enrollment."
-      ]
+      ],
+      "model_glb": "output/architecture/CPS25252/model.glb",
+      "model_blend": "output/architecture/CPS25252/model.blend",
+      "render": "output/architecture/CPS25252/render.png",
+      "render_cutaway": "output/architecture/CPS25252/render_cutaway.png"
     },
     {
       "project_id": "CPS25255",
@@ -551,7 +575,11 @@
         "Every program room is drawn at its net area. The largest difference between drawn area and program NSF is 0.00%. Circulation (corridors, stairs, elevator, entry, toilets) is drawn and is inside the 1.50 grossing factor, not in the net total.",
         "The existing building is 32,706 gross square feet (DERIVED_school_buildings, year built 1919, 2015 condition Fair). The plan is a right-sized concept of the program. It is not a measured drawing of that building, and a renovation may reuse, cut back, or leave part of the existing structure.",
         "SIMULATED_building_attributes includes a design capacity for this building. That figure is synthetic and is not used as the design enrollment."
-      ]
+      ],
+      "model_glb": "output/architecture/CPS25255/model.glb",
+      "model_blend": "output/architecture/CPS25255/model.blend",
+      "render": "output/architecture/CPS25255/render.png",
+      "render_cutaway": "output/architecture/CPS25255/render_cutaway.png"
     },
     {
       "project_id": "CPS25367",
@@ -630,7 +658,11 @@
         "Every program room is drawn at its net area. The largest difference between drawn area and program NSF is 0.00%. Circulation (corridors, stairs, elevator, entry, toilets) is drawn and is inside the 1.50 grossing factor, not in the net total.",
         "The existing building is 216,213 gross square feet (DERIVED_school_buildings, year built 1930, 2015 condition Fair). The plan is a right-sized concept of the program. It is not a measured drawing of that building, and a renovation may reuse, cut back, or leave part of the existing structure.",
         "SIMULATED_building_attributes includes a design capacity for this building. That figure is synthetic and is not used as the design enrollment."
-      ]
+      ],
+      "model_glb": "output/architecture/CPS25367/model.glb",
+      "model_blend": "output/architecture/CPS25367/model.blend",
+      "render": "output/architecture/CPS25367/render.png",
+      "render_cutaway": "output/architecture/CPS25367/render_cutaway.png"
     },
     {
       "project_id": "CPS25370",
@@ -709,7 +741,11 @@
         "Every program room is drawn at its net area. The largest difference between drawn area and program NSF is 0.00%. Circulation (corridors, stairs, elevator, entry, toilets) is drawn and is inside the 1.50 grossing factor, not in the net total.",
         "The existing building is 144,008 gross square feet (DERIVED_school_buildings, year built 2002, 2015 condition Excellent). The plan is a right-sized concept of the program. It is not a measured drawing of that building, and a renovation may reuse, cut back, or leave part of the existing structure.",
         "SIMULATED_building_attributes includes a design capacity for this building. That figure is synthetic and is not used as the design enrollment."
-      ]
+      ],
+      "model_glb": "output/architecture/CPS25370/model.glb",
+      "model_blend": "output/architecture/CPS25370/model.blend",
+      "render": "output/architecture/CPS25370/render.png",
+      "render_cutaway": "output/architecture/CPS25370/render_cutaway.png"
     },
     {
       "project_id": "CPS25369",
@@ -786,7 +822,11 @@
         "Every program room is drawn at its net area. The largest difference between drawn area and program NSF is 0.00%. Circulation (corridors, stairs, elevator, entry, toilets) is drawn and is inside the 1.50 grossing factor, not in the net total.",
         "The existing building is 160,269 gross square feet (DERIVED_school_buildings, year built 1901, 2015 condition Fair). The plan is a right-sized concept of the program. It is not a measured drawing of that building, and a renovation may reuse, cut back, or leave part of the existing structure.",
         "SIMULATED_building_attributes includes a design capacity for this building. That figure is synthetic and is not used as the design enrollment."
-      ]
+      ],
+      "model_glb": "output/architecture/CPS25369/model.glb",
+      "model_blend": "output/architecture/CPS25369/model.blend",
+      "render": "output/architecture/CPS25369/render.png",
+      "render_cutaway": "output/architecture/CPS25369/render_cutaway.png"
     }
   ]
 }
