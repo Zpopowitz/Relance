@@ -1,99 +1,202 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SheetViewer } from "./SheetViewer";
 import { useOptionalJson } from "../lib/useOptionalJson";
-import { asRecord, str } from "../lib/coerce";
+import { asRecord, num, str } from "../lib/coerce";
+import { formatUSD } from "../lib/format";
 import type { ArchSheet } from "../types";
 
-interface PlanSet {
+type VariantKey = "low" | "base" | "high";
+
+interface PlanProject {
+  kind: string;
   sheets: ArchSheet[];
   pdf: string | null;
+  variantsPath: string | null;
+  architectureRef: boolean;
+  simulatedInputs: string[];
+}
+
+interface VariantRow {
+  key: VariantKey;
+  label: string;
+  enrollment: number | null;
+  basis: string;
+  classrooms: number | null;
+  stories: number | null;
+  gsf: number | null;
+  cost: number | null;
+  costBasis: string;
+  sheets: ArchSheet[];
+}
+
+interface VariantFile {
+  takeaway: string;
+  simulatedInputs: string[];
+  comparison: ArchSheet | null;
+  rows: VariantRow[];
+}
+
+function toSheet(raw: unknown): ArchSheet | null {
+  const doc = asRecord(raw);
+  if (!doc) return null;
+  const path = str(doc.path ?? doc.svg_path);
+  if (!path) return null;
+  return {
+    sheet_number: str(doc.id ?? doc.sheet_number) || "Sheet",
+    title: str(doc.title) || "Untitled sheet",
+    svg_path: path,
+  };
+}
+
+function parsePlans(raw: unknown): Map<string, PlanProject> | null {
+  const doc = asRecord(raw);
+  if (!doc || !Array.isArray(doc.projects)) return null;
+  const map = new Map<string, PlanProject>();
+  for (const item of doc.projects) {
+    const record = asRecord(item);
+    if (!record) continue;
+    const id = str(record.project_id);
+    if (!id) continue;
+    const sheets = Array.isArray(record.sheets) ? record.sheets.map(toSheet).filter((sheet): sheet is ArchSheet => sheet !== null) : [];
+    map.set(id, {
+      kind: str(record.kind),
+      sheets,
+      pdf: str(record.planset_pdf_path) || null,
+      variantsPath: str(record.variants_path) || null,
+      architectureRef: record.architecture_index_ref === true,
+      simulatedInputs: Array.isArray(record.simulated_inputs) ? record.simulated_inputs.map((item) => str(item)).filter(Boolean) : [],
+    });
+  }
+  return map.size ? map : null;
+}
+
+function parseVariantFile(raw: unknown): VariantFile | null {
+  const doc = asRecord(raw);
+  if (!doc || !Array.isArray(doc.variants)) return null;
+  const rows = doc.variants
+    .map((item) => {
+      const record = asRecord(item);
+      if (!record) return null;
+      const key = str(record.key) as VariantKey;
+      if (key !== "low" && key !== "base" && key !== "high") return null;
+      const summary = asRecord(record.program_summary);
+      return {
+        key,
+        label: str(record.label) || key[0].toUpperCase() + key.slice(1),
+        enrollment: record.enrollment == null ? null : num(record.enrollment),
+        basis: str(record.basis),
+        classrooms: summary?.classrooms == null ? null : num(summary.classrooms),
+        stories: summary?.stories == null ? null : num(summary.stories),
+        gsf: record.gsf == null ? null : num(record.gsf),
+        cost: record.cost_est_usd == null ? null : num(record.cost_est_usd),
+        costBasis: str(record.cost_basis),
+        sheets: Array.isArray(record.sheets) ? record.sheets.map(toSheet).filter((sheet): sheet is ArchSheet => sheet !== null) : [],
+      };
+    })
+    .filter((row): row is VariantRow => row !== null);
+  if (!rows.length) return null;
+  return {
+    takeaway: str(doc.takeaway),
+    simulatedInputs: Array.isArray(doc.simulated_inputs) ? doc.simulated_inputs.map((item) => str(item)).filter(Boolean) : [],
+    comparison: toSheet(doc.comparison_sheet),
+    rows,
+  };
 }
 
 export function DrawingsTab({ projectId }: { projectId: string }) {
   const index = useOptionalJson("/data/plans/index.json", parsePlans);
-  const variants = useOptionalJson("/data/plans/variants.json", parseVariants);
-  const [level, setLevel] = useState<"low" | "base" | "high">("base");
-  const base = index?.get(projectId) ?? null;
-  const variant = variants?.get(projectId)?.[level] ?? null;
-  const active = variant?.sheets.length ? variant : base;
-  const choices = useMemo(() => {
-    const row = variants?.get(projectId);
-    if (!row) return [];
-    return (["low", "base", "high"] as const).filter((key) => row[key]?.sheets.length);
-  }, [projectId, variants]);
-  if (index === undefined || variants === undefined) return null;
-  if (!active) return null;
+  const entry = index?.get(projectId) ?? null;
+  const variantUrl = entry?.variantsPath ? `/data/${entry.variantsPath.replace(/^output\//, "")}` : null;
+  const variants = useOptionalJson(variantUrl, parseVariantFile);
+  const [level, setLevel] = useState<VariantKey>("base");
+
+  useEffect(() => {
+    setLevel("base");
+  }, [projectId]);
+
+  const active = useMemo(() => {
+    if (!variants) return null;
+    return variants.rows.find((row) => row.key === level) ?? variants.rows.find((row) => row.key === "base") ?? variants.rows[0];
+  }, [level, variants]);
+
+  const sheets = useMemo(() => {
+    if (!entry) return [];
+    if (!variants || !active) return entry.sheets;
+    const selected = active.sheets;
+    const comparison = variants.comparison && !selected.some((sheet) => sheet.sheet_number === variants.comparison?.sheet_number) ? [variants.comparison] : [];
+    return [...comparison, ...selected];
+  }, [active, entry, variants]);
+
+  if (index === undefined || (variantUrl && variants === undefined)) return null;
+  if (!entry || !entry.sheets.length) return null;
+
+  const simulated = [...entry.simulatedInputs, ...(variants?.simulatedInputs ?? [])].filter((item, index, list) => list.indexOf(item) === index);
+  const costBasis = active?.costBasis || variants?.rows.find((row) => row.costBasis)?.costBasis || "";
+
   return (
-    <div data-testid="drawings-tab">
-      <h3>District drawings</h3>
-      <p className="muted">Sheets from the plans index, shown beside the architecture set.</p>
-      {choices.length > 1 ? (
-        <div className="button-row" role="group" aria-label="Cost variant">
-          {choices.map((key) => (
-            <button key={key} type="button" className={level === key ? "primary" : ""} onClick={() => setLevel(key)}>
-              {key[0].toUpperCase() + key.slice(1)}
-            </button>
-          ))}
-        </div>
+    <section className="card" data-testid="drawings-tab">
+      <h2>Drawings</h2>
+      {entry.architectureRef ? (
+        <p className="callout">
+          These sheets are the enrollment variants around the base concept plan set (G-001, A-001, A-101). They do not replace that set.
+        </p>
+      ) : (
+        <p className="muted">Scope drawings for this capital-plan line. They are planning sheets, not a bid set.</p>
+      )}
+      {simulated.length ? (
+        <p className="callout" data-testid="simulated-inputs">
+          Simulated inputs: {simulated.join(", ")}
+        </p>
       ) : null}
-      <SheetViewer sheets={active.sheets} pdfPath={active.pdf} />
-    </div>
+      {variants ? (
+        <>
+          {variants.takeaway ? <p>{variants.takeaway}</p> : null}
+          <div className="button-row" role="group" aria-label="Enrollment variant">
+            {variants.rows.map((row) => (
+              <button key={row.key} type="button" className={active?.key === row.key ? "primary" : ""} onClick={() => setLevel(row.key)}>
+                {row.label}
+              </button>
+            ))}
+          </div>
+          <div className="table-scroll">
+            <table className="data-table" data-testid="variant-table">
+              <thead>
+                <tr>
+                  <th>Variant</th>
+                  <th>Enrollment</th>
+                  <th>Classrooms</th>
+                  <th>Gross SF</th>
+                  <th>Cost at $605/sf</th>
+                  <th>Floors</th>
+                </tr>
+              </thead>
+              <tbody>
+                {variants.rows.map((row) => (
+                  <tr key={row.key} className={active?.key === row.key ? "is-active" : ""}>
+                    <td>{row.label}</td>
+                    <td>{row.enrollment == null ? "—" : row.enrollment.toLocaleString("en-US")}</td>
+                    <td>{row.classrooms == null ? "—" : row.classrooms.toLocaleString("en-US")}</td>
+                    <td>{row.gsf == null ? "—" : row.gsf.toLocaleString("en-US")}</td>
+                    <td>{row.cost == null ? "—" : formatUSD(row.cost)}</td>
+                    <td>{row.stories == null ? "—" : row.stories}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="fine" data-testid="variant-cost-basis">
+            {costBasis || "Gross area times the $605/sf MSBA cap. This is not the capital-plan budget."}
+          </p>
+          {variants.rows.map((row) =>
+            row.basis ? (
+              <p key={row.key} className="fine">
+                <strong>{row.label}.</strong> {row.basis}
+              </p>
+            ) : null,
+          )}
+        </>
+      ) : null}
+      <SheetViewer sheets={sheets} pdfPath={entry.pdf} />
+    </section>
   );
-}
-
-function parsePlans(raw: unknown): Map<string, PlanSet> | null {
-  return readProjectMap(raw, "base");
-}
-
-function parseVariants(raw: unknown): Map<string, Record<"low" | "base" | "high", PlanSet>> | null {
-  const doc = asRecord(raw);
-  const list = Array.isArray(raw) ? raw : Array.isArray(doc?.projects) ? doc.projects : Array.isArray(doc?.variants) ? doc.variants : null;
-  if (!list) return null;
-  const map = new Map<string, Record<"low" | "base" | "high", PlanSet>>();
-  for (const item of list) {
-    const row = asRecord(item);
-    if (!row) continue;
-    const id = str(row.project_id);
-    if (!id) continue;
-    map.set(id, {
-      low: readSet(row.low ?? row.Low),
-      base: readSet(row.base ?? row.Base ?? row),
-      high: readSet(row.high ?? row.High),
-    });
-  }
-  return map.size ? map : null;
-}
-
-function readProjectMap(raw: unknown, _level: string): Map<string, PlanSet> | null {
-  const doc = asRecord(raw);
-  const list = Array.isArray(raw) ? raw : Array.isArray(doc?.projects) ? doc.projects : null;
-  if (!list) return null;
-  const map = new Map<string, PlanSet>();
-  for (const item of list) {
-    const row = asRecord(item);
-    if (!row) continue;
-    const id = str(row.project_id);
-    if (!id) continue;
-    const set = readSet(row);
-    if (set.sheets.length) map.set(id, set);
-  }
-  return map.size ? map : null;
-}
-
-function readSet(raw: unknown): PlanSet {
-  const doc = asRecord(raw) ?? {};
-  const sheetsRaw = Array.isArray(doc.sheets) ? doc.sheets : Array.isArray(doc.drawings) ? doc.drawings : [];
-  const sheets: ArchSheet[] = [];
-  sheetsRaw.forEach((item, index) => {
-    const row = asRecord(item);
-    if (!row) return;
-    const svg = str(row.svg_path ?? row.path ?? row.file);
-    if (!svg) return;
-    sheets.push({
-      sheet_number: str(row.sheet_number ?? row.number) || `Sheet ${index + 1}`,
-      title: str(row.title) || "Sheet",
-      svg_path: svg,
-    });
-  });
-  return { sheets, pdf: str(doc.planset_pdf_path ?? doc.pdf_path) || null };
 }

@@ -305,7 +305,7 @@ textarea { width: 100%; resize: vertical; }
   vertical-align: top;
 }
 .data-table tbody tr:hover { background: #faf6ee; }
-.data-table tr.is-selected { background: #f4ecda; }
+.data-table tr.is-selected, .data-table tr.is-active { background: #f4ecda; }
 .data-table .num, th.num, td.num { text-align: right; }
 .sort-button {
   background: none;

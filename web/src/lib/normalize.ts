@@ -205,6 +205,7 @@ function normalizeArchProject(raw: unknown): ArchProject | null {
     model_glb: emptyToNull(doc.model_glb),
     render: emptyToNull(doc.render),
     render_cutaway: emptyToNull(doc.render_cutaway),
+    walkthrough: emptyToNull(doc.walkthrough ?? doc.walkthrough_mp4 ?? doc.walkthrough_path),
     sources: stringList(doc.sources),
     assumptions: stringList(doc.assumptions),
   };

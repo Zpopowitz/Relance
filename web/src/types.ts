@@ -96,6 +96,7 @@ export interface ArchProject {
   model_glb: string | null;
   render: string | null;
   render_cutaway: string | null;
+  walkthrough: string | null;
   sources: string[];
   assumptions: string[];
 }

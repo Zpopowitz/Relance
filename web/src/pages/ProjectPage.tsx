@@ -266,6 +266,7 @@ export function ProjectPage() {
         program={program}
         programState={programState}
       />
+      <DrawingsTab projectId={project.project_id} />
     </div>
   );
 }
@@ -477,9 +478,8 @@ function ArchitectureSection({
           <MassingPanel project={architecture} />
         </Suspense>
       ) : null}
-      <h3>Plan set</h3>
+      <h3>Base concept plan set</h3>
       <SheetViewer sheets={architecture.sheets} pdfPath={architecture.planset_pdf_path} />
-      <DrawingsTab projectId={architecture.project_id} />
     </section>
     );
 }
