@@ -17,7 +17,7 @@ export function AssistantActions({ projectId }: { projectId?: string }) {
       const body = kind === "family"
         ? { project: projectId, langs: FAMILY_LANGS }
         : { scenario: "approved" };
-      const response = await fetch(`http://localhost:8787/${kind}`, {
+      const response = await fetch(`/${kind}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),

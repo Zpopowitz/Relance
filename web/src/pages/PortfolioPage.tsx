@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useCatalog } from "../context/DataContext";
 import { useReview } from "../context/ReviewContext";
+import { ContextBadges } from "../components/ContextBadges";
 import { DecisionPill, TierPill } from "../components/Pills";
 import { ScoreBar } from "../components/ScoreBar";
 import { formatCompactUSD, formatDateTime, formatUSD } from "../lib/format";
@@ -200,6 +201,7 @@ export function PortfolioPage() {
                   <td>
                     {row.project.school_name}
                     {row.project.neighborhood ? <span className="id-line">{row.project.neighborhood}</span> : null}
+                    <ContextBadges buildingId={row.project.building_id} enrichment={catalog.enrichment} />
                   </td>
                   <td>{typeLabel(row.project.project_type)}</td>
                   <td className="num">{formatUSD(row.project.cost.total_usd)}</td>
