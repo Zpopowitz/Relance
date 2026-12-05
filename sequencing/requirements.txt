@@ -1,0 +1,4 @@
+pulp>=2.7
+# The solver binary is coinor-cbc (apt package coinor-cbc), invoked by PuLP as CBC.
+# If that binary is missing, the script uses HiGHS when the highspy package is installed,
+# and otherwise a deterministic local search.
