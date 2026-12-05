@@ -1,0 +1,58 @@
+{
+  "budget_total_usd": 605000000,
+  "method": "Fund in descending risk rank. Skip a project when its cost is larger than the remaining budget and keep testing the next project. This published file has no reviewer overrides.",
+  "funded": [
+    {
+      "project_id": "CPS25051",
+      "amount_usd": 285000000,
+      "cumulative_usd": 285000000,
+      "rank": 1
+    },
+    {
+      "project_id": "CPS25367",
+      "amount_usd": 92000000,
+      "cumulative_usd": 377000000,
+      "rank": 2
+    },
+    {
+      "project_id": "CPS24887",
+      "amount_usd": 64000000,
+      "cumulative_usd": 441000000,
+      "rank": 3
+    },
+    {
+      "project_id": "CPS25369",
+      "amount_usd": 78000000,
+      "cumulative_usd": 519000000,
+      "rank": 4
+    },
+    {
+      "project_id": "CPS24970",
+      "amount_usd": 36000000,
+      "cumulative_usd": 555000000,
+      "rank": 5
+    },
+    {
+      "project_id": "CPS25260",
+      "amount_usd": 48000000,
+      "cumulative_usd": 603000000,
+      "rank": 7
+    }
+  ],
+  "deferred": [
+    {
+      "project_id": "CPS25133",
+      "amount_usd": 135000000,
+      "rank": 6,
+      "reason": "Does not fit in the remaining $50,000,000."
+    },
+    {
+      "project_id": "CPS25056",
+      "amount_usd": 12500000,
+      "rank": 8,
+      "reason": "Does not fit in the remaining $2,000,000."
+    }
+  ],
+  "cut_line_rank": 7,
+  "unallocated_usd": 2000000
+}

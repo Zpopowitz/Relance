@@ -1,0 +1,818 @@
+{
+  "generated_at": "2026-12-05T16:30:00Z",
+  "budget_total_usd": 605000000,
+  "budget_source": "Shared hackathon contract: a $605 million BPS capital-planning budget. SIMULATED_district_context.json records the published FY27–31 BPS lines as about $659.9 million across 51 rows (some duplicated). This fixture uses $605 million so staff can practice the cut line.",
+  "weights": {
+    "building_condition": 0.28,
+    "building_age": 0.14,
+    "educational_suitability": 0.18,
+    "enrollment_pressure": 0.12,
+    "energy_intensity": 0.12,
+    "equity_need": 0.16
+  },
+  "projects": [
+    {
+      "project_id": "CPS25051",
+      "project_name": "Madison Park Technical Vocational High School Design",
+      "school_name": "Madison Park Technical Vocational High School",
+      "building_id": "BPS-116",
+      "neighborhood": "Roxbury",
+      "project_type": "major_renovation",
+      "needs_building_program": true,
+      "cost": {
+        "total_usd": 285000000,
+        "capital_plan_usd": 100000000,
+        "estimate_low_usd": 240000000,
+        "estimate_high_usd": 330000000,
+        "basis": "SAMPLE total. FY27–31 capital plan line CPS25051 is $100 million, a design-phase appropriation for Madison Park, not a full construction budget. The $285 million figure is an illustrative replacement-scale total so this fixture can show a cut line inside the $605 million planning budget.",
+        "sources": [
+          "data/schools/PUBLIC_capital_plan_fy27.csv",
+          "data/schools/SIMULATED_cost_options.csv",
+          "data/schools/SIMULATED_district_context.json"
+        ]
+      },
+      "risk": {
+        "score": 86.8,
+        "rank": 1,
+        "tier": "critical",
+        "factors": [
+          {
+            "key": "building_condition",
+            "label": "Building condition",
+            "weight": 0.28,
+            "raw_value": "2.1 / 5 average system rating",
+            "normalized": 0.95,
+            "contribution": 0.266,
+            "source_file": "data/schools/SIMULATED_building_systems.csv",
+            "source_is_simulated": true,
+            "explanation": "Simulated 2026 system ratings, aged from the 2015 BuildBPS scores, put Madison Park among the weakest large buildings in this fixture."
+          },
+          {
+            "key": "building_age",
+            "label": "Building age",
+            "weight": 0.14,
+            "raw_value": "Built 1977",
+            "normalized": 0.64,
+            "contribution": 0.0896,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "The Roxbury vocational campus dates to 1977, with a limited 2008 renovation recorded in the building table."
+          },
+          {
+            "key": "educational_suitability",
+            "label": "Educational suitability",
+            "weight": 0.18,
+            "raw_value": "Unsatisfactory educational environment (2015)",
+            "normalized": 0.9,
+            "contribution": 0.162,
+            "source_file": "data/schools/PUBLIC_schools_buildbps_2015-16.csv",
+            "source_is_simulated": false,
+            "explanation": "The 2015 BuildBPS educational-environment rating is poor for a school that is supposed to deliver modern vocational programs."
+          },
+          {
+            "key": "enrollment_pressure",
+            "label": "Enrollment pressure",
+            "weight": 0.12,
+            "raw_value": "About 1,350 students against a sample design of 1,200",
+            "normalized": 0.82,
+            "contribution": 0.0984,
+            "source_file": "data/schools/SIMULATED_enrollment_projection.csv",
+            "source_is_simulated": true,
+            "explanation": "The simulated ten-year projection keeps the school full, so a smaller building would not relieve the program."
+          },
+          {
+            "key": "energy_intensity",
+            "label": "Energy intensity",
+            "weight": 0.12,
+            "raw_value": "High site EUI in the 2023 BERDO school file",
+            "normalized": 0.86,
+            "contribution": 0.1032,
+            "source_file": "data/schools/energy_berdo/PUBLIC_berdo_schools_2023.csv",
+            "source_is_simulated": false,
+            "explanation": "Published 2023 BERDO energy use for the Malcolm X Boulevard campus is high for a school of this size."
+          },
+          {
+            "key": "equity_need",
+            "label": "Equity need",
+            "weight": 0.16,
+            "raw_value": "High share of low-income students, SY2026",
+            "normalized": 0.93,
+            "contribution": 0.1488,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "The derived building table shows a high SY2026 low-income share, which the sample weights treat as greater need."
+          }
+        ]
+      },
+      "data_flags": [
+        "sample_fixture",
+        "total_is_illustrative",
+        "condition_and_enrollment_simulated"
+      ],
+      "brief_path": "output/briefs/CPS25051.md"
+    },
+    {
+      "project_id": "CPS25367",
+      "project_name": "Brighton High School",
+      "school_name": "Brighton High School",
+      "building_id": "BPS-060",
+      "neighborhood": "Brighton",
+      "project_type": "major_renovation",
+      "needs_building_program": true,
+      "cost": {
+        "total_usd": 92000000,
+        "capital_plan_usd": 10000000,
+        "estimate_low_usd": 75000000,
+        "estimate_high_usd": 110000000,
+        "basis": "SAMPLE total. Capital plan line CPS25367 carries $10 million for Brighton High. The $92 million total is an illustrative major-renovation figure for a 1930 building, not the published appropriation.",
+        "sources": [
+          "data/schools/PUBLIC_capital_plan_fy27.csv",
+          "data/schools/SIMULATED_cost_options.csv",
+          "data/schools/SIMULATED_district_context.json"
+        ]
+      },
+      "risk": {
+        "score": 78.6,
+        "rank": 2,
+        "tier": "critical",
+        "factors": [
+          {
+            "key": "building_condition",
+            "label": "Building condition",
+            "weight": 0.28,
+            "raw_value": "2.4 / 5 average system rating",
+            "normalized": 0.88,
+            "contribution": 0.2464,
+            "source_file": "data/schools/SIMULATED_building_systems.csv",
+            "source_is_simulated": true,
+            "explanation": "Simulated system scores for the Warren Street building are poor, especially envelope and heating."
+          },
+          {
+            "key": "building_age",
+            "label": "Building age",
+            "weight": 0.14,
+            "raw_value": "Built 1930, renovated 1997",
+            "normalized": 0.92,
+            "contribution": 0.1288,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Brighton High opened in 1930. The 1997 renovation is now itself almost thirty years old."
+          },
+          {
+            "key": "educational_suitability",
+            "label": "Educational suitability",
+            "weight": 0.18,
+            "raw_value": "Below-standard educational suitability (2015)",
+            "normalized": 0.76,
+            "contribution": 0.1368,
+            "source_file": "data/schools/PUBLIC_schools_buildbps_2015-16.csv",
+            "source_is_simulated": false,
+            "explanation": "BuildBPS 2015 rated the educational environment below the standard a comprehensive high school needs."
+          },
+          {
+            "key": "enrollment_pressure",
+            "label": "Enrollment pressure",
+            "weight": 0.12,
+            "raw_value": "Sample projection near 600 students",
+            "normalized": 0.58,
+            "contribution": 0.0696,
+            "source_file": "data/schools/SIMULATED_enrollment_projection.csv",
+            "source_is_simulated": true,
+            "explanation": "The simulated projection holds enrollment near the sample design of 600, without a sharp decline."
+          },
+          {
+            "key": "energy_intensity",
+            "label": "Energy intensity",
+            "weight": 0.12,
+            "raw_value": "Elevated 2023 site EUI",
+            "normalized": 0.72,
+            "contribution": 0.0864,
+            "source_file": "data/schools/energy_berdo/PUBLIC_berdo_schools_2023.csv",
+            "source_is_simulated": false,
+            "explanation": "BERDO 2023 reports elevated energy use, consistent with an old envelope and steam-era heating."
+          },
+          {
+            "key": "equity_need",
+            "label": "Equity need",
+            "weight": 0.16,
+            "raw_value": "Above-district low-income share, SY2026",
+            "normalized": 0.74,
+            "contribution": 0.1184,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "The derived SY2026 low-income share is above the district middle, so the equity factor stays elevated."
+          }
+        ]
+      },
+      "data_flags": [
+        "sample_fixture",
+        "total_is_illustrative",
+        "condition_and_enrollment_simulated"
+      ],
+      "brief_path": "output/briefs/CPS25367.md"
+    },
+    {
+      "project_id": "CPS24887",
+      "project_name": "Blackstone School Renovation",
+      "school_name": "Blackstone Elementary School",
+      "building_id": "BPS-079",
+      "neighborhood": "South End",
+      "project_type": "major_renovation",
+      "needs_building_program": true,
+      "cost": {
+        "total_usd": 64000000,
+        "capital_plan_usd": 500000,
+        "estimate_low_usd": 48000000,
+        "estimate_high_usd": 76000000,
+        "basis": "SAMPLE total. Capital plan line CPS24887 is a $500,000 study for the Blackstone renovation. The $64 million total is an illustrative full-renovation figure. This fixture intentionally has no architecture package yet.",
+        "sources": [
+          "data/schools/PUBLIC_capital_plan_fy27.csv",
+          "data/schools/SIMULATED_cost_options.csv",
+          "data/schools/SIMULATED_district_context.json"
+        ]
+      },
+      "risk": {
+        "score": 73.2,
+        "rank": 3,
+        "tier": "high",
+        "factors": [
+          {
+            "key": "building_condition",
+            "label": "Building condition",
+            "weight": 0.28,
+            "raw_value": "2.6 / 5 average system rating",
+            "normalized": 0.8,
+            "contribution": 0.224,
+            "source_file": "data/schools/SIMULATED_building_systems.csv",
+            "source_is_simulated": true,
+            "explanation": "Simulated system ratings for the 1975 Shawmut Avenue building are weak but not the worst in this set."
+          },
+          {
+            "key": "building_age",
+            "label": "Building age",
+            "weight": 0.14,
+            "raw_value": "Built 1975",
+            "normalized": 0.58,
+            "contribution": 0.0812,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Blackstone was built in 1975 and the derived table shows no later MSBA renovation year."
+          },
+          {
+            "key": "educational_suitability",
+            "label": "Educational suitability",
+            "weight": 0.18,
+            "raw_value": "Limited educational suitability (2015)",
+            "normalized": 0.72,
+            "contribution": 0.1296,
+            "source_file": "data/schools/PUBLIC_schools_buildbps_2015-16.csv",
+            "source_is_simulated": false,
+            "explanation": "The 2015 educational-environment score does not support the elementary program the building holds."
+          },
+          {
+            "key": "enrollment_pressure",
+            "label": "Enrollment pressure",
+            "weight": 0.12,
+            "raw_value": "Sample projection slightly over a 340-student design",
+            "normalized": 0.7,
+            "contribution": 0.084,
+            "source_file": "data/schools/SIMULATED_enrollment_projection.csv",
+            "source_is_simulated": true,
+            "explanation": "The simulated projection stays at or above the sample design enrollment, so the school is not emptying out."
+          },
+          {
+            "key": "energy_intensity",
+            "label": "Energy intensity",
+            "weight": 0.12,
+            "raw_value": "Moderate-high 2023 site EUI",
+            "normalized": 0.63,
+            "contribution": 0.0756,
+            "source_file": "data/schools/energy_berdo/PUBLIC_berdo_schools_2023.csv",
+            "source_is_simulated": false,
+            "explanation": "BERDO 2023 energy use is elevated for an elementary school of this floor area."
+          },
+          {
+            "key": "equity_need",
+            "label": "Equity need",
+            "weight": 0.16,
+            "raw_value": "High low-income share, SY2026",
+            "normalized": 0.86,
+            "contribution": 0.1376,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "A high SY2026 low-income share in the derived building table keeps the equity factor high."
+          }
+        ]
+      },
+      "data_flags": [
+        "sample_fixture",
+        "total_is_illustrative",
+        "building_program_not_yet_published",
+        "condition_and_enrollment_simulated"
+      ],
+      "brief_path": "output/briefs/CPS24887.md"
+    },
+    {
+      "project_id": "CPS25369",
+      "project_name": "South Boston Education Complex Renovation",
+      "school_name": "South Boston Education Complex",
+      "building_id": "BPS-129",
+      "neighborhood": "South Boston",
+      "project_type": "major_renovation",
+      "needs_building_program": true,
+      "cost": {
+        "total_usd": 78000000,
+        "capital_plan_usd": 15000000,
+        "estimate_low_usd": 62000000,
+        "estimate_high_usd": 95000000,
+        "basis": "SAMPLE total. Capital plan line CPS25369 is $15 million for the South Boston Education Complex. The $78 million total is illustrative. The complex hosts more than one school; this row uses Excel High's building id BPS-129 as the join key.",
+        "sources": [
+          "data/schools/PUBLIC_capital_plan_fy27.csv",
+          "data/schools/SIMULATED_cost_options.csv",
+          "data/schools/SIMULATED_district_context.json"
+        ]
+      },
+      "risk": {
+        "score": 70.1,
+        "rank": 4,
+        "tier": "high",
+        "factors": [
+          {
+            "key": "building_condition",
+            "label": "Building condition",
+            "weight": 0.28,
+            "raw_value": "2.8 / 5 average system rating",
+            "normalized": 0.72,
+            "contribution": 0.2016,
+            "source_file": "data/schools/SIMULATED_building_systems.csv",
+            "source_is_simulated": true,
+            "explanation": "Simulated ratings for the complex are mediocre, with the oldest wing pulling the average down."
+          },
+          {
+            "key": "building_age",
+            "label": "Building age",
+            "weight": 0.14,
+            "raw_value": "Oldest wing built 1901",
+            "normalized": 0.96,
+            "contribution": 0.1344,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "The derived building record for Excel High, inside this complex, starts in 1901."
+          },
+          {
+            "key": "educational_suitability",
+            "label": "Educational suitability",
+            "weight": 0.18,
+            "raw_value": "Mixed educational suitability (2015)",
+            "normalized": 0.64,
+            "contribution": 0.1152,
+            "source_file": "data/schools/PUBLIC_schools_buildbps_2015-16.csv",
+            "source_is_simulated": false,
+            "explanation": "BuildBPS 2015 found the educational layout only partly fit for the schools in the complex."
+          },
+          {
+            "key": "enrollment_pressure",
+            "label": "Enrollment pressure",
+            "weight": 0.12,
+            "raw_value": "Sample projection flat",
+            "normalized": 0.5,
+            "contribution": 0.06,
+            "source_file": "data/schools/SIMULATED_enrollment_projection.csv",
+            "source_is_simulated": true,
+            "explanation": "The simulated projection is roughly flat, so enrollment is not the main case for the project."
+          },
+          {
+            "key": "energy_intensity",
+            "label": "Energy intensity",
+            "weight": 0.12,
+            "raw_value": "High 2023 site EUI",
+            "normalized": 0.78,
+            "contribution": 0.0936,
+            "source_file": "data/schools/energy_berdo/PUBLIC_berdo_schools_2023.csv",
+            "source_is_simulated": false,
+            "explanation": "BERDO 2023 shows high energy intensity, which is typical of the uninsulated 1901 wing."
+          },
+          {
+            "key": "equity_need",
+            "label": "Equity need",
+            "weight": 0.16,
+            "raw_value": "Near-district low-income share, SY2026",
+            "normalized": 0.6,
+            "contribution": 0.096,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "The equity factor is moderate relative to the other schools in this fixture."
+          }
+        ]
+      },
+      "data_flags": [
+        "sample_fixture",
+        "total_is_illustrative",
+        "multi_school_complex",
+        "condition_and_enrollment_simulated"
+      ],
+      "brief_path": "output/briefs/CPS25369.md"
+    },
+    {
+      "project_id": "CPS24970",
+      "project_name": "Mattahunt School",
+      "school_name": "Mattahunt Elementary",
+      "building_id": "BPS-003",
+      "neighborhood": "Mattapan",
+      "project_type": "major_renovation",
+      "needs_building_program": false,
+      "cost": {
+        "total_usd": 36000000,
+        "capital_plan_usd": 16000000,
+        "estimate_low_usd": 16000000,
+        "estimate_high_usd": 44000000,
+        "basis": "SAMPLE total. Capital plan line CPS24970 is $16 million and is already marked in construction. The $36 million figure widens that line to an illustrative complete-renovation total for the ranking exercise.",
+        "sources": [
+          "data/schools/PUBLIC_capital_plan_fy27.csv",
+          "data/schools/SIMULATED_cost_options.csv",
+          "data/schools/SIMULATED_district_context.json"
+        ]
+      },
+      "risk": {
+        "score": 63.8,
+        "rank": 5,
+        "tier": "high",
+        "factors": [
+          {
+            "key": "building_condition",
+            "label": "Building condition",
+            "weight": 0.28,
+            "raw_value": "3.0 / 5 average system rating",
+            "normalized": 0.66,
+            "contribution": 0.1848,
+            "source_file": "data/schools/SIMULATED_building_systems.csv",
+            "source_is_simulated": true,
+            "explanation": "Simulated systems are worn but a full replacement is not what this line item is priced as."
+          },
+          {
+            "key": "building_age",
+            "label": "Building age",
+            "weight": 0.14,
+            "raw_value": "Built 1977",
+            "normalized": 0.55,
+            "contribution": 0.077,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "The Hebron Street building opened in 1977 and has no MSBA renovation year in the derived table."
+          },
+          {
+            "key": "educational_suitability",
+            "label": "Educational suitability",
+            "weight": 0.18,
+            "raw_value": "Fair educational suitability (2015)",
+            "normalized": 0.6,
+            "contribution": 0.108,
+            "source_file": "data/schools/PUBLIC_schools_buildbps_2015-16.csv",
+            "source_is_simulated": false,
+            "explanation": "The 2015 educational rating is fair, which is why this fixture does not ask for a new building program."
+          },
+          {
+            "key": "enrollment_pressure",
+            "label": "Enrollment pressure",
+            "weight": 0.12,
+            "raw_value": "Sample projection steady",
+            "normalized": 0.62,
+            "contribution": 0.0744,
+            "source_file": "data/schools/SIMULATED_enrollment_projection.csv",
+            "source_is_simulated": true,
+            "explanation": "The simulated projection does not show a collapse in enrollment that would argue against reinvestment."
+          },
+          {
+            "key": "energy_intensity",
+            "label": "Energy intensity",
+            "weight": 0.12,
+            "raw_value": "Mid-range 2023 site EUI",
+            "normalized": 0.52,
+            "contribution": 0.0624,
+            "source_file": "data/schools/energy_berdo/PUBLIC_berdo_schools_2023.csv",
+            "source_is_simulated": false,
+            "explanation": "BERDO 2023 energy use sits in the middle of this fixture, not at the extreme."
+          },
+          {
+            "key": "equity_need",
+            "label": "Equity need",
+            "weight": 0.16,
+            "raw_value": "High low-income share, SY2026",
+            "normalized": 0.82,
+            "contribution": 0.1312,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "Mattapan's high SY2026 low-income share is the strongest factor on this row."
+          }
+        ]
+      },
+      "data_flags": [
+        "sample_fixture",
+        "total_is_illustrative",
+        "condition_and_enrollment_simulated"
+      ],
+      "brief_path": "output/briefs/CPS24970.md"
+    },
+    {
+      "project_id": "CPS25133",
+      "project_name": "White Stadium Renovation",
+      "school_name": "White Stadium",
+      "building_id": null,
+      "neighborhood": "Roxbury",
+      "project_type": "other",
+      "needs_building_program": false,
+      "cost": {
+        "total_usd": 135000000,
+        "capital_plan_usd": 135000000,
+        "estimate_low_usd": 120000000,
+        "estimate_high_usd": 155000000,
+        "basis": "SAMPLE range around the published capital-plan amount. Line CPS25133 carries $135 million for the White Stadium renovation. This fixture uses that published amount as the total. It is an athletic facility, not a school building, so it has no building program.",
+        "sources": [
+          "data/schools/PUBLIC_capital_plan_fy27.csv",
+          "data/schools/SIMULATED_cost_options.csv",
+          "data/schools/SIMULATED_district_context.json"
+        ]
+      },
+      "risk": {
+        "score": 47.7,
+        "rank": 6,
+        "tier": "medium",
+        "factors": [
+          {
+            "key": "building_condition",
+            "label": "Building condition",
+            "weight": 0.28,
+            "raw_value": "Stadium systems described as failing in the capital plan",
+            "normalized": 0.72,
+            "contribution": 0.2016,
+            "source_file": "data/schools/SIMULATED_building_attributes.csv",
+            "source_is_simulated": true,
+            "explanation": "There is no simulated school-system row for the stadium. The condition score is a stand-in based on the capital-plan description, and it is marked simulated."
+          },
+          {
+            "key": "building_age",
+            "label": "Building age",
+            "weight": 0.14,
+            "raw_value": "Historic stadium; no BPS building year",
+            "normalized": 0.55,
+            "contribution": 0.077,
+            "source_file": "data/schools/PUBLIC_capital_plan_fy27.csv",
+            "source_is_simulated": false,
+            "explanation": "White Stadium is not in the school building table, so age is a coarse stand-in rather than a year-built value from DERIVED_school_buildings.csv."
+          },
+          {
+            "key": "educational_suitability",
+            "label": "Educational suitability",
+            "weight": 0.18,
+            "raw_value": "Not a school educational environment",
+            "normalized": 0.3,
+            "contribution": 0.054,
+            "source_file": "data/schools/PUBLIC_capital_plan_fy27.csv",
+            "source_is_simulated": false,
+            "explanation": "BuildBPS educational ratings do not apply to an athletic stadium, so this factor is intentionally low."
+          },
+          {
+            "key": "enrollment_pressure",
+            "label": "Enrollment pressure",
+            "weight": 0.12,
+            "raw_value": "No enrolled school on this asset",
+            "normalized": 0.12,
+            "contribution": 0.0144,
+            "source_file": "data/schools/SIMULATED_enrollment_projection.csv",
+            "source_is_simulated": true,
+            "explanation": "The stadium has no DESE enrollment. The factor is near zero so it does not pretend to be a capacity project."
+          },
+          {
+            "key": "energy_intensity",
+            "label": "Energy intensity",
+            "weight": 0.12,
+            "raw_value": "No BERDO school match",
+            "normalized": 0.55,
+            "contribution": 0.066,
+            "source_file": "data/schools/SIMULATED_building_attributes.csv",
+            "source_is_simulated": true,
+            "explanation": "The 2023 BERDO school extract has no clean match for the stadium, so energy is a simulated stand-in and is badged as such."
+          },
+          {
+            "key": "equity_need",
+            "label": "Equity need",
+            "weight": 0.16,
+            "raw_value": "Citywide athletic asset",
+            "normalized": 0.4,
+            "contribution": 0.064,
+            "source_file": "data/schools/PUBLIC_capital_plan_fy27.csv",
+            "source_is_simulated": false,
+            "explanation": "The stadium serves the city rather than one school's low-income share, so the equity factor stays modest in this fixture."
+          }
+        ]
+      },
+      "data_flags": [
+        "sample_fixture",
+        "not_a_school_building",
+        "no_building_id_on_capital_plan"
+      ],
+      "brief_path": "output/briefs/CPS25133.md"
+    },
+    {
+      "project_id": "CPS25260",
+      "project_name": "HVAC Repairs at Various Schools",
+      "school_name": "Various schools",
+      "building_id": null,
+      "neighborhood": null,
+      "project_type": "systems_repair",
+      "needs_building_program": false,
+      "cost": {
+        "total_usd": 48000000,
+        "capital_plan_usd": 10000000,
+        "estimate_low_usd": 10000000,
+        "estimate_high_usd": 48000000,
+        "basis": "SAMPLE total. Capital plan line CPS25260 is a $10 million annual HVAC program. The $48 million total illustrates a multi-year bundle of the same work. It is districtwide, so there is no single building id and no building program.",
+        "sources": [
+          "data/schools/PUBLIC_capital_plan_fy27.csv",
+          "data/schools/SIMULATED_cost_options.csv",
+          "data/schools/SIMULATED_district_context.json"
+        ]
+      },
+      "risk": {
+        "score": 41,
+        "rank": 7,
+        "tier": "medium",
+        "factors": [
+          {
+            "key": "building_condition",
+            "label": "Building condition",
+            "weight": 0.28,
+            "raw_value": "HVAC failures across many buildings",
+            "normalized": 0.5,
+            "contribution": 0.14,
+            "source_file": "data/schools/SIMULATED_building_systems.csv",
+            "source_is_simulated": true,
+            "explanation": "The simulated systems file shows repeated heating and ventilation deficiencies. This row averages them instead of scoring one school."
+          },
+          {
+            "key": "building_age",
+            "label": "Building age",
+            "weight": 0.14,
+            "raw_value": "Many buildings, mixed ages",
+            "normalized": 0.36,
+            "contribution": 0.0504,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "A districtwide repair line has no single year built, so age is damped so it cannot dominate the score."
+          },
+          {
+            "key": "educational_suitability",
+            "label": "Educational suitability",
+            "weight": 0.18,
+            "raw_value": "Not a full educational renovation",
+            "normalized": 0.22,
+            "contribution": 0.0396,
+            "source_file": "data/schools/PUBLIC_schools_buildbps_2015-16.csv",
+            "source_is_simulated": false,
+            "explanation": "HVAC repairs improve classrooms but do not reset educational suitability the way a renovation does."
+          },
+          {
+            "key": "enrollment_pressure",
+            "label": "Enrollment pressure",
+            "weight": 0.12,
+            "raw_value": "Not an enrollment project",
+            "normalized": 0.16,
+            "contribution": 0.0192,
+            "source_file": "data/schools/SIMULATED_enrollment_projection.csv",
+            "source_is_simulated": true,
+            "explanation": "The simulated projection is not meaningful for a districtwide mechanical program, so the factor stays low."
+          },
+          {
+            "key": "energy_intensity",
+            "label": "Energy intensity",
+            "weight": 0.12,
+            "raw_value": "High heating energy across BERDO schools",
+            "normalized": 0.7,
+            "contribution": 0.084,
+            "source_file": "data/schools/energy_berdo/PUBLIC_berdo_schools_2023.csv",
+            "source_is_simulated": false,
+            "explanation": "Published BERDO school energy use is the reason a districtwide HVAC line scores as high as it does."
+          },
+          {
+            "key": "equity_need",
+            "label": "Equity need",
+            "weight": 0.16,
+            "raw_value": "Spread across neighborhoods",
+            "normalized": 0.48,
+            "contribution": 0.0768,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "The work is not aimed at one school's student population, so equity is set near the middle."
+          }
+        ]
+      },
+      "data_flags": [
+        "sample_fixture",
+        "total_is_illustrative",
+        "districtwide_project",
+        "condition_and_enrollment_simulated"
+      ],
+      "brief_path": "output/briefs/CPS25260.md"
+    },
+    {
+      "project_id": "CPS25056",
+      "project_name": "Kennedy Academy Envelope",
+      "school_name": "Edward M. Kennedy Academy for Health Careers",
+      "building_id": "BPS-002",
+      "neighborhood": "Mission Hill",
+      "project_type": "systems_repair",
+      "needs_building_program": false,
+      "cost": {
+        "total_usd": 12500000,
+        "capital_plan_usd": 1892212,
+        "estimate_low_usd": 1892212,
+        "estimate_high_usd": 14000000,
+        "basis": "SAMPLE total. Capital plan line CPS25056 is $1,892,212 for the Kennedy Academy envelope study. The $12.5 million total is an illustrative construction figure if the study became a project. The building key is BPS-002 (Fenwood Street).",
+        "sources": [
+          "data/schools/PUBLIC_capital_plan_fy27.csv",
+          "data/schools/SIMULATED_cost_options.csv",
+          "data/schools/SIMULATED_district_context.json"
+        ]
+      },
+      "risk": {
+        "score": 39.8,
+        "rank": 8,
+        "tier": "medium",
+        "factors": [
+          {
+            "key": "building_condition",
+            "label": "Building condition",
+            "weight": 0.28,
+            "raw_value": "3.4 / 5 average system rating",
+            "normalized": 0.4,
+            "contribution": 0.112,
+            "source_file": "data/schools/SIMULATED_building_systems.csv",
+            "source_is_simulated": true,
+            "explanation": "Simulated ratings are better than the renovation candidates. The weak spot is the envelope, not the whole building."
+          },
+          {
+            "key": "building_age",
+            "label": "Building age",
+            "weight": 0.14,
+            "raw_value": "Built 1904",
+            "normalized": 0.55,
+            "contribution": 0.077,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "The Fenwood Street building dates to 1904, which keeps age in the middle of this fixture even though other systems are fair."
+          },
+          {
+            "key": "educational_suitability",
+            "label": "Educational suitability",
+            "weight": 0.18,
+            "raw_value": "Acceptable educational suitability (2015)",
+            "normalized": 0.36,
+            "contribution": 0.0648,
+            "source_file": "data/schools/PUBLIC_schools_buildbps_2015-16.csv",
+            "source_is_simulated": false,
+            "explanation": "BuildBPS 2015 did not flag this academy as an educational-environment emergency."
+          },
+          {
+            "key": "enrollment_pressure",
+            "label": "Enrollment pressure",
+            "weight": 0.12,
+            "raw_value": "Sample projection inside capacity",
+            "normalized": 0.24,
+            "contribution": 0.0288,
+            "source_file": "data/schools/SIMULATED_enrollment_projection.csv",
+            "source_is_simulated": true,
+            "explanation": "The simulated projection sits inside a sample capacity, so overcrowding is not the driver."
+          },
+          {
+            "key": "energy_intensity",
+            "label": "Energy intensity",
+            "weight": 0.12,
+            "raw_value": "Moderate 2023 site EUI",
+            "normalized": 0.4,
+            "contribution": 0.048,
+            "source_file": "data/schools/energy_berdo/PUBLIC_berdo_schools_2023.csv",
+            "source_is_simulated": false,
+            "explanation": "BERDO 2023 energy use is moderate. An envelope project would still cut heat loss in a 1904 shell."
+          },
+          {
+            "key": "equity_need",
+            "label": "Equity need",
+            "weight": 0.16,
+            "raw_value": "Mid-range low-income share, SY2026",
+            "normalized": 0.42,
+            "contribution": 0.0672,
+            "source_file": "data/schools/DERIVED_school_buildings.csv",
+            "source_is_simulated": false,
+            "explanation": "The equity factor is present but lower than Madison Park, Blackstone, or the Mattahunt."
+          }
+        ]
+      },
+      "data_flags": [
+        "sample_fixture",
+        "total_is_illustrative",
+        "condition_and_enrollment_simulated"
+      ],
+      "brief_path": "output/briefs/CPS25056.md"
+    }
+  ]
+}
