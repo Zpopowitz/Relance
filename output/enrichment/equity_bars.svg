@@ -12,42 +12,42 @@
 <text x="96" y="312.5" text-anchor="end" font-family="Inter, Liberation Sans, sans-serif" font-size="14" fill="#57534E">$150M</text>
 <line x1="110" y1="150.0" x2="1540" y2="150.0" stroke="#E7E1D6"/>
 <text x="96" y="155.0" text-anchor="end" font-family="Inter, Liberation Sans, sans-serif" font-size="14" fill="#57534E">$200M</text>
-<rect x="179.2" y="729.3" width="46.0" height="50.7" rx="4" fill="#0F766E"/>
-<text x="202.2" y="721.3" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#1C1917">$16.1M</text>
-<rect x="233.2" y="737.2" width="46.0" height="42.8" rx="4" fill="#C2410C"/>
-<text x="256.2" y="729.2" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#1C1917">$13.6M</text>
+<rect x="179.2" y="718.2" width="46.0" height="61.8" rx="4" fill="#0F766E"/>
+<text x="202.2" y="710.2" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#1C1917">$19.6M</text>
+<rect x="233.2" y="748.2" width="46.0" height="31.8" rx="4" fill="#C2410C"/>
+<text x="256.2" y="740.2" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#1C1917">$10.1M</text>
 <text x="229.2" y="812" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="16" font-weight="650" fill="#1C1917">Q1 lowest</text>
-<text x="229.2" y="834" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#57534E">2.8% of funded</text>
-<rect x="417.5" y="699.9" width="46.0" height="80.1" rx="4" fill="#0F766E"/>
-<text x="440.5" y="691.9" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#1C1917">$25.4M</text>
-<rect x="471.5" y="735.3" width="46.0" height="44.7" rx="4" fill="#C2410C"/>
-<text x="494.5" y="727.3" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#1C1917">$14.2M</text>
+<text x="229.2" y="834" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#57534E">3.4% of funded</text>
+<rect x="417.5" y="686.4" width="46.0" height="93.6" rx="4" fill="#0F766E"/>
+<text x="440.5" y="678.4" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#1C1917">$29.7M</text>
+<rect x="471.5" y="748.8" width="46.0" height="31.2" rx="4" fill="#C2410C"/>
+<text x="494.5" y="740.8" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#1C1917">$9.9M</text>
 <text x="467.5" y="812" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="16" font-weight="650" fill="#1C1917">Q2</text>
-<text x="467.5" y="834" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#57534E">4.4% of funded</text>
-<rect x="655.8" y="338.6" width="46.0" height="441.4" rx="4" fill="#0F766E"/>
-<text x="678.8" y="330.6" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#1C1917">$140.1M</text>
-<rect x="709.8" y="729.1" width="46.0" height="50.9" rx="4" fill="#C2410C"/>
-<text x="732.8" y="721.1" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#1C1917">$16.2M</text>
+<text x="467.5" y="834" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#57534E">5.1% of funded</text>
+<rect x="655.8" y="300.2" width="46.0" height="479.8" rx="4" fill="#0F766E"/>
+<text x="678.8" y="292.2" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#1C1917">$152.3M</text>
+<rect x="709.8" y="767.5" width="46.0" height="12.5" rx="4" fill="#C2410C"/>
+<text x="732.8" y="759.5" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#1C1917">$4.0M</text>
 <text x="705.8" y="812" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="16" font-weight="650" fill="#1C1917">Q3</text>
-<text x="705.8" y="834" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#57534E">24.2% of funded</text>
-<rect x="894.2" y="292.5" width="46.0" height="487.5" rx="4" fill="#0F766E"/>
-<text x="917.2" y="284.5" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#1C1917">$154.8M</text>
-<rect x="948.2" y="750.6" width="46.0" height="29.4" rx="4" fill="#C2410C"/>
-<text x="971.2" y="742.6" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#1C1917">$9.3M</text>
+<text x="705.8" y="834" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#57534E">26.3% of funded</text>
+<rect x="894.2" y="296.9" width="46.0" height="483.1" rx="4" fill="#0F766E"/>
+<text x="917.2" y="288.9" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#1C1917">$153.4M</text>
+<rect x="948.2" y="746.2" width="46.0" height="33.8" rx="4" fill="#C2410C"/>
+<text x="971.2" y="738.2" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#1C1917">$10.7M</text>
 <text x="944.2" y="812" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="16" font-weight="650" fill="#1C1917">Q4 highest</text>
-<text x="944.2" y="834" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#57534E">26.7% of funded</text>
-<rect x="1132.5" y="599.8" width="46.0" height="180.2" rx="4" fill="#0F766E"/>
-<text x="1155.5" y="591.8" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#1C1917">$57.2M</text>
-<rect x="1186.5" y="709.8" width="46.0" height="70.2" rx="4" fill="#C2410C"/>
-<text x="1209.5" y="701.8" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#1C1917">$22.3M</text>
+<text x="944.2" y="834" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#57534E">26.5% of funded</text>
+<rect x="1132.5" y="659.8" width="46.0" height="120.2" rx="4" fill="#0F766E"/>
+<text x="1155.5" y="651.8" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#1C1917">$38.1M</text>
+<rect x="1186.5" y="649.8" width="46.0" height="130.2" rx="4" fill="#C2410C"/>
+<text x="1209.5" y="641.8" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#1C1917">$41.3M</text>
 <text x="1182.5" y="812" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="16" font-weight="650" fill="#1C1917">Unknown</text>
-<text x="1182.5" y="834" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#57534E">9.9% of funded</text>
+<text x="1182.5" y="834" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#57534E">6.6% of funded</text>
 <rect x="1370.8" y="195.7" width="46.0" height="584.3" rx="4" fill="#0F766E"/>
 <text x="1393.8" y="187.7" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#1C1917">$185.5M</text>
 <rect x="1424.8" y="508.0" width="46.0" height="272.0" rx="4" fill="#C2410C"/>
 <text x="1447.8" y="500.0" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#1C1917">$86.4M</text>
 <text x="1420.8" y="812" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="16" font-weight="650" fill="#1C1917">district-wide</text>
-<text x="1420.8" y="834" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#57534E">32.0% of funded</text>
+<text x="1420.8" y="834" text-anchor="middle" font-family="Inter, Liberation Sans, sans-serif" font-size="13" fill="#57534E">32.1% of funded</text>
 <rect x="60" y="840" width="16" height="16" rx="3" fill="#0F766E"/>
 <text x="84" y="853" font-family="Inter, Liberation Sans, sans-serif" font-size="15" fill="#1C1917">Funded</text>
 <rect x="180" y="840" width="16" height="16" rx="3" fill="#C2410C"/>

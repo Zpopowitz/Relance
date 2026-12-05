@@ -83,18 +83,18 @@ Flags render as small audit notes, not as alarms. `berdo_address_link_fuzzy` mea
 `python enrichment/equity_report.py` writes three files the dashboard can render without recomputing.
 
 - `output/enrichment/equity_distribution.json` has `headlines`, then `groups` for `neighborhood`, `high_needs_quartile`, `child_poverty_quartile`, and `flood_exposure`. Each row has `funded_usd`, `deferred_usd`, `funded_share_pct`, `deferred_share_pct`, `project_count`, `mean_risk_score`, `students`, and `funded_usd_per_student`.
-- `output/enrichment/equity_map.svg` is the projector map. `output/enrichment/equity_bars.svg` is the high-needs bar chart. Show the SVG. A PNG of each is also under the agent artifacts folder for slides.
+- `output/enrichment/equity_map.svg` and `output/enrichment/equity-map.png` are the projector map. `equity_bars.svg` and `equity-bars.png` are the high-needs bar chart. `funded_usd` in the JSON is the sum of `allocation.json` funded rows at the time `python enrichment/equity_report.py` last ran. The district pipeline runs that script after analysis, so a new ranking rewrites these files instead of leaving the previous funded total in place.
 - `output/data_issues.json` is the register to hand back to BPS. `issue_count` is 25 (9 high, 14 med, 2 low). Each issue has `id`, `source_file`, `field_or_row`, `issue`, `impact`, `severity`, `suggested_fix`, and `found_by`.
 
 Dollars are the allocation's planning cost. A project with no linked building is **district-wide** and is not divided across neighborhoods. A project with buildings is split evenly across those buildings, and each share follows that building's neighborhood, its own high-needs quartile, its own child-poverty quartile, and its own flood class. `funded_usd_per_student` is null when any building in the group has no enrollment. Q1 is the lowest concentration of need. Q4 is the highest.
 
 Headlines to put on the district strip, in this order:
 
-1. Schools in the highest-need quartile get **26.7% of funded dollars ($154.8 million)** and hold **23.1% of the buildings on the highest-risk projects** (3 of 13). Highest-risk means a risk score at or above 52.6, the 75th percentile of the 39 projects.
-2. Those same schools have **$27,000 of funded dollars per student**, against **$4,700** in the lowest-need quartile. Both of those groups have enrollment on every served building.
-3. Schools in the highest child-poverty quartile get **36.4% of funded dollars ($211.0 million)** and only **$5.9 million** of what is deferred.
-4. District-wide programs are **$185.5 million funded (32.0%)** and **$86.4 million deferred**, across 10 projects, in one row.
-5. The 11 buildings in the 2030s flood layer are all in East Boston. They sit on **6.2% of funded dollars ($36.1 million)** and **$7.7 million deferred**.
+1. Schools in the highest-need quartile get **26.5% of funded dollars ($153.4 million)** and hold **35.0% of the buildings on the highest-risk projects** (7 of 20). Highest-risk means a risk score at or above the 75th percentile of the 39 projects. The cutoff is stored as `highest_risk_score_cutoff` in the JSON.
+2. Those same schools have **$26,752 of funded dollars per student**, against **$5,756** in the lowest-need quartile. Both of those groups have enrollment on every served building.
+3. Schools in the highest child-poverty quartile get **35.0% of funded dollars ($202.8 million)** and **$14.1 million** of what is deferred.
+4. District-wide programs are **$185.5 million funded (32.1%)** and **$86.4 million deferred**, across 10 projects, in one row.
+5. The 11 buildings in the 2030s flood layer are all in East Boston. They sit on **7.6% of funded dollars ($43.8 million)**. None of that class's dollars are deferred.
 
 Say two joins out loud before treating the high-need total as final. The $50 million Ruth Batson line is on `BPS-110A` in the risk score and on `BPS-068` in the plan set. The $27 million bathroom line is titled for various schools, and only Condon is in the building table, so the whole amount sits on that school. Both are in `output/data_issues.json`.
 
