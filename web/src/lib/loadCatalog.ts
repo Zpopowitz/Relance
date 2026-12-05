@@ -18,7 +18,14 @@ export async function loadCatalog(): Promise<Catalog> {
   const sourceJson = sourceRes.ok ? ((await sourceRes.json()) as { source?: string }) : {};
   const source = sourceJson.source === "output" ? "output" : "fixture";
   const projects = normalizeProjectsFile(await projectsRes.json());
-  const architecture = archRes.ok ? normalizeArchitecture(await archRes.json()) : null;
+  let architecture = null;
+  if (archRes.ok) {
+    try {
+      architecture = normalizeArchitecture(await archRes.json());
+    } catch {
+      architecture = null;
+    }
+  }
   let allocation = null;
   if (allocRes.ok) {
     try {

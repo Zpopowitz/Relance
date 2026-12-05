@@ -13,10 +13,11 @@ export function modelScore(project: Project, weights: Record<string, number>): n
   return round1(sum * 100);
 }
 
+/** Bands from output/methodology.md: critical 60+, high 45–60, medium 30–45, low below 30. */
 export function tierFromScore(score: number): TierName {
-  if (score >= 75) return "critical";
-  if (score >= 55) return "high";
-  if (score >= 35) return "medium";
+  if (score >= 60) return "critical";
+  if (score >= 45) return "high";
+  if (score >= 30) return "medium";
   return "low";
 }
 

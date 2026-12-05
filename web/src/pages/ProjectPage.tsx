@@ -4,7 +4,7 @@ import { useCatalog } from "../context/DataContext";
 import { useReview } from "../context/ReviewContext";
 import { FactorBreakdown } from "../components/FactorBreakdown";
 import { MarkdownView } from "../components/MarkdownView";
-import { DecisionPill, TierPill } from "../components/Pills";
+import { DecisionPill, SimulatedBadge, TierPill } from "../components/Pills";
 import { DelayLegend, DelayStack } from "../components/DelayStack";
 import { SheetViewer } from "../components/SheetViewer";
 import { formatNumber, formatUSD, humanizeKey } from "../lib/format";
@@ -381,7 +381,10 @@ function ArchitectureSection({
       <dl className="stat-list stat-inline">
         <div>
           <dt>Design enrollment</dt>
-          <dd className="num">{enrollment == null ? "—" : formatNumber(enrollment)}</dd>
+          <dd className="num">
+            {enrollment == null ? "—" : formatNumber(enrollment)}{" "}
+            {program?.enrollment_is_simulated ? <SimulatedBadge /> : null}
+          </dd>
         </div>
         <div>
           <dt>Grades</dt>

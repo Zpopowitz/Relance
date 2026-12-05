@@ -97,6 +97,7 @@ export interface ProgramSpace {
 export interface BuildingProgram {
   project_id: string;
   design_enrollment: number | null;
+  enrollment_is_simulated: boolean;
   grades: string;
   standard: string;
   spaces: ProgramSpace[];

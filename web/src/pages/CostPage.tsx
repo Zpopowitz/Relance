@@ -47,7 +47,7 @@ export function CostPage() {
           <h1>Cost of waiting</h1>
           <p className="lede">
             Gross cost is the capital-plan budget escalated to the construction midpoint. Net to the city subtracts the
-            expected MSBA reimbursement. The $605 million ranking still uses the risk scores
+            expected MSBA reimbursement. The {formatUSD(catalog.budgetTotal)} ranking still uses the risk scores
             {catalog.source === "fixture" ? " on the sample portfolio" : ""}. This table does not re-cut that budget.
             {model.generated_at ? ` Generated ${formatDateTime(model.generated_at)}.` : ""}
           </p>

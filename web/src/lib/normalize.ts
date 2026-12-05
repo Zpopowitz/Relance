@@ -186,6 +186,7 @@ export function normalizeProgram(raw: unknown): BuildingProgram {
   return {
     project_id: str(doc.project_id),
     design_enrollment: doc.design_enrollment == null || doc.design_enrollment === "" ? null : num(doc.design_enrollment),
+    enrollment_is_simulated: bool(doc.enrollment_is_simulated),
     grades: str(doc.grades),
     standard: str(doc.standard),
     spaces,

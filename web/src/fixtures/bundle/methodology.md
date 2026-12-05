@@ -27,10 +27,10 @@ Weights sum to 1. The dashboard recomputes scores in the browser when staff move
 
 Tiers on the published fixture, and the tiers the dashboard uses after a weight change:
 
-- **Critical** — 75 to 100
-- **High** — 55 to 74.9
-- **Medium** — 35 to 54.9
-- **Low** — below 35
+- **Critical** — 60 to 100
+- **High** — 45 up to 60
+- **Medium** — 30 up to 45
+- **Low** — below 30
 
 Until someone edits weights, the screen keeps the tier stored on each project.
 
