@@ -31,6 +31,7 @@ from architect.select import select_projects, selection_assumptions  # noqa: E40
 def main() -> None:
     parser = argparse.ArgumentParser(description="Relance building programs and plan sets")
     parser.add_argument("--only", action="append", default=[], help="project_number to generate (repeatable)")
+    parser.add_argument("--layouts-only", action="store_true", help="Write layout.json from the plan geometry and leave existing sheets alone")
     parser.add_argument("--data", type=Path, default=ROOT / "data" / "grokathon" / "data" / "schools")
     parser.add_argument("--out", type=Path, default=ROOT / "output" / "architecture")
     args = parser.parse_args()
@@ -48,6 +49,15 @@ def main() -> None:
             raise SystemExit(f"No selected project matched {sorted(wanted)}")
 
     book = EnrollmentBook(args.data)
+    if args.layouts_only:
+        for project in projects:
+            layout = _build_layout(project, book)["layout"]
+            folder = args.out / project["project_id"]
+            folder.mkdir(parents=True, exist_ok=True)
+            _write_layout_json(folder, project, layout)
+            rooms = sum(len(plan.rooms) for plan in layout["plans"])
+            print(f"{project['project_id']}  layout.json  stories {layout['stories']}  rooms {rooms}")
+        return
     # A partial run must not wipe plan sets for projects it is not regenerating.
     if not args.only and args.out.exists():
         shutil.rmtree(args.out)
@@ -84,7 +94,8 @@ def main() -> None:
         raise SystemExit(f"PDF was not written for {failed}")
 
 
-def generate_one(project: dict, book: EnrollmentBook, out: Path) -> dict:
+def _build_layout(project: dict, book: EnrollmentBook):
+    """Same geometry the SVG sheets use. Returned for layout.json and for the drawings."""
     enrollment = design_for(project, book)
     program = build_program(
         {
@@ -102,6 +113,14 @@ def generate_one(project: dict, book: EnrollmentBook, out: Path) -> dict:
         {"level": project["level"], "site_acres": project.get("site_acres")},
         program["spaces"],
     )
+    return {"enrollment": enrollment, "program": program, "layout": layout}
+
+
+def generate_one(project: dict, book: EnrollmentBook, out: Path) -> dict:
+    built = _build_layout(project, book)
+    enrollment = built["enrollment"]
+    program = built["program"]
+    layout = built["layout"]
     project = dict(project)
     project["enrollment"] = enrollment
     folder = out / project["project_id"]
@@ -109,6 +128,7 @@ def generate_one(project: dict, book: EnrollmentBook, out: Path) -> dict:
         shutil.rmtree(folder)
     folder.mkdir(parents=True)
     sheets = write_sheets(project, program, layout, folder)
+    _write_layout_json(folder, project, layout)
     _write_program_json(folder, project, enrollment, program)
     (folder / "program.md").write_text(_markdown(project, enrollment, program, layout, sheets), encoding="utf-8")
     pdf_path = _write_pdf(folder, sheets)
@@ -150,6 +170,58 @@ def generate_one(project: dict, book: EnrollmentBook, out: Path) -> dict:
         "assumptions": assumptions,
         "_audit": audit,
     }
+
+
+def _write_layout_json(folder: Path, project: dict, layout: dict) -> None:
+    """Feet, same rectangles the SVG floor plans draw. The Blender script reads this file."""
+    from architect.draw import BOX_FILL, FILL
+
+    levels = []
+    for plan in layout["plans"]:
+        rooms = []
+        for room in plan.rooms:
+            rooms.append(
+                {
+                    "name": room.name,
+                    "number": room.number,
+                    "room_type": room.category,
+                    "x": round(room.x, 4),
+                    "y": round(room.y, 4),
+                    "w": round(room.w, 4),
+                    "h": round(room.d, 4),
+                    "net_sf": round(room.nsf, 2),
+                    "side": room.side,
+                }
+            )
+        circulation = []
+        for box in plan.boxes:
+            circulation.append(
+                {
+                    "name": box.name,
+                    "kind": box.kind,
+                    "x": round(box.x, 4),
+                    "y": round(box.y, 4),
+                    "w": round(box.w, 4),
+                    "h": round(box.d, 4),
+                }
+            )
+        levels.append({"level": plan.level, "rooms": rooms, "circulation": circulation})
+    bounds = {key: round(value, 4) for key, value in layout["bounds"].items()}
+    payload = {
+        "project_id": project["project_id"],
+        "project_name": project["project_name"],
+        "school_name": project["school_name"],
+        "building_id": project.get("building_id"),
+        "units": "feet",
+        "stories": layout["stories"],
+        "floor_to_floor_ft": layout["floor_to_floor"],
+        "corridor_width_ft": layout["corridor_width"],
+        "bounds_ft": bounds,
+        "palette": FILL,
+        "circulation_palette": BOX_FILL,
+        "levels": levels,
+    }
+    (folder / "layout.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
 
 def _write_program_json(folder: Path, project: dict, enrollment: dict, program: dict) -> None:

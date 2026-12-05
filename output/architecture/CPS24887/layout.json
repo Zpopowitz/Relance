@@ -1,0 +1,1453 @@
+{
+  "project_id": "CPS24887",
+  "project_name": "Blackstone School Renovation",
+  "school_name": "Blackstone Elementary School",
+  "building_id": "BPS-079",
+  "units": "feet",
+  "stories": 3,
+  "floor_to_floor_ft": 14.0,
+  "corridor_width_ft": 10.0,
+  "bounds_ft": {
+    "x0": -60.0,
+    "y0": 0.0,
+    "x1": 444.165,
+    "y1": 180.4286
+  },
+  "palette": {
+    "Core Academic": "#F3EFE4",
+    "Special Education": "#E4F0E8",
+    "Art & Music": "#F8E8DA",
+    "Vocations & Technology": "#E4EAF3",
+    "Health & Physical Education": "#E3F1F4",
+    "Media Center": "#F3E7F4",
+    "Auditorium & Drama": "#F6E4EC",
+    "Dining & Food Service": "#F7F0D8",
+    "Medical": "#F8E4E4",
+    "Administration & Guidance": "#EFEAE3",
+    "Custodial & Maintenance": "#E6E6E4",
+    "Other": "#F4F4E4"
+  },
+  "circulation_palette": {
+    "corridor": "#F4F4F2",
+    "stair": "#D9D3C5",
+    "elevator": "#D5D8DE",
+    "lobby": "#E7EFEA",
+    "toilet": "#E4E8F2"
+  },
+  "levels": [
+    {
+      "level": 1,
+      "rooms": [
+        {
+          "name": "Assistant Principal Office 2",
+          "number": "138",
+          "room_type": "Administration & Guidance",
+          "x": 0.0,
+          "y": 32.4286,
+          "w": 12.5,
+          "h": 12.0,
+          "net_sf": 150.0,
+          "side": "S"
+        },
+        {
+          "name": "Copy Room",
+          "number": "135",
+          "room_type": "Administration & Guidance",
+          "x": 13.0,
+          "y": 34.4286,
+          "w": 8.0,
+          "h": 10.0,
+          "net_sf": 80.0,
+          "side": "S"
+        },
+        {
+          "name": "General Office / Waiting",
+          "number": "145",
+          "room_type": "Administration & Guidance",
+          "x": 21.5,
+          "y": 24.4286,
+          "w": 23.9,
+          "h": 20.0,
+          "net_sf": 478.0,
+          "side": "S"
+        },
+        {
+          "name": "Guidance Storeroom",
+          "number": "136",
+          "room_type": "Administration & Guidance",
+          "x": 45.9,
+          "y": 34.4286,
+          "w": 8.0,
+          "h": 10.0,
+          "net_sf": 80.0,
+          "side": "S"
+        },
+        {
+          "name": "Principal Office",
+          "number": "142",
+          "room_type": "Administration & Guidance",
+          "x": 54.4,
+          "y": 32.2063,
+          "w": 18.0,
+          "h": 12.2222,
+          "net_sf": 220.0,
+          "side": "S"
+        },
+        {
+          "name": "School Safety Office",
+          "number": "139",
+          "room_type": "Administration & Guidance",
+          "x": 72.9,
+          "y": 32.4286,
+          "w": 10.0,
+          "h": 12.0,
+          "net_sf": 120.0,
+          "side": "S"
+        },
+        {
+          "name": "Supervisory / Spare Office",
+          "number": "140",
+          "room_type": "Administration & Guidance",
+          "x": 83.4,
+          "y": 32.4286,
+          "w": 10.0,
+          "h": 12.0,
+          "net_sf": 120.0,
+          "side": "S"
+        },
+        {
+          "name": "Wellness Room",
+          "number": "137",
+          "room_type": "Administration & Guidance",
+          "x": 93.9,
+          "y": 34.4286,
+          "w": 8.0,
+          "h": 10.0,
+          "net_sf": 80.0,
+          "side": "S"
+        },
+        {
+          "name": "Art Classroom 2",
+          "number": "147",
+          "room_type": "Art & Music",
+          "x": 102.4,
+          "y": 12.4286,
+          "w": 37.5,
+          "h": 32.0,
+          "net_sf": 1200.0,
+          "side": "S"
+        },
+        {
+          "name": "Art Workroom with Storage and Kiln",
+          "number": "146",
+          "room_type": "Art & Music",
+          "x": 140.4,
+          "y": 24.4286,
+          "w": 17.5,
+          "h": 20.0,
+          "net_sf": 350.0,
+          "side": "S"
+        },
+        {
+          "name": "Kindergarten Classroom with Toilet 2",
+          "number": "148",
+          "room_type": "Core Academic",
+          "x": 158.4,
+          "y": 12.4286,
+          "w": 37.5,
+          "h": 32.0,
+          "net_sf": 1200.0,
+          "side": "S"
+        },
+        {
+          "name": "Kindergarten Classroom with Toilet 4",
+          "number": "149",
+          "room_type": "Core Academic",
+          "x": 196.4,
+          "y": 12.4286,
+          "w": 37.5,
+          "h": 32.0,
+          "net_sf": 1200.0,
+          "side": "S"
+        },
+        {
+          "name": "Custodian Storage",
+          "number": "143",
+          "room_type": "Custodial & Maintenance",
+          "x": 234.4,
+          "y": 29.7063,
+          "w": 18.0,
+          "h": 14.7222,
+          "net_sf": 265.0,
+          "side": "S"
+        },
+        {
+          "name": "Receiving and General Supply",
+          "number": "144",
+          "room_type": "Custodial & Maintenance",
+          "x": 252.9,
+          "y": 27.7619,
+          "w": 18.0,
+          "h": 16.6667,
+          "net_sf": 300.0,
+          "side": "S"
+        },
+        {
+          "name": "Chair and Table Storage",
+          "number": "141",
+          "room_type": "Dining & Food Service",
+          "x": 271.4,
+          "y": 32.4286,
+          "w": 15.0,
+          "h": 12.0,
+          "net_sf": 180.0,
+          "side": "S"
+        },
+        {
+          "name": "Kitchen",
+          "number": "150",
+          "room_type": "Dining & Food Service",
+          "x": 286.9,
+          "y": 0.0,
+          "w": 42.0,
+          "h": 44.4286,
+          "net_sf": 1866.0,
+          "side": "S"
+        },
+        {
+          "name": "Assistant Principal Office 1",
+          "number": "115",
+          "room_type": "Administration & Guidance",
+          "x": 0.0,
+          "y": 55.4286,
+          "w": 12.5,
+          "h": 12.0,
+          "net_sf": 150.0,
+          "side": "N"
+        },
+        {
+          "name": "Conference Room",
+          "number": "116",
+          "room_type": "Administration & Guidance",
+          "x": 13.0,
+          "y": 55.4286,
+          "w": 18.0,
+          "h": 15.5556,
+          "net_sf": 280.0,
+          "side": "N"
+        },
+        {
+          "name": "Guidance Office 1",
+          "number": "117",
+          "room_type": "Administration & Guidance",
+          "x": 31.5,
+          "y": 55.4286,
+          "w": 12.5,
+          "h": 12.0,
+          "net_sf": 150.0,
+          "side": "N"
+        },
+        {
+          "name": "Guidance Office 2",
+          "number": "118",
+          "room_type": "Administration & Guidance",
+          "x": 44.5,
+          "y": 55.4286,
+          "w": 12.5,
+          "h": 12.0,
+          "net_sf": 150.0,
+          "side": "N"
+        },
+        {
+          "name": "Principal Secretary / Waiting",
+          "number": "119",
+          "room_type": "Administration & Guidance",
+          "x": 57.5,
+          "y": 55.4286,
+          "w": 11.6667,
+          "h": 12.0,
+          "net_sf": 140.0,
+          "side": "N"
+        },
+        {
+          "name": "Records Room",
+          "number": "120",
+          "room_type": "Administration & Guidance",
+          "x": 69.6667,
+          "y": 55.4286,
+          "w": 8.3333,
+          "h": 12.0,
+          "net_sf": 100.0,
+          "side": "N"
+        },
+        {
+          "name": "Student Support Office",
+          "number": "121",
+          "room_type": "Administration & Guidance",
+          "x": 78.5,
+          "y": 55.4286,
+          "w": 12.5,
+          "h": 12.0,
+          "net_sf": 150.0,
+          "side": "N"
+        },
+        {
+          "name": "Teacher Mail and Time Room",
+          "number": "122",
+          "room_type": "Administration & Guidance",
+          "x": 91.5,
+          "y": 55.4286,
+          "w": 8.3333,
+          "h": 12.0,
+          "net_sf": 100.0,
+          "side": "N"
+        },
+        {
+          "name": "Art Classroom 1",
+          "number": "123",
+          "room_type": "Art & Music",
+          "x": 100.3333,
+          "y": 55.4286,
+          "w": 37.5,
+          "h": 32.0,
+          "net_sf": 1200.0,
+          "side": "N"
+        },
+        {
+          "name": "Art Storage",
+          "number": "124",
+          "room_type": "Art & Music",
+          "x": 138.3333,
+          "y": 55.4286,
+          "w": 12.5,
+          "h": 12.0,
+          "net_sf": 150.0,
+          "side": "N"
+        },
+        {
+          "name": "Kindergarten Classroom with Toilet 1",
+          "number": "125",
+          "room_type": "Core Academic",
+          "x": 151.3333,
+          "y": 55.4286,
+          "w": 37.5,
+          "h": 32.0,
+          "net_sf": 1200.0,
+          "side": "N"
+        },
+        {
+          "name": "Kindergarten Classroom with Toilet 3",
+          "number": "126",
+          "room_type": "Core Academic",
+          "x": 189.3333,
+          "y": 55.4286,
+          "w": 37.5,
+          "h": 32.0,
+          "net_sf": 1200.0,
+          "side": "N"
+        },
+        {
+          "name": "Custodian Office",
+          "number": "127",
+          "room_type": "Custodial & Maintenance",
+          "x": 227.3333,
+          "y": 55.4286,
+          "w": 10.0,
+          "h": 12.0,
+          "net_sf": 120.0,
+          "side": "N"
+        },
+        {
+          "name": "Custodian Workshop",
+          "number": "128",
+          "room_type": "Custodial & Maintenance",
+          "x": 237.8333,
+          "y": 55.4286,
+          "w": 18.0,
+          "h": 13.8889,
+          "net_sf": 250.0,
+          "side": "N"
+        },
+        {
+          "name": "Recycling and Trash",
+          "number": "129",
+          "room_type": "Custodial & Maintenance",
+          "x": 256.3333,
+          "y": 55.4286,
+          "w": 10.0,
+          "h": 12.0,
+          "net_sf": 120.0,
+          "side": "N"
+        },
+        {
+          "name": "Storeroom",
+          "number": "130",
+          "room_type": "Custodial & Maintenance",
+          "x": 266.8333,
+          "y": 55.4286,
+          "w": 16.6667,
+          "h": 12.0,
+          "net_sf": 200.0,
+          "side": "N"
+        },
+        {
+          "name": "Dining and Food Service Office",
+          "number": "131",
+          "room_type": "Dining & Food Service",
+          "x": 284.0,
+          "y": 55.4286,
+          "w": 8.3333,
+          "h": 12.0,
+          "net_sf": 100.0,
+          "side": "N"
+        },
+        {
+          "name": "Kitchen Storage",
+          "number": "132",
+          "room_type": "Dining & Food Service",
+          "x": 292.8333,
+          "y": 55.4286,
+          "w": 16.6667,
+          "h": 12.0,
+          "net_sf": 200.0,
+          "side": "N"
+        },
+        {
+          "name": "Quiet / Small Cafe",
+          "number": "133",
+          "room_type": "Dining & Food Service",
+          "x": 310.0,
+          "y": 55.4286,
+          "w": 18.0,
+          "h": 12.2222,
+          "net_sf": 220.0,
+          "side": "N"
+        },
+        {
+          "name": "Staff Lunch Room",
+          "number": "111",
+          "room_type": "Dining & Food Service",
+          "x": 0.0,
+          "y": 124.0952,
+          "w": 18.0,
+          "h": 13.3333,
+          "net_sf": 240.0,
+          "side": "S"
+        },
+        {
+          "name": "Gym Storeroom",
+          "number": "112",
+          "room_type": "Health & Physical Education",
+          "x": 18.5,
+          "y": 120.7619,
+          "w": 18.0,
+          "h": 16.6667,
+          "net_sf": 300.0,
+          "side": "S"
+        },
+        {
+          "name": "Health Instructor Office",
+          "number": "110",
+          "room_type": "Health & Physical Education",
+          "x": 37.0,
+          "y": 125.4286,
+          "w": 16.6667,
+          "h": 12.0,
+          "net_sf": 200.0,
+          "side": "S"
+        },
+        {
+          "name": "Medical Suite Toilet",
+          "number": "108",
+          "room_type": "Medical",
+          "x": 54.1667,
+          "y": 129.9286,
+          "w": 8.0,
+          "h": 7.5,
+          "net_sf": 60.0,
+          "side": "S"
+        },
+        {
+          "name": "Pre-Kindergarten Classroom with Toilet 1",
+          "number": "113",
+          "room_type": "Other",
+          "x": 62.6667,
+          "y": 105.4286,
+          "w": 37.5,
+          "h": 32.0,
+          "net_sf": 1200.0,
+          "side": "S"
+        },
+        {
+          "name": "Pre-Kindergarten Classroom with Toilet 3",
+          "number": "114",
+          "room_type": "Other",
+          "x": 100.6667,
+          "y": 105.4286,
+          "w": 37.5,
+          "h": 32.0,
+          "net_sf": 1200.0,
+          "side": "S"
+        },
+        {
+          "name": "Servery",
+          "number": "101",
+          "room_type": "Dining & Food Service",
+          "x": 0.0,
+          "y": 148.4286,
+          "w": 18.0,
+          "h": 15.5556,
+          "net_sf": 280.0,
+          "side": "N"
+        },
+        {
+          "name": "Stage",
+          "number": "102",
+          "room_type": "Dining & Food Service",
+          "x": 18.5,
+          "y": 148.4286,
+          "w": 22.5,
+          "h": 20.0,
+          "net_sf": 450.0,
+          "side": "N"
+        },
+        {
+          "name": "Examination / Isolation Room",
+          "number": "103",
+          "room_type": "Medical",
+          "x": 41.5,
+          "y": 148.4286,
+          "w": 8.3333,
+          "h": 12.0,
+          "net_sf": 100.0,
+          "side": "N"
+        },
+        {
+          "name": "Examination / Resting Room",
+          "number": "104",
+          "room_type": "Medical",
+          "x": 50.3333,
+          "y": 148.4286,
+          "w": 11.6667,
+          "h": 12.0,
+          "net_sf": 140.0,
+          "side": "N"
+        },
+        {
+          "name": "Nurse Office / Waiting",
+          "number": "105",
+          "room_type": "Medical",
+          "x": 62.5,
+          "y": 148.4286,
+          "w": 18.0,
+          "h": 15.5556,
+          "net_sf": 280.0,
+          "side": "N"
+        },
+        {
+          "name": "Pre-Kindergarten Classroom with Toilet 2",
+          "number": "106",
+          "room_type": "Other",
+          "x": 81.0,
+          "y": 148.4286,
+          "w": 37.5,
+          "h": 32.0,
+          "net_sf": 1200.0,
+          "side": "N"
+        },
+        {
+          "name": "Pre-Kindergarten Classroom with Toilet 4",
+          "number": "107",
+          "room_type": "Other",
+          "x": 119.0,
+          "y": 148.4286,
+          "w": 37.5,
+          "h": 32.0,
+          "net_sf": 1200.0,
+          "side": "N"
+        },
+        {
+          "name": "Cafeteria / Dining",
+          "number": "151",
+          "room_type": "Dining & Food Service",
+          "x": 357.5625,
+          "y": 0.0,
+          "w": 59.5294,
+          "h": 47.6235,
+          "net_sf": 2835.0,
+          "side": "block"
+        },
+        {
+          "name": "Gymnasium",
+          "number": "134",
+          "room_type": "Health & Physical Education",
+          "x": 357.5625,
+          "y": 53.6235,
+          "w": 86.6025,
+          "h": 69.282,
+          "net_sf": 6000.0,
+          "side": "block"
+        },
+        {
+          "name": "Media Center / Reading Room",
+          "number": "109",
+          "room_type": "Media Center",
+          "x": 357.5625,
+          "y": 128.9056,
+          "w": 58.3952,
+          "h": 46.7162,
+          "net_sf": 2728.0,
+          "side": "block"
+        }
+      ],
+      "circulation": [
+        {
+          "name": "Corridor",
+          "kind": "corridor",
+          "x": 0.0,
+          "y": 44.9286,
+          "w": 328.9,
+          "h": 10.0
+        },
+        {
+          "name": "Stair",
+          "kind": "stair",
+          "x": 329.4,
+          "y": 44.9286,
+          "w": 12.0,
+          "h": 10.0
+        },
+        {
+          "name": "Corridor",
+          "kind": "corridor",
+          "x": 0.0,
+          "y": 137.9286,
+          "w": 156.5,
+          "h": 10.0
+        },
+        {
+          "name": "Stair",
+          "kind": "stair",
+          "x": 157.0,
+          "y": 137.9286,
+          "w": 12.0,
+          "h": 10.0
+        },
+        {
+          "name": "Corridor",
+          "kind": "corridor",
+          "x": -14.0,
+          "y": 44.9286,
+          "w": 14.0,
+          "h": 103.0
+        },
+        {
+          "name": "Entry",
+          "kind": "lobby",
+          "x": -22.0,
+          "y": 43.9286,
+          "w": 22.0,
+          "h": 12.0
+        },
+        {
+          "name": "Stair",
+          "kind": "stair",
+          "x": -42.0,
+          "y": 40.9286,
+          "w": 16.0,
+          "h": 22.0
+        },
+        {
+          "name": "Elevator",
+          "kind": "elevator",
+          "x": -42.0,
+          "y": 64.9286,
+          "w": 10.0,
+          "h": 11.0
+        },
+        {
+          "name": "Toilet",
+          "kind": "toilet",
+          "x": -60.0,
+          "y": 44.9286,
+          "w": 14.0,
+          "h": 14.0
+        },
+        {
+          "name": "Toilet",
+          "kind": "toilet",
+          "x": -60.0,
+          "y": 60.9286,
+          "w": 14.0,
+          "h": 14.0
+        },
+        {
+          "name": "Corridor",
+          "kind": "corridor",
+          "x": 337.5625,
+          "y": 44.9286,
+          "w": 20.0,
+          "h": 10.0
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "rooms": [
+        {
+          "name": "Music Practice / Ensemble",
+          "number": "218",
+          "room_type": "Art & Music",
+          "x": 0.0,
+          "y": 30.5397,
+          "w": 18.0,
+          "h": 13.8889,
+          "net_sf": 250.0,
+          "side": "S"
+        },
+        {
+          "name": "Music Storage",
+          "number": "217",
+          "room_type": "Art & Music",
+          "x": 18.5,
+          "y": 32.4286,
+          "w": 12.5,
+          "h": 12.0,
+          "net_sf": 150.0,
+          "side": "S"
+        },
+        {
+          "name": "Grade 1 Classroom 3",
+          "number": "223",
+          "room_type": "Core Academic",
+          "x": 31.5,
+          "y": 12.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "S"
+        },
+        {
+          "name": "Grade 2 Classroom 3",
+          "number": "224",
+          "room_type": "Core Academic",
+          "x": 61.6875,
+          "y": 12.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "S"
+        },
+        {
+          "name": "Grade 3 Classroom 4",
+          "number": "225",
+          "room_type": "Core Academic",
+          "x": 91.875,
+          "y": 12.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "S"
+        },
+        {
+          "name": "Grade 4 Classroom 4",
+          "number": "226",
+          "room_type": "Core Academic",
+          "x": 122.0625,
+          "y": 12.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "S"
+        },
+        {
+          "name": "Grade 6 Classroom 1",
+          "number": "227",
+          "room_type": "Core Academic",
+          "x": 152.25,
+          "y": 12.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "S"
+        },
+        {
+          "name": "STE Room (Grades 3-6) 1",
+          "number": "228",
+          "room_type": "Core Academic",
+          "x": 182.4375,
+          "y": 12.4286,
+          "w": 33.75,
+          "h": 32.0,
+          "net_sf": 1080.0,
+          "side": "S"
+        },
+        {
+          "name": "Teacher Planning Area 2",
+          "number": "220",
+          "room_type": "Core Academic",
+          "x": 216.6875,
+          "y": 24.4286,
+          "w": 17.5,
+          "h": 20.0,
+          "net_sf": 350.0,
+          "side": "S"
+        },
+        {
+          "name": "Teacher Planning Area 4",
+          "number": "221",
+          "room_type": "Core Academic",
+          "x": 234.6875,
+          "y": 24.4286,
+          "w": 17.5,
+          "h": 20.0,
+          "net_sf": 350.0,
+          "side": "S"
+        },
+        {
+          "name": "Resource Room 3",
+          "number": "222",
+          "room_type": "Special Education",
+          "x": 252.6875,
+          "y": 24.4286,
+          "w": 25.0,
+          "h": 20.0,
+          "net_sf": 500.0,
+          "side": "S"
+        },
+        {
+          "name": "Self-Contained Special Education Classroom 3",
+          "number": "229",
+          "room_type": "Special Education",
+          "x": 278.1875,
+          "y": 12.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "S"
+        },
+        {
+          "name": "Self-Contained Special Education Toilet 2",
+          "number": "216",
+          "room_type": "Special Education",
+          "x": 308.375,
+          "y": 35.6786,
+          "w": 8.0,
+          "h": 8.75,
+          "net_sf": 70.0,
+          "side": "S"
+        },
+        {
+          "name": "Small Group Room 1",
+          "number": "219",
+          "room_type": "Special Education",
+          "x": 316.875,
+          "y": 28.873,
+          "w": 18.0,
+          "h": 15.5556,
+          "net_sf": 280.0,
+          "side": "S"
+        },
+        {
+          "name": "Teacher Work Room",
+          "number": "202",
+          "room_type": "Administration & Guidance",
+          "x": 0.0,
+          "y": 55.4286,
+          "w": 22.5,
+          "h": 20.0,
+          "net_sf": 450.0,
+          "side": "N"
+        },
+        {
+          "name": "Grade 1 Classroom 1",
+          "number": "203",
+          "room_type": "Core Academic",
+          "x": 23.0,
+          "y": 55.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "N"
+        },
+        {
+          "name": "Grade 2 Classroom 1",
+          "number": "204",
+          "room_type": "Core Academic",
+          "x": 53.1875,
+          "y": 55.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "N"
+        },
+        {
+          "name": "Grade 3 Classroom 2",
+          "number": "205",
+          "room_type": "Core Academic",
+          "x": 83.375,
+          "y": 55.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "N"
+        },
+        {
+          "name": "Grade 4 Classroom 2",
+          "number": "206",
+          "room_type": "Core Academic",
+          "x": 113.5625,
+          "y": 55.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "N"
+        },
+        {
+          "name": "Grade 5 Classroom 2",
+          "number": "207",
+          "room_type": "Core Academic",
+          "x": 143.75,
+          "y": 55.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "N"
+        },
+        {
+          "name": "Grade 6 Classroom 3",
+          "number": "208",
+          "room_type": "Core Academic",
+          "x": 173.9375,
+          "y": 55.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "N"
+        },
+        {
+          "name": "STE Room (Grades 3-6) 3",
+          "number": "209",
+          "room_type": "Core Academic",
+          "x": 204.125,
+          "y": 55.4286,
+          "w": 33.75,
+          "h": 32.0,
+          "net_sf": 1080.0,
+          "side": "N"
+        },
+        {
+          "name": "OT/PT Storage",
+          "number": "210",
+          "room_type": "Special Education",
+          "x": 238.375,
+          "y": 55.4286,
+          "w": 8.0,
+          "h": 10.0,
+          "net_sf": 80.0,
+          "side": "N"
+        },
+        {
+          "name": "Resource Room 1",
+          "number": "211",
+          "room_type": "Special Education",
+          "x": 246.875,
+          "y": 55.4286,
+          "w": 25.0,
+          "h": 20.0,
+          "net_sf": 500.0,
+          "side": "N"
+        },
+        {
+          "name": "Self-Contained Special Education Classroom 1",
+          "number": "212",
+          "room_type": "Special Education",
+          "x": 272.375,
+          "y": 55.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "N"
+        },
+        {
+          "name": "Self-Contained Special Education Toilet 1",
+          "number": "213",
+          "room_type": "Special Education",
+          "x": 302.5625,
+          "y": 55.4286,
+          "w": 8.0,
+          "h": 8.75,
+          "net_sf": 70.0,
+          "side": "N"
+        },
+        {
+          "name": "Self-Contained Special Education Toilet 3",
+          "number": "214",
+          "room_type": "Special Education",
+          "x": 311.0625,
+          "y": 55.4286,
+          "w": 8.0,
+          "h": 8.75,
+          "net_sf": 70.0,
+          "side": "N"
+        },
+        {
+          "name": "Special Education Conference Room",
+          "number": "215",
+          "room_type": "Special Education",
+          "x": 319.5625,
+          "y": 55.4286,
+          "w": 18.0,
+          "h": 12.2222,
+          "net_sf": 220.0,
+          "side": "N"
+        },
+        {
+          "name": "Speech & Language Room",
+          "number": "201",
+          "room_type": "Special Education",
+          "x": 0.0,
+          "y": 148.4286,
+          "w": 18.0,
+          "h": 13.8889,
+          "net_sf": 250.0,
+          "side": "N"
+        }
+      ],
+      "circulation": [
+        {
+          "name": "Corridor",
+          "kind": "corridor",
+          "x": 0.0,
+          "y": 44.9286,
+          "w": 337.5625,
+          "h": 10.0
+        },
+        {
+          "name": "Stair",
+          "kind": "stair",
+          "x": 338.0625,
+          "y": 44.9286,
+          "w": 12.0,
+          "h": 10.0
+        },
+        {
+          "name": "Corridor",
+          "kind": "corridor",
+          "x": 0.0,
+          "y": 137.9286,
+          "w": 18.0,
+          "h": 10.0
+        },
+        {
+          "name": "Corridor",
+          "kind": "corridor",
+          "x": -14.0,
+          "y": 44.9286,
+          "w": 14.0,
+          "h": 103.0
+        },
+        {
+          "name": "Entry",
+          "kind": "lobby",
+          "x": -22.0,
+          "y": 43.9286,
+          "w": 22.0,
+          "h": 12.0
+        },
+        {
+          "name": "Stair",
+          "kind": "stair",
+          "x": -42.0,
+          "y": 40.9286,
+          "w": 16.0,
+          "h": 22.0
+        },
+        {
+          "name": "Elevator",
+          "kind": "elevator",
+          "x": -42.0,
+          "y": 64.9286,
+          "w": 10.0,
+          "h": 11.0
+        },
+        {
+          "name": "Toilet",
+          "kind": "toilet",
+          "x": -60.0,
+          "y": 44.9286,
+          "w": 14.0,
+          "h": 14.0
+        },
+        {
+          "name": "Toilet",
+          "kind": "toilet",
+          "x": -60.0,
+          "y": 60.9286,
+          "w": 14.0,
+          "h": 14.0
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "rooms": [
+        {
+          "name": "Grade 1 Classroom 2",
+          "number": "320",
+          "room_type": "Core Academic",
+          "x": 0.0,
+          "y": 12.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "S"
+        },
+        {
+          "name": "Grade 1 Classroom 4",
+          "number": "321",
+          "room_type": "Core Academic",
+          "x": 30.1875,
+          "y": 12.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "S"
+        },
+        {
+          "name": "Grade 3 Classroom 1",
+          "number": "322",
+          "room_type": "Core Academic",
+          "x": 60.375,
+          "y": 12.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "S"
+        },
+        {
+          "name": "Grade 4 Classroom 1",
+          "number": "323",
+          "room_type": "Core Academic",
+          "x": 90.5625,
+          "y": 12.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "S"
+        },
+        {
+          "name": "Grade 5 Classroom 1",
+          "number": "324",
+          "room_type": "Core Academic",
+          "x": 120.75,
+          "y": 12.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "S"
+        },
+        {
+          "name": "Grade 6 Classroom 2",
+          "number": "325",
+          "room_type": "Core Academic",
+          "x": 150.9375,
+          "y": 12.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "S"
+        },
+        {
+          "name": "STE Room (Grades 3-6) 2",
+          "number": "326",
+          "room_type": "Core Academic",
+          "x": 181.125,
+          "y": 12.4286,
+          "w": 33.75,
+          "h": 32.0,
+          "net_sf": 1080.0,
+          "side": "S"
+        },
+        {
+          "name": "Teacher Planning Area 1",
+          "number": "318",
+          "room_type": "Core Academic",
+          "x": 215.375,
+          "y": 24.4286,
+          "w": 17.5,
+          "h": 20.0,
+          "net_sf": 350.0,
+          "side": "S"
+        },
+        {
+          "name": "Network / Telecom Room",
+          "number": "315",
+          "room_type": "Custodial & Maintenance",
+          "x": 233.375,
+          "y": 32.4286,
+          "w": 8.3333,
+          "h": 12.0,
+          "net_sf": 100.0,
+          "side": "S"
+        },
+        {
+          "name": "Resource Room 2",
+          "number": "319",
+          "room_type": "Special Education",
+          "x": 242.2083,
+          "y": 24.4286,
+          "w": 25.0,
+          "h": 20.0,
+          "net_sf": 500.0,
+          "side": "S"
+        },
+        {
+          "name": "Self-Contained Special Education Classroom 2",
+          "number": "327",
+          "room_type": "Special Education",
+          "x": 267.7083,
+          "y": 12.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "S"
+        },
+        {
+          "name": "Self-Contained Special Education Toilet 4",
+          "number": "314",
+          "room_type": "Special Education",
+          "x": 297.8958,
+          "y": 35.6786,
+          "w": 8.0,
+          "h": 8.75,
+          "net_sf": 70.0,
+          "side": "S"
+        },
+        {
+          "name": "Small Group Room 2",
+          "number": "317",
+          "room_type": "Special Education",
+          "x": 306.3958,
+          "y": 28.873,
+          "w": 18.0,
+          "h": 15.5556,
+          "net_sf": 280.0,
+          "side": "S"
+        },
+        {
+          "name": "Special Education Team Chair Office",
+          "number": "316",
+          "room_type": "Special Education",
+          "x": 324.8958,
+          "y": 32.4286,
+          "w": 10.0,
+          "h": 12.0,
+          "net_sf": 120.0,
+          "side": "S"
+        },
+        {
+          "name": "Music Classroom",
+          "number": "301",
+          "room_type": "Art & Music",
+          "x": 0.0,
+          "y": 55.4286,
+          "w": 37.5,
+          "h": 32.0,
+          "net_sf": 1200.0,
+          "side": "N"
+        },
+        {
+          "name": "Grade 2 Classroom 2",
+          "number": "302",
+          "room_type": "Core Academic",
+          "x": 38.0,
+          "y": 55.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "N"
+        },
+        {
+          "name": "Grade 3 Classroom 3",
+          "number": "303",
+          "room_type": "Core Academic",
+          "x": 68.1875,
+          "y": 55.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "N"
+        },
+        {
+          "name": "Grade 4 Classroom 3",
+          "number": "304",
+          "room_type": "Core Academic",
+          "x": 98.375,
+          "y": 55.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "N"
+        },
+        {
+          "name": "Grade 5 Classroom 3",
+          "number": "305",
+          "room_type": "Core Academic",
+          "x": 128.5625,
+          "y": 55.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "N"
+        },
+        {
+          "name": "Grade 6 Classroom 4",
+          "number": "306",
+          "room_type": "Core Academic",
+          "x": 158.75,
+          "y": 55.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "N"
+        },
+        {
+          "name": "STE Storage 1",
+          "number": "307",
+          "room_type": "Core Academic",
+          "x": 188.9375,
+          "y": 55.4286,
+          "w": 16.6667,
+          "h": 12.0,
+          "net_sf": 200.0,
+          "side": "N"
+        },
+        {
+          "name": "STE Storage 2",
+          "number": "308",
+          "room_type": "Core Academic",
+          "x": 206.1042,
+          "y": 55.4286,
+          "w": 16.6667,
+          "h": 12.0,
+          "net_sf": 200.0,
+          "side": "N"
+        },
+        {
+          "name": "Teacher Planning Area 3",
+          "number": "309",
+          "room_type": "Core Academic",
+          "x": 223.2708,
+          "y": 55.4286,
+          "w": 17.5,
+          "h": 20.0,
+          "net_sf": 350.0,
+          "side": "N"
+        },
+        {
+          "name": "OT/PT Room",
+          "number": "310",
+          "room_type": "Special Education",
+          "x": 241.2708,
+          "y": 55.4286,
+          "w": 22.5,
+          "h": 20.0,
+          "net_sf": 450.0,
+          "side": "N"
+        },
+        {
+          "name": "Resource Room 4",
+          "number": "311",
+          "room_type": "Special Education",
+          "x": 264.2708,
+          "y": 55.4286,
+          "w": 25.0,
+          "h": 20.0,
+          "net_sf": 500.0,
+          "side": "N"
+        },
+        {
+          "name": "Self-Contained Special Education Classroom 4",
+          "number": "312",
+          "room_type": "Special Education",
+          "x": 289.7708,
+          "y": 55.4286,
+          "w": 29.6875,
+          "h": 32.0,
+          "net_sf": 950.0,
+          "side": "N"
+        },
+        {
+          "name": "Special Education Office",
+          "number": "313",
+          "room_type": "Special Education",
+          "x": 319.9583,
+          "y": 55.4286,
+          "w": 12.5,
+          "h": 12.0,
+          "net_sf": 150.0,
+          "side": "N"
+        }
+      ],
+      "circulation": [
+        {
+          "name": "Corridor",
+          "kind": "corridor",
+          "x": 0.0,
+          "y": 44.9286,
+          "w": 334.8958,
+          "h": 10.0
+        },
+        {
+          "name": "Stair",
+          "kind": "stair",
+          "x": 335.3958,
+          "y": 44.9286,
+          "w": 12.0,
+          "h": 10.0
+        },
+        {
+          "name": "Entry",
+          "kind": "lobby",
+          "x": -22.0,
+          "y": 43.9286,
+          "w": 22.0,
+          "h": 12.0
+        },
+        {
+          "name": "Stair",
+          "kind": "stair",
+          "x": -42.0,
+          "y": 40.9286,
+          "w": 16.0,
+          "h": 22.0
+        },
+        {
+          "name": "Elevator",
+          "kind": "elevator",
+          "x": -42.0,
+          "y": 64.9286,
+          "w": 10.0,
+          "h": 11.0
+        },
+        {
+          "name": "Toilet",
+          "kind": "toilet",
+          "x": -60.0,
+          "y": 44.9286,
+          "w": 14.0,
+          "h": 14.0
+        },
+        {
+          "name": "Toilet",
+          "kind": "toilet",
+          "x": -60.0,
+          "y": 60.9286,
+          "w": 14.0,
+          "h": 14.0
+        }
+      ]
+    }
+  ]
+}
