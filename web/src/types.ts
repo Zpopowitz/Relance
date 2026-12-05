@@ -214,7 +214,28 @@ export interface Catalog {
   architectureById: Map<string, ArchProject>;
   publishedAllocation: PublishedAllocation | null;
   costModel: CostModel | null;
+  enrichment: EnrichmentIndex | null;
   warnings: string[];
+}
+
+export interface IndicatorMeta {
+  key: string;
+  label: string;
+  source_url: string;
+  retrieved: string;
+}
+
+export interface EnrichmentBuilding {
+  building_id: string;
+  school_name: string;
+  flags: string[];
+  values: Record<string, unknown>;
+}
+
+export interface EnrichmentIndex {
+  generated_at: string;
+  indicators: Record<string, IndicatorMeta>;
+  byBuilding: Record<string, EnrichmentBuilding>;
 }
 
 export interface DelaySlice {

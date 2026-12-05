@@ -5,6 +5,7 @@ import { useReview } from "../context/ReviewContext";
 import { FactorBreakdown } from "../components/FactorBreakdown";
 import { MarkdownView } from "../components/MarkdownView";
 import { DecisionPill, SimulatedBadge, TierPill } from "../components/Pills";
+import { ContextBadges } from "../components/ContextBadges";
 import { DelayLegend, DelayStack } from "../components/DelayStack";
 import { AssistantActions } from "../components/AssistantActions";
 import { DrawingsTab } from "../components/DrawingsTab";
@@ -174,8 +175,13 @@ export function ProjectPage() {
 
       {decision === "deferred" && deferReason ? <p className="callout">{deferReason}</p> : null}
 
-      <UncertaintyBlock project={project} />
+<UncertaintyBlock project={project} />
       <AssistantActions projectId={project.project_id} />
+      <section className="card">
+        <h2>Building context</h2>
+        <ContextBadges buildingId={project.building_id} enrichment={catalog.enrichment} detail />
+        {!catalog.enrichment ? <p className="muted">Building enrichment has not been published.</p> : null}
+      </section>
 
       <div className="split">
         <section className="card">

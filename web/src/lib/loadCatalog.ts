@@ -1,14 +1,16 @@
 import type { Catalog } from "../types";
 import { normalizeCostModel } from "./costModel";
+import { normalizeEnrichment } from "./enrichment";
 import { normalizeAllocation, normalizeArchitecture, normalizeProjectsFile, toCatalog } from "./normalize";
 
 export async function loadCatalog(): Promise<Catalog> {
-  const [sourceRes, projectsRes, archRes, allocRes, costRes] = await Promise.all([
+  const [sourceRes, projectsRes, archRes, allocRes, costRes, enrichRes] = await Promise.all([
     fetch("/data/_source.json", { cache: "no-store" }),
     fetch("/data/projects.json", { cache: "no-store" }),
     fetch("/data/architecture/index.json", { cache: "no-store" }),
     fetch("/data/allocation.json", { cache: "no-store" }),
     fetch("/data/cost_model.json", { cache: "no-store" }),
+    fetch("/data/enrichment/buildings_enrichment.json", { cache: "no-store" }),
   ]);
   if (!projectsRes.ok) {
     throw new Error(
@@ -40,6 +42,13 @@ export async function loadCatalog(): Promise<Catalog> {
       catalog.costModel = normalizeCostModel(await costRes.json());
     } catch {
       catalog.costModel = null;
+    }
+  }
+  if (enrichRes.ok) {
+    try {
+      catalog.enrichment = normalizeEnrichment(await enrichRes.json());
+    } catch {
+      catalog.enrichment = null;
     }
   }
   return catalog;

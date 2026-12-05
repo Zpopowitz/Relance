@@ -321,6 +321,7 @@ export function toCatalog(
     architectureById,
     publishedAllocation: allocation,
     costModel: null,
+    enrichment: null,
     warnings: file.warnings,
   };
 }

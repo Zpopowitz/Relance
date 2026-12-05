@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { AskPanel } from "./AskPanel";
 import { useCatalog } from "../context/DataContext";
 import { useReview } from "../context/ReviewContext";
 import { formatDateTime } from "../lib/format";
@@ -19,6 +20,7 @@ export function Layout() {
   const catalog = useCatalog();
   const review = useReview();
   const location = useLocation();
+  const [askOpen, setAskOpen] = useState(false);
   const sample = catalog.source === "fixture";
   const onCostPage = location.pathname.startsWith("/cost");
 
@@ -46,6 +48,10 @@ export function Layout() {
               </NavLink>
             ))}
           </nav>
+          <div className="header-tools">
+          <button type="button" className="ask-toggle" onClick={() => setAskOpen((open) => !open)} aria-expanded={askOpen}>
+            Ask Relance
+          </button>
           <label className={`reviewer ${review.nameHint ? "needs-name" : ""}`}>
             <span>Reviewer</span>
             <input
@@ -57,6 +63,7 @@ export function Layout() {
               aria-describedby="reviewer-hint"
             />
           </label>
+          </div>
         </div>
         <p id="reviewer-hint" className={review.nameHint ? "reviewer-hint" : "sr-only"}>
           Enter your name to change weights, overrides, or the approval. Every change is written to the audit log on this
@@ -94,6 +101,7 @@ export function Layout() {
       <main id="main" className="site-main">
         <Outlet />
       </main>
+      <AskPanel open={askOpen} onClose={() => setAskOpen(false)} />
       <footer className="site-footer">
         <p>
           Relance is a planning aid for this exercise. It is not School Committee policy and it is not a condition

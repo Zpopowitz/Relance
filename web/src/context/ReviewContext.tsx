@@ -40,7 +40,7 @@ interface ReviewValue {
   latestApproval: ApprovalSnapshot | null;
   liveDiffersFromApproval: boolean;
   approve: (approver: string, note: string) => { ok: true } | { ok: false; error: string };
-  budgetScenarioPct: number;
+budgetScenarioPct: number;
   scenarioBudget: number;
   setBudgetScenario: (pct: number) => void;
   commitBudgetScenario: () => void;
@@ -275,6 +275,23 @@ export function ReviewProvider({ catalog, children }: { catalog: Catalog; childr
     return { ok: true as const };
   };
 
+  const approveDraft = (input: { projectId: string; draft: string; sources: string[] }) => {
+    if (!ensureReviewer()) {
+      return { ok: false as const, error: "Enter your name in the header before approving a draft." };
+    }
+    const actor = stateRef.current.reviewerName.trim();
+    const sources = input.sources.length ? ` Sources: ${input.sources.join("; ")}` : "";
+    const entry = makeEntry(
+      actor,
+      "draft_approved",
+      input.projectId,
+      `Approved an assistant draft. ${input.draft}${sources}`,
+      "DRAFT, requires staff sign-off. Staff approved this draft for the audit log.",
+    );
+    setState((prev) => ({ ...prev, audit: [entry, ...prev.audit] }));
+    return { ok: true as const };
+  };
+
   const restoreSnapshot = (id: string) => {
     const snapshot = stateRef.current.approvals.find((item) => item.id === id);
     if (!snapshot) return;
@@ -415,7 +432,7 @@ export function ReviewProvider({ catalog, children }: { catalog: Catalog; childr
     latestApproval,
     liveDiffersFromApproval,
     approve,
-    budgetScenarioPct: state.budgetScenarioPct,
+budgetScenarioPct: state.budgetScenarioPct,
     scenarioBudget,
     setBudgetScenario,
     commitBudgetScenario,
