@@ -168,7 +168,8 @@
       "model_glb": "output/architecture/CPS25051/model.glb",
       "model_blend": "output/architecture/CPS25051/model.blend",
       "render": "output/architecture/CPS25051/render.png",
-      "render_cutaway": "output/architecture/CPS25051/render_cutaway.png"
+      "render_cutaway": "output/architecture/CPS25051/render_cutaway.png",
+      "walkthrough": "output/architecture/CPS25051/walkthrough.mp4"
     },
     {
       "project_id": "CPS25087",
@@ -250,7 +251,8 @@
       "model_glb": "output/architecture/CPS25087/model.glb",
       "model_blend": "output/architecture/CPS25087/model.blend",
       "render": "output/architecture/CPS25087/render.png",
-      "render_cutaway": "output/architecture/CPS25087/render_cutaway.png"
+      "render_cutaway": "output/architecture/CPS25087/render_cutaway.png",
+      "walkthrough": "output/architecture/CPS25087/walkthrough.mp4"
     },
     {
       "project_id": "CPS25090",
