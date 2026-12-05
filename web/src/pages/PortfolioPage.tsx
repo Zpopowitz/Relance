@@ -112,7 +112,7 @@ export function PortfolioPage() {
         <div className="hero-art">
           <div className="art-label">
             <span>The next chapter</span>
-            <span>{lead ? `01 / ${lead.project.school_name}` : "Plan study"}</span>
+            <span>{lead ? `01 / ${lead.project.project_id}` : "Plan study"}</span>
           </div>
           {heroSrc ? (
             <img src={heroSrc} alt={heroSheet ? `${heroSheet.title} for ${lead?.project.school_name ?? "the lead project"}` : ""} />

@@ -64,9 +64,10 @@ export function DrawingStudio({
   );
 
   useEffect(() => {
-    setIndex(0);
+    const opening = (architecture?.sheets ?? []).findIndex((sheet) => sheet.sheet_number === "A-101");
+    setIndex(opening >= 0 ? opening : 0);
     setTab("drawings");
-  }, [project.project_id, plans.active?.key]);
+  }, [project.project_id, architecture]);
 
   const schools = ranked.filter(
     (item) => catalog.architectureById.has(item.project.project_id) || item.project.project_id === project.project_id,

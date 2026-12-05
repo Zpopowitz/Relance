@@ -94,9 +94,10 @@ export function MassingPanel({ project, embedded = false }: { project: ArchProje
           poster: still ?? undefined,
           "camera-controls": true,
           "auto-rotate": true,
-          "min-camera-orbit": "auto auto 50%",
-          "max-camera-orbit": "auto auto 250%",
-          "min-field-of-view": "12deg",
+          "camera-orbit": "35deg 58deg auto",
+          "min-camera-orbit": "auto 15deg 70%",
+          "max-camera-orbit": "auto 88deg 180%",
+          "min-field-of-view": "16deg",
           "max-field-of-view": "45deg",
           className: "massing-viewer",
         })

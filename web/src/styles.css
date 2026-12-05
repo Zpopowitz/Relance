@@ -1078,14 +1078,43 @@ a.download { width: 100%; margin-top: 18px; box-sizing: border-box; }
 .drawing-footer { border-bottom: 0; border-top: 1px solid #d9dfd0; min-height: 38px; color: #6e7b65; font-size: 11px; }
 .footer-links { display: flex; gap: 14px; }
 .footer-links a { color: inherit; }
-.drawing-scroll { background: #eaede5; }
-.sheet-viewport {
-  height: 560px;
+.drawing-scroll { background: #eaede5; min-width: 0; max-height: 720px; overflow: auto; }
+.drawing-panel .sheet-viewport {
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 25px 25px 8px;
+  overflow: visible;
   background: #eaede5;
   border: 0;
   border-radius: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  cursor: grab;
 }
-.model-stage { padding: 8px 21px 24px; background: #eaede5; }
+.drawing-panel .sheet-viewport img {
+  width: 100%;
+  max-width: 100%;
+  max-height: none;
+  height: auto;
+  background: white;
+  box-shadow: 0 10px 28px #34472616;
+  transform-origin: center top;
+}
+.model-stage {
+  margin: 0 21px 21px;
+  background: white;
+  box-shadow: 0 10px 28px #34472616;
+  padding: 14px 14px 16px;
+}
+.model-stage .callout {
+  background: transparent;
+  border: 0;
+  padding: 0 4px 10px;
+  color: #6e7b65;
+  font-size: 11px;
+}
 .model-stage .massing-viewer,
 .model-stage .massing-still,
 .model-stage video {
@@ -1094,9 +1123,17 @@ a.download { width: 100%; margin-top: 18px; box-sizing: border-box; }
   background: white;
   border: 0;
   border-radius: 0;
-  box-shadow: 0 10px 28px #34472616;
+  box-shadow: none;
 }
-.massing-viewer, model-viewer.massing-viewer { height: 480px; }
+.sheet-list { max-height: 320px; overflow: auto; }
+.art-label span { min-width: 0; }
+.art-label span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.massing-viewer, model-viewer.massing-viewer {
+  display: block;
+  width: 100%;
+  height: 460px;
+  background: #f4f6f1;
+}
 .program { background: #fafbf7; padding: 28px; }
 .program h2 { font-size: 27px; }
 .program-scroll { max-height: 720px; overflow: auto; }

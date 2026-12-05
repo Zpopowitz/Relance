@@ -43,6 +43,12 @@ export function Layout() {
     document.title = sample ? "SAMPLE DATA · Relance 2.0" : "Relance 2.0 — Boston Public Schools";
   }, [sample]);
 
+  useEffect(() => {
+    if (!location.hash) return;
+    const node = document.getElementById(location.hash.slice(1));
+    node?.scrollIntoView({ block: "start" });
+  }, [location.hash, location.pathname]);
+
   const stages: { id: Stage; label: string; to: string }[] = [
     { id: "analyze", label: "Analyze", to: "/" },
     { id: "assess", label: "Assess", to: "/#priorities" },
