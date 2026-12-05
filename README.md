@@ -33,9 +33,25 @@ The committed copies of those files are what the dashboard reads, so it works wi
 
 Owned by the architecture work. From the repo root, after the analysis outputs exist, run the command documented in `architect/` (expected shape: a Python entry point that reads `output/projects.json` and writes `output/architecture/`). Projects with `needs_building_program: true` get a space program and plan sheets. Treat those drawings as a conversation with the committee, not a bid set.
 
+## Run the demo
+
+The demo PC is Windows 11. Python 3.11+ and Node.js may already be installed. Git is not required. From the repo folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\run_demo.ps1
+```
+
+On macOS or Linux:
+
+```bash
+bash scripts/run_demo.sh
+```
+
+Each script checks for Python and Node and prints an install link if either is missing. It creates `.venv`, installs `agent/requirements.txt` when that file is present, and starts the assistant on port 8787 in a new window. If `agent/.env` exists, `XAI_API_KEY` is read from it and is not printed. The script then runs `npm ci` and `npm run dev` in `web/` and opens http://localhost:5173. If the `agent/` folder is not in this copy, the dashboard still starts and the script says the assistant was skipped.
+
 ## Run the dashboard
 
-Owned by the dashboard work. From `web/`, install dependencies and start the dev server the way that folder documents (expected shape: a local web app that reads the committed `output/` JSON). Staff should be able to read the ranking, open a factor, move weights (they must still sum to 1), record an override with a name, and see the allocation cut line.
+Owned by the dashboard work. `web/` is a Vite app on port 5173. It reads the committed files under `output/`. Staff can read the ranking, open a factor, move weights (they must still sum to 1), record an override with a name, and see the allocation cut line. Use the demo script above to start it.
 
 ## Repository layout
 
@@ -48,6 +64,8 @@ Owned by the dashboard work. From `web/`, install dependencies and start the dev
 | `output/architecture/` | Programs and sheets from the architecture pipeline. |
 | `docs/DEMO_SCRIPT.md` | Finals walkthrough and likely judge questions. |
 | `scripts/fetch_data.sh` | Clones the Grokathon schools data. |
+| `scripts/run_demo.ps1` | Windows demo launcher (assistant on 8787, dashboard on 5173). |
+| `scripts/run_demo.sh` | Same launcher for macOS or Linux. |
 | `CONTRACTS.md` | Shared JSON shapes for all three parts. |
 | `data/grokathon/` | Local clone of the source data. Gitignored. |
 

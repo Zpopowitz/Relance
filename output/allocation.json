@@ -2,8 +2,8 @@
   "budget_total_usd": 579188087,
   "capital_plan_total_usd": 579188087,
   "planning_cost_total_usd": 741045087,
-  "funded_planning_cost_usd": 579143308,
-  "deferred_planning_cost_usd": 161901779,
+  "funded_planning_cost_usd": 578681096,
+  "deferred_planning_cost_usd": 162363991,
   "restored_above_fy27_usd": 161857000,
   "restored_study_lines": [
     {
@@ -43,246 +43,456 @@
       "added_usd": 47800000
     }
   ],
-  "reconciliation": "No project is in both lists. Funded planning cost $579,143,308 plus what is left unallocated $44,779 equals the FY27 envelope $579,188,087. Funded planning cost plus deferred planning cost $161,901,779 equals $741,045,087, the sum of planning costs, not a second copy of the envelope. Deferred amounts are not escalated construction costs and they are not the MSBA net. The planning-cost total is $161,857,000 above the envelope because 6 study or design lines are charged at a higher budget the city already published in FY24, FY25, or FY26 (CPS24887 (+$19,500,000), CPS25087 (+$9,650,000), CPS25132 (+$17,650,000), CPS25134 (+$19,757,000), CPS25252 (+$47,500,000), CPS25255 (+$47,800,000)). Those restored dollars are inside the funded list, which is why other projects' planning costs do not fit. Adding the 22 funded dollars to the 17 deferred dollars and comparing the sum to the envelope mixes the envelope with the larger planning-cost total.",
+  "reconciliation": "No project is in both lists. Funded planning cost $578,681,096 plus what is left unallocated $506,991 equals the FY27 envelope $579,188,087. Funded planning cost plus deferred planning cost $162,363,991 equals $741,045,087, the sum of planning costs, not a second copy of the envelope. Deferred amounts are not escalated construction costs and they are not the MSBA net. The planning-cost total is $161,857,000 above the envelope because 6 study or design lines are charged at a higher budget the city already published in FY24, FY25, or FY26 (CPS24887 (+$19,500,000), CPS25087 (+$9,650,000), CPS25132 (+$17,650,000), CPS25134 (+$19,757,000), CPS25252 (+$47,500,000), CPS25255 (+$47,800,000)). Those restored dollars are inside the funded list, which is why other projects' planning costs do not fit. Adding the 22 funded dollars to the 17 deferred dollars and comparing the sum to the envelope mixes the envelope with the larger planning-cost total.",
   "method": "Rank the 39 BPS project numbers by risk score, highest first, breaking ties by project number. Walk down that list and fund a project when its planning cost fits in what remains of the FY27 BPS envelope ($579,188,087). Planning cost is the FY27 published total_budget, counted once per project number, except when the FY27 status is still a study or design line and that amount is less than half the highest budget the city published for the same project number in FY24, FY25, or FY26. In that case the earlier published budget is charged, because the line was cut back toward a study and the building did not get cheaper in this file. If a project does not fit, skip it, record the remaining balance in the reason, and try the next project. Simulated repair, renovation, and replacement ranges are not charged. Escalated cost and net cost to the city are not charged either. This is a screen for the School Committee, not a vote. See reconciliation for why funded dollars plus deferred dollars exceed the envelope: those lists sum planning costs, and six study lines are charged above their FY27 appropriation.",
   "funded": [
     {
-      "project_id": "CPS25133",
-      "amount_usd": 135000000,
-      "cumulative_usd": 135000000,
+      "project_id": "CPS25369",
+      "amount_usd": 15000000,
+      "cumulative_usd": 15000000,
       "rank": 1
     },
     {
-      "project_id": "CPS25255",
-      "amount_usd": 50000000,
-      "cumulative_usd": 185000000,
+      "project_id": "CPS25133",
+      "amount_usd": 135000000,
+      "cumulative_usd": 150000000,
       "rank": 2
-    },
-    {
-      "project_id": "CPS25369",
-      "amount_usd": 15000000,
-      "cumulative_usd": 200000000,
-      "rank": 3
-    },
-    {
-      "project_id": "CPS25319",
-      "amount_usd": 25192387,
-      "cumulative_usd": 225192387,
-      "rank": 4
     },
     {
       "project_id": "CPS24887",
       "amount_usd": 20000000,
-      "cumulative_usd": 245192387,
-      "rank": 5
+      "cumulative_usd": 170000000,
+      "rank": 3
     },
     {
       "project_id": "CPS25397",
       "amount_usd": 2962884,
-      "cumulative_usd": 248155271,
-      "rank": 6
-    },
-    {
-      "project_id": "CPS25395",
-      "amount_usd": 19996706,
-      "cumulative_usd": 268151977,
-      "rank": 7
-    },
-    {
-      "project_id": "CPS25051",
-      "amount_usd": 100000000,
-      "cumulative_usd": 368151977,
-      "rank": 8
-    },
-    {
-      "project_id": "CPS25396",
-      "amount_usd": 6422119,
-      "cumulative_usd": 374574096,
-      "rank": 9
-    },
-    {
-      "project_id": "CPS25367",
-      "amount_usd": 10000000,
-      "cumulative_usd": 384574096,
-      "rank": 10
-    },
-    {
-      "project_id": "CPS25134",
-      "amount_usd": 20257000,
-      "cumulative_usd": 404831096,
-      "rank": 11
-    },
-    {
-      "project_id": "CPS25306",
-      "amount_usd": 27000000,
-      "cumulative_usd": 431831096,
-      "rank": 12
-    },
-    {
-      "project_id": "CPS24683",
-      "amount_usd": 50000000,
-      "cumulative_usd": 481831096,
-      "rank": 13
+      "cumulative_usd": 172962884,
+      "rank": 4
     },
     {
       "project_id": "CPS25353",
       "amount_usd": 10000000,
-      "cumulative_usd": 491831096,
-      "rank": 14
-    },
-    {
-      "project_id": "CPS25090",
-      "amount_usd": 500000,
-      "cumulative_usd": 492331096,
-      "rank": 15
-    },
-    {
-      "project_id": "CPS25087",
-      "amount_usd": 10150000,
-      "cumulative_usd": 502481096,
-      "rank": 16
-    },
-    {
-      "project_id": "CPS25252",
-      "amount_usd": 50000000,
-      "cumulative_usd": 552481096,
-      "rank": 17
-    },
-    {
-      "project_id": "CPS25132",
-      "amount_usd": 18150000,
-      "cumulative_usd": 570631096,
-      "rank": 18
-    },
-    {
-      "project_id": "CPS25043",
-      "amount_usd": 4420000,
-      "cumulative_usd": 575051096,
-      "rank": 19
+      "cumulative_usd": 182962884,
+      "rank": 5
     },
     {
       "project_id": "CPS25233",
       "amount_usd": 1200000,
-      "cumulative_usd": 576251096,
+      "cumulative_usd": 184162884,
+      "rank": 6
+    },
+    {
+      "project_id": "CPS25319",
+      "amount_usd": 25192387,
+      "cumulative_usd": 209355271,
+      "rank": 7
+    },
+    {
+      "project_id": "CPS25395",
+      "amount_usd": 19996706,
+      "cumulative_usd": 229351977,
+      "rank": 8
+    },
+    {
+      "project_id": "CPS25313",
+      "amount_usd": 6000000,
+      "cumulative_usd": 235351977,
+      "rank": 9
+    },
+    {
+      "project_id": "CPS25306",
+      "amount_usd": 27000000,
+      "cumulative_usd": 262351977,
+      "rank": 10
+    },
+    {
+      "project_id": "CPS24969",
+      "amount_usd": 3000000,
+      "cumulative_usd": 265351977,
+      "rank": 11
+    },
+    {
+      "project_id": "CPS25396",
+      "amount_usd": 6422119,
+      "cumulative_usd": 271774096,
+      "rank": 12
+    },
+    {
+      "project_id": "CPS25255",
+      "amount_usd": 50000000,
+      "cumulative_usd": 321774096,
+      "rank": 13
+    },
+    {
+      "project_id": "CPS25235",
+      "amount_usd": 10000000,
+      "cumulative_usd": 331774096,
+      "rank": 14
+    },
+    {
+      "project_id": "CPS24683",
+      "amount_usd": 50000000,
+      "cumulative_usd": 381774096,
+      "rank": 15
+    },
+    {
+      "project_id": "CPS25090",
+      "amount_usd": 500000,
+      "cumulative_usd": 382274096,
+      "rank": 16
+    },
+    {
+      "project_id": "CPS25234",
+      "amount_usd": 6000000,
+      "cumulative_usd": 388274096,
+      "rank": 17
+    },
+    {
+      "project_id": "CPS25051",
+      "amount_usd": 100000000,
+      "cumulative_usd": 488274096,
+      "rank": 18
+    },
+    {
+      "project_id": "CPS25134",
+      "amount_usd": 20257000,
+      "cumulative_usd": 508531096,
+      "rank": 19
+    },
+    {
+      "project_id": "CPS25252",
+      "amount_usd": 50000000,
+      "cumulative_usd": 558531096,
+      "rank": 20
+    },
+    {
+      "project_id": "CPS25087",
+      "amount_usd": 10150000,
+      "cumulative_usd": 568681096,
       "rank": 21
     },
     {
-      "project_id": "CPS25140",
-      "amount_usd": 1000000,
-      "cumulative_usd": 577251096,
-      "rank": 27
-    },
-    {
-      "project_id": "CPS25056",
-      "amount_usd": 1892212,
-      "cumulative_usd": 579143308,
-      "rank": 34
+      "project_id": "CPS25260",
+      "amount_usd": 10000000,
+      "cumulative_usd": 578681096,
+      "rank": 23
     }
   ],
   "deferred": [
     {
       "project_id": "CPS25007",
       "amount_usd": 22000000,
-      "rank": 20,
-      "reason": "Planning cost of $22,000,000 does not fit in the $4,136,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
-    },
-    {
-      "project_id": "CPS25260",
-      "amount_usd": 10000000,
       "rank": 22,
-      "reason": "Planning cost of $10,000,000 does not fit in the $2,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
-    },
-    {
-      "project_id": "CPS25235",
-      "amount_usd": 10000000,
-      "rank": 23,
-      "reason": "Planning cost of $10,000,000 does not fit in the $2,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
+      "reason": "Planning cost of $22,000,000 does not fit in the $10,506,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
     },
     {
       "project_id": "CPS25376",
       "amount_usd": 3000000,
       "rank": 24,
-      "reason": "Planning cost of $3,000,000 does not fit in the $2,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
+      "reason": "Planning cost of $3,000,000 does not fit in the $506,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
     },
     {
       "project_id": "CPS25172",
       "amount_usd": 25000000,
       "rank": 25,
-      "reason": "Planning cost of $25,000,000 does not fit in the $2,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
+      "reason": "Planning cost of $25,000,000 does not fit in the $506,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
+    },
+    {
+      "project_id": "CPS25367",
+      "amount_usd": 10000000,
+      "rank": 26,
+      "reason": "Planning cost of $10,000,000 does not fit in the $506,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
     },
     {
       "project_id": "CPS25085",
       "amount_usd": 14000000,
-      "rank": 26,
-      "reason": "Planning cost of $14,000,000 does not fit in the $2,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
-    },
-    {
-      "project_id": "CPS25313",
-      "amount_usd": 6000000,
-      "rank": 28,
-      "reason": "Planning cost of $6,000,000 does not fit in the $1,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
+      "rank": 27,
+      "reason": "Planning cost of $14,000,000 does not fit in the $506,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
     },
     {
       "project_id": "CPS24979",
       "amount_usd": 10360000,
-      "rank": 29,
-      "reason": "Planning cost of $10,360,000 does not fit in the $1,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
+      "rank": 28,
+      "reason": "Planning cost of $10,360,000 does not fit in the $506,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
     },
     {
       "project_id": "CPS25238",
       "amount_usd": 10000000,
-      "rank": 30,
-      "reason": "Planning cost of $10,000,000 does not fit in the $1,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
-    },
-    {
-      "project_id": "CPS24970",
-      "amount_usd": 16000000,
-      "rank": 31,
-      "reason": "Planning cost of $16,000,000 does not fit in the $1,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
+      "rank": 29,
+      "reason": "Planning cost of $10,000,000 does not fit in the $506,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
     },
     {
       "project_id": "CPS25366",
       "amount_usd": 2000000,
-      "rank": 32,
-      "reason": "Planning cost of $2,000,000 does not fit in the $1,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
-    },
-    {
-      "project_id": "CPS24969",
-      "amount_usd": 3000000,
-      "rank": 33,
-      "reason": "Planning cost of $3,000,000 does not fit in the $1,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
-    },
-    {
-      "project_id": "CPS25234",
-      "amount_usd": 6000000,
-      "rank": 35,
-      "reason": "Planning cost of $6,000,000 does not fit in the $44,779 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
+      "rank": 30,
+      "reason": "Planning cost of $2,000,000 does not fit in the $506,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
     },
     {
       "project_id": "CPS25399",
       "amount_usd": 1100000,
-      "rank": 36,
-      "reason": "Planning cost of $1,100,000 does not fit in the $44,779 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
+      "rank": 31,
+      "reason": "Planning cost of $1,100,000 does not fit in the $506,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
+    },
+    {
+      "project_id": "CPS25043",
+      "amount_usd": 4420000,
+      "rank": 32,
+      "reason": "Planning cost of $4,420,000 does not fit in the $506,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
     },
     {
       "project_id": "CPS25314",
       "amount_usd": 7200000,
-      "rank": 37,
-      "reason": "Planning cost of $7,200,000 does not fit in the $44,779 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
+      "rank": 33,
+      "reason": "Planning cost of $7,200,000 does not fit in the $506,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
+    },
+    {
+      "project_id": "CPS25140",
+      "amount_usd": 1000000,
+      "rank": 34,
+      "reason": "Planning cost of $1,000,000 does not fit in the $506,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
+    },
+    {
+      "project_id": "CPS25132",
+      "amount_usd": 18150000,
+      "rank": 35,
+      "reason": "Planning cost of $18,150,000 does not fit in the $506,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
+    },
+    {
+      "project_id": "CPS24970",
+      "amount_usd": 16000000,
+      "rank": 36,
+      "reason": "Planning cost of $16,000,000 does not fit in the $506,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
     },
     {
       "project_id": "CPS25398",
       "amount_usd": 10961779,
+      "rank": 37,
+      "reason": "Planning cost of $10,961,779 does not fit in the $506,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
+    },
+    {
+      "project_id": "CPS25056",
+      "amount_usd": 1892212,
       "rank": 38,
-      "reason": "Planning cost of $10,961,779 does not fit in the $44,779 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
+      "reason": "Planning cost of $1,892,212 does not fit in the $506,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
     },
     {
       "project_id": "CPS25370",
       "amount_usd": 5280000,
       "rank": 39,
-      "reason": "Planning cost of $5,280,000 does not fit in the $44,779 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
+      "reason": "Planning cost of $5,280,000 does not fit in the $506,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered."
     }
   ],
-  "cut_line_rank": 20,
-  "unallocated_usd": 44779
+  "cut_line_rank": 22,
+  "unallocated_usd": 506991,
+  "robust_funded": [
+    {
+      "project_id": "CPS25369",
+      "pct_funded": 100,
+      "median_rank": 1,
+      "base_rank": 1
+    },
+    {
+      "project_id": "CPS25133",
+      "pct_funded": 100,
+      "median_rank": 3,
+      "base_rank": 2
+    },
+    {
+      "project_id": "CPS24887",
+      "pct_funded": 100,
+      "median_rank": 3,
+      "base_rank": 3
+    },
+    {
+      "project_id": "CPS25397",
+      "pct_funded": 100,
+      "median_rank": 4,
+      "base_rank": 4
+    },
+    {
+      "project_id": "CPS25353",
+      "pct_funded": 100,
+      "median_rank": 4,
+      "base_rank": 5
+    },
+    {
+      "project_id": "CPS25233",
+      "pct_funded": 100,
+      "median_rank": 6,
+      "base_rank": 6
+    },
+    {
+      "project_id": "CPS25319",
+      "pct_funded": 100,
+      "median_rank": 7,
+      "base_rank": 7
+    },
+    {
+      "project_id": "CPS25395",
+      "pct_funded": 100,
+      "median_rank": 8,
+      "base_rank": 8
+    },
+    {
+      "project_id": "CPS25313",
+      "pct_funded": 100,
+      "median_rank": 9,
+      "base_rank": 9
+    },
+    {
+      "project_id": "CPS25306",
+      "pct_funded": 100,
+      "median_rank": 10,
+      "base_rank": 10
+    },
+    {
+      "project_id": "CPS24969",
+      "pct_funded": 100,
+      "median_rank": 12,
+      "base_rank": 11
+    },
+    {
+      "project_id": "CPS25396",
+      "pct_funded": 100,
+      "median_rank": 13,
+      "base_rank": 12
+    },
+    {
+      "project_id": "CPS25255",
+      "pct_funded": 99.6,
+      "median_rank": 13,
+      "base_rank": 13
+    },
+    {
+      "project_id": "CPS25235",
+      "pct_funded": 99.8,
+      "median_rank": 14,
+      "base_rank": 14
+    },
+    {
+      "project_id": "CPS24683",
+      "pct_funded": 99.9,
+      "median_rank": 15,
+      "base_rank": 15
+    },
+    {
+      "project_id": "CPS25090",
+      "pct_funded": 100,
+      "median_rank": 17,
+      "base_rank": 16
+    },
+    {
+      "project_id": "CPS25234",
+      "pct_funded": 95,
+      "median_rank": 19,
+      "base_rank": 17
+    }
+  ],
+  "swing_projects": [
+    {
+      "project_id": "CPS25051",
+      "pct_funded": 80.4,
+      "median_rank": 19,
+      "base_rank": 18
+    },
+    {
+      "project_id": "CPS25134",
+      "pct_funded": 83.5,
+      "median_rank": 19,
+      "base_rank": 19
+    },
+    {
+      "project_id": "CPS25252",
+      "pct_funded": 74.8,
+      "median_rank": 19,
+      "base_rank": 20
+    },
+    {
+      "project_id": "CPS25087",
+      "pct_funded": 82.4,
+      "median_rank": 21,
+      "base_rank": 21
+    },
+    {
+      "project_id": "CPS25007",
+      "pct_funded": 61,
+      "median_rank": 21,
+      "base_rank": 22
+    },
+    {
+      "project_id": "CPS25260",
+      "pct_funded": 80.6,
+      "median_rank": 21,
+      "base_rank": 23
+    },
+    {
+      "project_id": "CPS25376",
+      "pct_funded": 74.8,
+      "median_rank": 24,
+      "base_rank": 24
+    },
+    {
+      "project_id": "CPS25172",
+      "pct_funded": 30.8,
+      "median_rank": 26,
+      "base_rank": 25
+    },
+    {
+      "project_id": "CPS25367",
+      "pct_funded": 35.8,
+      "median_rank": 27,
+      "base_rank": 26
+    },
+    {
+      "project_id": "CPS25085",
+      "pct_funded": 27.4,
+      "median_rank": 27,
+      "base_rank": 27
+    },
+    {
+      "project_id": "CPS24979",
+      "pct_funded": 27.2,
+      "median_rank": 28,
+      "base_rank": 28
+    },
+    {
+      "project_id": "CPS25238",
+      "pct_funded": 27.2,
+      "median_rank": 28,
+      "base_rank": 29
+    },
+    {
+      "project_id": "CPS25366",
+      "pct_funded": 51.9,
+      "median_rank": 30,
+      "base_rank": 30
+    },
+    {
+      "project_id": "CPS25399",
+      "pct_funded": 65.2,
+      "median_rank": 30,
+      "base_rank": 31
+    },
+    {
+      "project_id": "CPS25043",
+      "pct_funded": 14.7,
+      "median_rank": 32,
+      "base_rank": 32
+    },
+    {
+      "project_id": "CPS25140",
+      "pct_funded": 44.5,
+      "median_rank": 34,
+      "base_rank": 34
+    },
+    {
+      "project_id": "CPS25056",
+      "pct_funded": 21.5,
+      "median_rank": 38,
+      "base_rank": 38
+    }
+  ],
+  "rank_stability_draws": 2000,
+  "rank_stability_seed": 20261205
 }
