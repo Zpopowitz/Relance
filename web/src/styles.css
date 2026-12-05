@@ -676,6 +676,27 @@ details.card summary { cursor: pointer; font-weight: 700; }
 .seq-years div { flex: 1; display: flex; flex-direction: column; justify-content: end; align-items: center; height: 100%; }
 .seq-years i { display: block; width: 100%; background: #1d4e89; border-radius: 3px 3px 0 0; min-height: 2px; }
 .seq-years em { font-style: normal; font-size: 11px; color: var(--ink-soft); }
+.seq-chart { display: flex; gap: 12px; align-items: end; }
+.seq-chart > div { flex: 1; text-align: center; }
+.seq-col { position: relative; height: 160px; display: flex; align-items: end; background: #eee6d8; border-radius: 3px 3px 0 0; }
+.seq-col i { display: block; width: 100%; background: var(--navy); min-height: 2px; }
+.seq-cap { position: absolute; left: -4px; right: -4px; height: 2px; background: #1c1915; }
+.seq-chart em, .seq-chart small { display: block; font-style: normal; font-size: 12px; color: var(--ink-soft); }
+.gantt-legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 8px 0 12px; font-size: 14px; }
+.gantt-legend i, .gantt-track > span { border-radius: 99px; }
+.gantt-legend i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
+.gantt-scale { display: grid; grid-template-columns: 260px 1fr; gap: 8px; margin-bottom: 4px; }
+.gantt-years { display: flex; }
+.gantt-years em { flex: 1; font-style: normal; font-size: 11px; color: var(--ink-soft); text-align: center; }
+.gantt-row { grid-template-columns: 260px 1fr; }
+.gantt-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.gantt-track > span { position: absolute; top: 0; bottom: 0; }
+.lane-in_construction { background: #1f5c45; }
+.lane-in_design { background: #1d4e89; }
+.lane-district_program { background: #8d6a2f; }
+.lane-not_yet_scheduled { background: #8f2d2d; }
+.chart-frame img { width: 100%; height: auto; background: white; }
+.chart-frame figcaption { color: var(--ink-soft); font-size: 14px; margin-top: 6px; }
 .equity-map { width: 100%; height: auto; background: white; }
 .issue-list { list-style: none; padding: 0; display: grid; gap: 12px; }
 .ask-draft { display: grid; gap: 8px; margin-top: 8px; }
