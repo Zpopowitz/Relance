@@ -65,6 +65,16 @@ if (-not $NodeOk) {
 Write-Host ("Python: " + $PythonCmd + " " + ($PythonArgs -join " "))
 Write-Host ("Node:   " + (node --version) + "    npm: " + (npm --version))
 
+$Grokathon = Join-Path $Root "data\grokathon"
+if (-not (Test-Path $Grokathon)) {
+    Write-Host "data/grokathon is missing. Fetching the public schools files."
+    try {
+        & (Join-Path $Root "scripts\fetch_data.ps1")
+    } catch {
+        Write-Host "Could not fetch data/grokathon. The dashboard still uses the files already in output/." -ForegroundColor Yellow
+    }
+}
+
 $VenvPython = Join-Path $Root ".venv\Scripts\python.exe"
 if (-not (Test-Path $VenvPython)) {
     Write-Host "Creating .venv"
@@ -102,7 +112,12 @@ if (-not (Test-Path $Requirements)) {
     if (-not $Launch) {
         Write-Host "agent\requirements.txt is present, but no run.py, server.py, app.py, or main.py was found." -ForegroundColor Yellow
     } else {
+        $EnvExample = Join-Path $Root "agent\.env.example"
         $EnvFile = Join-Path $Root "agent\.env"
+        if ((-not (Test-Path $EnvFile)) -and (Test-Path $EnvExample)) {
+            Copy-Item $EnvExample $EnvFile
+            Write-Host "Copied agent\.env.example to agent\.env. Add XAI_API_KEY there if you have one. The assistant runs offline without a key."
+        }
         $LoadEnv = ""
         if (Test-Path $EnvFile) {
             Write-Host "Reading agent\.env (values are not printed)."
@@ -134,9 +149,32 @@ $Launch
 }
 
 Set-Location (Join-Path $Root "web")
-Write-Host "Installing web dependencies (npm ci)"
-Invoke-Checked { npm ci }
-Write-Host "Opening http://localhost:5173 and starting the dashboard."
+if (-not (Test-Path "node_modules")) {
+    Write-Host "Installing web dependencies (npm ci)"
+    Invoke-Checked { npm ci }
+} else {
+    Write-Host "web\node_modules is already present. Skipping npm ci."
+}
+Write-Host "Starting the dashboard. The browser opens at http://localhost:5173 once it answers."
+$WaitAndOpen = @'
+$deadline = (Get-Date).AddSeconds(90)
+$ready = $false
+while ((Get-Date) -lt $deadline) {
+    try {
+        $response = Invoke-WebRequest -Uri "http://127.0.0.1:5173/" -UseBasicParsing -TimeoutSec 2
+        if ($response.StatusCode -eq 200) { $ready = $true; break }
+    } catch {}
+    Start-Sleep -Seconds 1
+}
+if ($ready) {
+    Write-Host "Dashboard is up at http://localhost:5173"
+} else {
+    Write-Host "Dashboard did not answer on port 5173 yet. Opening the browser anyway."
+}
 Start-Process "http://localhost:5173"
+'@
+Start-Process -FilePath "powershell.exe" -WindowStyle Hidden -ArgumentList @(
+    "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", $WaitAndOpen
+)
 npm run dev
 exit $LASTEXITCODE
