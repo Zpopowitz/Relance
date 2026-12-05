@@ -48,6 +48,13 @@ echo "Repo: $ROOT"
 echo "Python: $PYTHON"
 echo "Node:   $(node --version)    npm: $(npm --version)"
 
+if [[ ! -d "$ROOT/data/grokathon" ]]; then
+  echo "data/grokathon is missing. Fetching the public schools files."
+  if ! bash "$ROOT/scripts/fetch_data.sh"; then
+    echo "Could not fetch data/grokathon. The dashboard still uses the files already in output/."
+  fi
+fi
+
 # shellcheck disable=SC2086
 if [[ ! -x "$ROOT/.venv/bin/python" && ! -x "$ROOT/.venv/Scripts/python.exe" ]]; then
   echo "Creating .venv"
@@ -111,6 +118,10 @@ start_assistant() {
   fi
   export PORT=8787
   export ASSISTANT_PORT=8787
+  if [[ ! -f "$ROOT/agent/.env" && -f "$ROOT/agent/.env.example" ]]; then
+    cp "$ROOT/agent/.env.example" "$ROOT/agent/.env"
+    echo "Copied agent/.env.example to agent/.env. Add XAI_API_KEY there if you have one. The assistant runs offline without a key."
+  fi
   if [[ -f "$ROOT/agent/.env" ]]; then
     echo "Reading agent/.env (values are not printed)."
     load_env "$ROOT/agent/.env"
@@ -139,16 +150,36 @@ else
 fi
 
 cd "$ROOT/web"
-echo "Installing web dependencies (npm ci)"
-npm ci
-echo "Opening http://localhost:5173 and starting the dashboard."
-(sleep 2
+if [[ ! -d node_modules ]]; then
+  echo "Installing web dependencies (npm ci)"
+  npm ci
+else
+  echo "web/node_modules is already present. Skipping npm ci."
+fi
+echo "Starting the dashboard. The browser opens at http://localhost:5173 once it answers."
+(
+  ready=0
+  for _ in $(seq 1 90); do
+    # shellcheck disable=SC2086
+    if $PYTHON -c 'import urllib.request; urllib.request.urlopen("http://127.0.0.1:5173/", timeout=2).read(64)' >/dev/null 2>&1; then
+      ready=1
+      break
+    fi
+    sleep 1
+  done
+  if [[ "$ready" -eq 1 ]]; then
+    echo "Dashboard is up at http://localhost:5173"
+  else
+    echo "Dashboard did not answer on port 5173 yet. Opening the browser anyway."
+  fi
   if command -v cmd.exe >/dev/null 2>&1; then
     cmd.exe /c start "" "http://localhost:5173" >/dev/null 2>&1 || true
   elif command -v xdg-open >/dev/null 2>&1; then
     xdg-open "http://localhost:5173" >/dev/null 2>&1 || true
   elif command -v open >/dev/null 2>&1; then
     open "http://localhost:5173" >/dev/null 2>&1 || true
+  else
+    echo "Open http://localhost:5173 in a browser."
   fi
 ) &
 npm run dev
