@@ -13,7 +13,7 @@ This is for the next person who has to change Relance, not for a School Committe
 | `architect/` | Building program, SVG sheets, Blender 3D and walkthroughs |
 | `plans/` | Scope diagrams and enrollment variants for every project |
 | `agent/` | Staff assistant, family translations, committee memo drafts |
-| `web/` | Dashboard. Another author is still changing `web/src`. Leave that tree alone unless you are that author. |
+| `web/` | Dashboard: one scrolling Portfolio page, with no tab bar. Project rows open a detail page. Another author is still changing the Ask Relance panel in `web/src`. Leave that panel alone unless you are that author. |
 | `relance/` | `python -m relance validate` and `python -m relance run` |
 | `config/` | `bps.yaml` (Boston default) and `district.example.yaml` |
 | `examples/sample_district/` | SYNTHETIC six-project set. Not Boston. |
