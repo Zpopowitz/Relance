@@ -1,0 +1,48 @@
+{
+  "project_id": "CPS25051",
+  "design_enrollment": 1350,
+  "standard": "Fixture space summary shaped like an MSBA space summary. Not a submitted program.",
+  "spaces": [
+    {
+      "category": "Academic",
+      "name": "General classroom",
+      "count": 40,
+      "nsf_each": 850,
+      "nsf_total": 34000,
+      "notes": "Fixture count."
+    },
+    {
+      "category": "Career",
+      "name": "Career technical shop",
+      "count": 12,
+      "nsf_each": 1800,
+      "nsf_total": 21600,
+      "notes": "Fixture count for a vocational program."
+    },
+    {
+      "category": "Core",
+      "name": "Cafeteria",
+      "count": 1,
+      "nsf_each": 6000,
+      "nsf_total": 6000,
+      "notes": "Fixture."
+    },
+    {
+      "category": "Core",
+      "name": "Gymnasium",
+      "count": 1,
+      "nsf_each": 12000,
+      "nsf_total": 12000,
+      "notes": "Fixture."
+    }
+  ],
+  "total_nsf": 73600,
+  "grossing_factor": 1.5,
+  "gross_sf": 110400,
+  "assumptions": [
+    "Design enrollment 1,350 is a fixture assumption for a vocational high school, not an MSBA agreed enrollment."
+  ],
+  "sources": [
+    "agent/fixtures/architecture/CPS25051/program.json"
+  ]
+}

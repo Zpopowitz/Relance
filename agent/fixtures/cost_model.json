@@ -1,0 +1,23 @@
+{
+  "generated_at": "2026-12-05T17:00:00Z",
+  "dataset_label": "FIXTURE",
+  "note": "Illustrative net-cost figures for the assistant fixture. Not output/cost_model.json.",
+  "projects": [
+    {
+      "project_id": "CPS25051",
+      "gross_project_cost_usd": 150000000,
+      "msba_reimbursement_rate": 0.55,
+      "msba_reimbursement_usd": 82500000,
+      "net_city_cost_usd": 67500000,
+      "cost_of_delay_usd_per_year": 4500000,
+      "reimbursement_is_simulated": true,
+      "assumptions": [
+        "MSBA rate 0.55 is the simulated exercise assumption, not a project-specific MSBA vote."
+      ],
+      "sources": [
+        "data/schools/SIMULATED_district_context.json",
+        "agent/fixtures/cost_model.json"
+      ]
+    }
+  ]
+}
