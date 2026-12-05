@@ -86,6 +86,48 @@ function normalizeProject(
     },
     data_flags: stringList(doc.data_flags),
     brief_path: str(doc.brief_path),
+    rank_stability: readStability(doc.rank_stability),
+  };
+}
+
+function readMembership(raw: unknown): import("../types").StabilityMembership[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((item) => {
+    if (typeof item === "string") return [{ project_id: item, pct_funded: null, median_rank: null, base_rank: null }];
+    const row = asRecord(item);
+    if (!row) return [];
+    const projectId = str(row.project_id);
+    if (!projectId) return [];
+    const pct = num(row.pct_funded, NaN);
+    const median = num(row.median_rank, NaN);
+    const base = num(row.base_rank, NaN);
+    return [{
+      project_id: projectId,
+      pct_funded: Number.isFinite(pct) ? pct : null,
+      median_rank: Number.isFinite(median) ? median : null,
+      base_rank: Number.isFinite(base) ? base : null,
+    }];
+  });
+}
+
+function readStability(raw: unknown): Project["rank_stability"] {
+  const doc = asRecord(raw);
+  if (!doc) return null;
+  const median = num(doc.median_rank ?? doc.median ?? doc.p50, NaN);
+  const p10 = num(doc.p10_rank ?? doc.p10 ?? doc.rank_p10, NaN);
+  const p90 = num(doc.p90_rank ?? doc.p90 ?? doc.rank_p90, NaN);
+  if (!Number.isFinite(median) || !Number.isFinite(p10) || !Number.isFinite(p90)) return null;
+  const spread = p90 - p10;
+  const funded = num(doc.pct_funded, NaN);
+  const label = str(doc.label ?? doc.stability ?? doc.badge).toLowerCase()
+    || (Number.isFinite(funded) && funded >= 95 && spread <= 3 ? "robust" : spread >= 4 || (Number.isFinite(funded) && funded < 95) ? "swing" : "robust");
+  return {
+    median,
+    p10,
+    p90,
+    label,
+    pct_funded: Number.isFinite(funded) ? funded : null,
+    pct_in_top10: Number.isFinite(num(doc.pct_in_top10, NaN)) ? num(doc.pct_in_top10) : null,
   };
 }
 
@@ -227,6 +269,8 @@ export function normalizeAllocation(raw: unknown): PublishedAllocation | null {
     }),
     cut_line_rank: num(doc.cut_line_rank),
     unallocated_usd: num(doc.unallocated_usd),
+    robust_funded: readMembership(doc.robust_funded),
+    swing_projects: readMembership(doc.swing_projects),
   };
 }
 

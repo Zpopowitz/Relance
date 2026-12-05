@@ -24,8 +24,30 @@ export function normalizeCostModel(raw: unknown): CostModel | null {
       delay_3yr_once_usd: num(totals.cost_of_delay_3yr_buildings_once_usd),
       delay_5yr_usd: num(totals.cost_of_delay_5yr_usd),
     },
+    uncertainty: readPackageUncertainty(totals.uncertainty),
     projects,
   };
+}
+
+function readPackageUncertainty(raw: unknown): CostModel["uncertainty"] {
+  const doc = asRecord(raw);
+  if (!doc) return null;
+  const draws = num(doc.draws, NaN);
+  return {
+    draws: Number.isFinite(draws) ? draws : null,
+    envelope_usd: numberOrNull(doc.envelope_usd),
+    gross: readBand(asRecord(doc)?.gross_escalated_usd),
+    net: readBand(doc.net_city_cost_usd),
+    gross_fy27_only: readBand(asRecord(doc.fy27_budgets_only)?.gross_escalated_usd),
+    point_gross: numberOrNull(doc.point_estimate_gross_escalated_usd),
+    point_net: numberOrNull(doc.point_estimate_net_city_cost_usd),
+    method: str(doc.method),
+  };
+}
+
+function numberOrNull(value: unknown): number | null {
+  const n = num(value, NaN);
+  return Number.isFinite(n) ? n : null;
 }
 
 function normalizeCostProject(raw: unknown): CostModelProject | null {
@@ -54,6 +76,8 @@ function normalizeCostProject(raw: unknown): CostModelProject | null {
     delay_3yr_usd: num(delay["3yr"]),
     delay_5yr_usd: num(delay["5yr"]),
     delay_3yr_rank: num(doc.cost_of_delay_3yr_rank),
+    range: readCostRange(doc.range ?? doc.cost_range),
+    delay_range: readBand(asRecord(doc.range)?.cost_of_delay_3yr_usd),
     horizons: {
       "1yr": slices(byHorizon["1yr"]).length ? slices(byHorizon["1yr"]) : [],
       "3yr": slices(byHorizon["3yr"]).length ? slices(byHorizon["3yr"]) : fallback,
@@ -62,6 +86,22 @@ function normalizeCostProject(raw: unknown): CostModelProject | null {
     notes: stringList(doc.notes),
     data_flags: stringList(doc.data_flags),
   };
+}
+
+function readBand(raw: unknown): CostModelProject["range"] {
+  const doc = asRecord(raw);
+  if (!doc) return null;
+  const p10 = num(doc.p10 ?? doc.P10 ?? doc.low, NaN);
+  const p50 = num(doc.p50 ?? doc.P50 ?? doc.mid ?? doc.median, NaN);
+  const p90 = num(doc.p90 ?? doc.P90 ?? doc.high, NaN);
+  if (![p10, p50, p90].every(Number.isFinite)) return null;
+  return { p10, p50, p90 };
+}
+
+function readCostRange(raw: unknown): CostModelProject["range"] {
+  const doc = asRecord(raw);
+  if (!doc) return null;
+  return readBand(doc.net_city_cost_usd) ?? readBand(doc);
 }
 
 function slices(value: unknown): DelaySlice[] {

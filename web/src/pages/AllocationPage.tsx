@@ -1,12 +1,13 @@
 import { Link } from "react-router-dom";
 import { BudgetBar } from "../components/BudgetBar";
+import { PackageUncertainty } from "../components/PackageUncertainty";
 import { useCatalog } from "../context/DataContext";
 import { useReview } from "../context/ReviewContext";
 import { formatUSD } from "../lib/format";
 
 export function AllocationPage() {
   const catalog = useCatalog();
-  const { allocation, usingPublishedWeights, overrides } = useReview();
+  const { allocation, usingPublishedWeights, overrides, budgetScenarioPct, setBudgetScenario, commitBudgetScenario, scenarioBudget, ranked, applyOverride, clearOverride } = useReview();
   const overrideCount = Object.keys(overrides).length;
   const published = catalog.source === "output" ? catalog.publishedAllocation : null;
   const publishedIds = new Set(published?.funded.map((row) => row.project_id) ?? []);
@@ -30,7 +31,29 @@ export function AllocationPage() {
       </header>
 
       <section className="card">
+        <h2>Budget scenario</h2>
+        <p className="muted">
+          The published envelope is {formatUSD(catalog.budgetTotal)}. This slider moves it from −20% to +20% and
+          recomputes the cut with the same rule as the methodology: highest risk first, skip a project that does not
+          fit, and keep testing the next one. Planning cost is what gets charged, not the escalated or net figure.
+        </p>
+        <label className="scenario">
+          Envelope {budgetScenarioPct >= 0 ? "+" : ""}
+          {budgetScenarioPct}% · {formatUSD(scenarioBudget)}
+          <input
+            type="range"
+            min={-20}
+            max={20}
+            step={1}
+            value={budgetScenarioPct}
+            aria-valuetext={`${budgetScenarioPct}%`}
+            onChange={(event) => setBudgetScenario(Number(event.target.value))}
+            onPointerUp={commitBudgetScenario}
+            onKeyUp={commitBudgetScenario}
+          />
+        </label>
         <BudgetBar allocation={allocation} />
+        <PackageUncertainty />
         <div className="alloc-stats">
           <p>
             <strong className="num">{formatUSD(allocation.fundedUsd)}</strong> funded across {allocation.funded.length}{" "}
@@ -134,6 +157,47 @@ export function AllocationPage() {
             </tbody>
           </table>
           {allocation.deferred.length === 0 ? <p className="empty-row">Every project fits in the budget.</p> : null}
+        </div>
+      </section>
+
+      <section className="card">
+        <h2>Lock or defer</h2>
+        <p className="muted">
+          Lock reserves a project before the rank walk. Defer holds it out even when the dollars would fit. Both are
+          written to the audit log.
+        </p>
+        {(catalog.publishedAllocation?.robust_funded.length || catalog.publishedAllocation?.swing_projects.length) ? (
+          <p className="muted">
+            Published stability: {catalog.publishedAllocation.robust_funded.length} robust funded,{" "}
+            {catalog.publishedAllocation.swing_projects.length} swing projects.
+          </p>
+        ) : null}
+        <div className="table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Rank</th>
+                <th scope="col">Project</th>
+                <th scope="col">Decision</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ranked.map((row) => {
+                const choice = overrides[row.project.project_id]?.funding ?? "auto";
+                return (
+                  <tr key={row.project.project_id}>
+                    <td className="num">{row.liveRank}</td>
+                    <td>{row.project.project_name}</td>
+                    <td className="button-row">
+                      <button type="button" className={choice === "fund" ? "primary" : ""} onClick={() => applyOverride(row.project.project_id, { score: overrides[row.project.project_id]?.score ?? null, funding: "fund", reason: "Locked into the funded set from the budget scenario." })}>Lock</button>
+                      <button type="button" className={choice === "defer" ? "primary" : ""} onClick={() => applyOverride(row.project.project_id, { score: overrides[row.project.project_id]?.score ?? null, funding: "defer", reason: "Deferred from the budget scenario screen." })}>Defer</button>
+                      <button type="button" disabled={choice === "auto"} onClick={() => clearOverride(row.project.project_id)}>Auto</button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       </section>
     </div>

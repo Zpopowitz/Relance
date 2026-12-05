@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { BudgetBar } from "../components/BudgetBar";
+import { SignoffChain } from "../components/SignoffChain";
 import { DecisionPill, TierPill } from "../components/Pills";
 import { useCatalog } from "../context/DataContext";
 import { useReview } from "../context/ReviewContext";
@@ -60,6 +61,8 @@ export function WeightsPage() {
       reviewer: review.reviewerName,
       audit: review.audit,
       approvals: review.approvals,
+      signoff: review.signoff,
+      note: review.signoff.some((step) => step.digest) ? "This exact ranking was approved." : "",
     };
     downloadText("relance-audit.json", JSON.stringify(payload, null, 2), "application/json");
   }
@@ -295,6 +298,8 @@ export function WeightsPage() {
           <p className="muted">Select a project.</p>
         )}
       </section>
+
+      <SignoffChain />
 
       <section className="card">
         <h2>Approve ranking</h2>

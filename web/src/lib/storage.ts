@@ -1,11 +1,21 @@
 import type { ApprovalSnapshot, AuditEntry, ProjectOverride } from "../types";
 
+export interface SignoffStep {
+  stage: "prepared" | "reviewed" | "approved";
+  name: string;
+  role: string;
+  at: string;
+  digest?: string;
+}
+
 export interface PersistedReview {
   reviewerName: string;
   weights: Record<string, number>;
   overrides: Record<string, ProjectOverride>;
   audit: AuditEntry[];
   approvals: ApprovalSnapshot[];
+  budgetScenarioPct: number;
+  signoff: SignoffStep[];
 }
 
 export function storageKey(source: string, generatedAt: string): string {
@@ -24,6 +34,8 @@ export function loadReview(key: string): PersistedReview | null {
       overrides: parsed.overrides && typeof parsed.overrides === "object" ? parsed.overrides : {},
       audit: Array.isArray(parsed.audit) ? parsed.audit : [],
       approvals: Array.isArray(parsed.approvals) ? parsed.approvals : [],
+      budgetScenarioPct: clampScenario(parsed.budgetScenarioPct),
+      signoff: Array.isArray(parsed.signoff) ? parsed.signoff : [],
     };
   } catch {
     return null;
@@ -55,6 +67,12 @@ export function auditToCsv(entries: AuditEntry[]): string {
     );
   }
   return lines.join("\n");
+}
+
+function clampScenario(value: unknown): number {
+  const n = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(n)) return 0;
+  return Math.min(20, Math.max(-20, Math.round(n)));
 }
 
 function csvCell(value: string): string {
