@@ -4,8 +4,10 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from agent.catalog import load_catalog
+from agent.config import BACKUP_MODEL, DEFAULT_MODEL, DRAFT_HTTP_TIMEOUT, translate_model
 from agent.family import OLCA_HEADER, english_summary, write_family_summaries
 from agent.grounding import dollar_amounts, numbers_in_obj
+from agent.llm import LiveModelError
 from agent.matching import projects_mentioned
 from agent.memo import DRAFT_HEADER, write_memo
 from agent.server import create_app
@@ -45,6 +47,76 @@ def test_family_offline_writes_english_only(tmp_path):
     record = json.loads(log.read_text(encoding="utf-8").splitlines()[-1])
     assert record["question"] == "family summary CPS25051 en"
     assert record["draft_path"].endswith("en.md")
+
+
+def test_translation_timeout_retries_fallback_model(monkeypatch, tmp_path):
+    monkeypatch.setenv("RELANCE_TRANSLATE_MODEL", DEFAULT_MODEL)
+    monkeypatch.delenv("RELANCE_TRANSLATE_FALLBACK_MODEL", raising=False)
+    assert translate_model() == "grok-4.7"
+    assert BACKUP_MODEL == "grok-4.20-0309-non-reasoning"
+    assert DRAFT_HTTP_TIMEOUT == 180
+
+    class Client:
+        def __init__(self):
+            self.models = []
+
+        def complete(self, payload):
+            self.models.append(payload["model"])
+            if len(self.models) == 1:
+                raise LiveModelError("request failed: The read operation timed out")
+            return {
+                "choices": [
+                    {
+                        "message": {
+                            "role": "assistant",
+                            "content": "El costo publicado es $100,000,000.",
+                        }
+                    }
+                ]
+            }
+
+    client = Client()
+    catalog = load_catalog(tmp_path)
+    result = write_family_summaries(
+        catalog,
+        project="CPS25051",
+        langs=["es"],
+        client=client,
+        audit=False,
+    )
+    assert client.models == ["grok-4.7", "grok-4.20-0309-non-reasoning"]
+    spanish = next(row for row in result["data"]["languages"] if row["lang"] == "es")
+    assert spanish["status"] == "written"
+    assert spanish["model"] == "grok-4.20-0309-non-reasoning"
+    text = (tmp_path / spanish["path"]).read_text(encoding="utf-8")
+    assert text.startswith(OLCA_HEADER)
+    assert "$999,999,999" not in text
+
+
+def test_translation_error_does_not_use_the_fallback(monkeypatch, tmp_path):
+    monkeypatch.setenv("RELANCE_TRANSLATE_MODEL", DEFAULT_MODEL)
+
+    class Client:
+        def __init__(self):
+            self.calls = 0
+
+        def complete(self, payload):
+            self.calls += 1
+            raise LiveModelError("HTTP 401: unauthorized")
+
+    client = Client()
+    catalog = load_catalog(tmp_path)
+    result = write_family_summaries(
+        catalog,
+        project="CPS25051",
+        langs=["es"],
+        client=client,
+        audit=False,
+    )
+    assert client.calls == 1
+    spanish = next(row for row in result["data"]["languages"] if row["lang"] == "es")
+    assert spanish["status"] == "skipped"
+    assert "401" in spanish["error"]
 
 
 def test_family_translation_drops_invented_dollars(tmp_path):
@@ -106,6 +178,9 @@ def test_family_and_memo_http(tmp_path):
     body = family.json()
     assert body["data"]["files"][0]["lang"] == "en"
     assert body["data"]["mode"] == "offline"
+    statuses = {row["lang"]: row["status"] for row in body["data"]["languages"]}
+    assert statuses["en"] == "written"
+    assert statuses["es"] == "skipped"
     memo = client.post("/memo", json={"scenario": "approved"})
     assert memo.status_code == 200
     assert memo.json()["data"]["markdown_path"].endswith(".md")

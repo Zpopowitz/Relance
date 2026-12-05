@@ -30,8 +30,10 @@ export XAI_API_KEY=your_key_here
 export XAI_MODEL=grok-4.7
 ```
 
-The default model is `grok-4.7`. If that model misbehaves during a demo, switch
-to the non-reasoning backup and restart:
+The default chat model is `grok-4.7`. Family-summary translation uses
+`RELANCE_TRANSLATE_MODEL`, which defaults to `grok-4.20-0309-non-reasoning`, so a
+long translation does not sit on the chat model. If `grok-4.7` misbehaves for
+chat, switch the chat model and restart:
 
 ```bash
 XAI_MODEL=grok-4.20-0309-non-reasoning
