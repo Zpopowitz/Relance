@@ -628,6 +628,14 @@ Condition, age, low-income share, energy intensity, and the capital-plan dollars
 ### 3. A project is high risk, but the community wants a different one funded. Can staff override it?
 
 Yes. The score is a screen, not a decision. Weights can move if they still sum to 1, and the score recomputes from the stored factors. An override — fund this one anyway, or hold this one — requires a person's name, a date, and a reason, and it does not delete the original factors. Requires human sign-off. The committed outputs are the model *before* any override, so the committee can see what the data said and what the person changed.
+
+## Data issues
+
+Open `output/data_issues.json` before quoting a number that a judge might challenge. That file is the list of join problems, simulated inputs, and places a published figure does not match the $605 million brief. If a row there touches the project on screen, say the flag out loud and point at the source file named on the row.
+
+## How confident is this?
+
+Each project in `output/projects.json` has `rank_stability`: `p10_rank`, `median_rank`, `p90_rank`, `pct_in_top10`, and `pct_funded`. Rank 1 is the highest risk, so the p10 rank is the more urgent end of 2,000 seeded draws and the p90 rank is the less urgent end. `output/allocation.json` lists `robust_funded` (funded in at least 90 percent of draws) and `swing_projects` (funded in 10 to 90 percent). Read the median and the spread for the project on screen. A wide gap between p10 and p90 means the rank moves when the weights move.
 """
 
 
