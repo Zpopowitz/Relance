@@ -1,22 +1,16 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useCatalog } from "../context/DataContext";
 import { useReview } from "../context/ReviewContext";
 import { FactorBreakdown } from "../components/FactorBreakdown";
 import { MarkdownView } from "../components/MarkdownView";
-import { DecisionPill, SimulatedBadge, TierPill } from "../components/Pills";
+import { SimulatedBadge } from "../components/Pills";
 import { ContextBadges } from "../components/ContextBadges";
 import { DelayLegend, DelayStack } from "../components/DelayStack";
 import { AssistantActions } from "../components/AssistantActions";
-import { DrawingsTab } from "../components/DrawingsTab";
-import { SheetViewer } from "../components/SheetViewer";
+import { DrawingStudio } from "../components/DrawingStudio";
 import { UncertaintyBlock } from "../components/UncertaintyBlock";
-
-const MassingPanel = lazy(() =>
-  import("../components/MassingPanel").then((mod) => ({ default: mod.MassingPanel })),
-);
 import { formatNumber, formatUSD, humanizeKey } from "../lib/format";
-import { typeLabel } from "../lib/labels";
 import { tierFromScore } from "../lib/scoring";
 import { normalizeProgram } from "../lib/normalize";
 import { outputUrl } from "../lib/paths";
@@ -128,102 +122,45 @@ export function ProjectPage() {
 
   return (
     <div data-testid="page-project">
-      <p className="crumb">
-        <Link to="/">Portfolio</Link>
-        <span aria-hidden="true"> / </span>
-        <span>{project.project_name}</span>
-      </p>
-      <header className="page-head project-head">
-        <div>
-          <p className="eyebrow">{typeLabel(project.project_type)}</p>
-          <h1>{project.project_name}</h1>
-          <p className="lede">
-            {project.school_name}
-            {project.neighborhood ? ` · ${project.neighborhood}` : ""}
-            {project.building_id ? ` · ${project.building_id}` : ""}
-            {" · "}
-            <code>{project.project_id}</code>
-          </p>
-          <dl className="summary-strip">
-            <div>
-              <dt>Rank</dt>
-              <dd className="num">
-                {row.liveRank}
-                <span>of {ranked.length}</span>
-                {row.project.risk.rank !== row.liveRank ? <span>Published {row.project.risk.rank}</span> : null}
-              </dd>
-            </div>
-            <div>
-              <dt>Score</dt>
-              <dd className="num">{row.adoptedScore.toFixed(1)}</dd>
-            </div>
-            <div>
-              <dt>Status</dt>
-              <dd>
-                <DecisionPill decision={decision} />
-              </dd>
-            </div>
-            <div>
-              <dt>Cost</dt>
-              <dd className="num">{formatUSD(project.cost.total_usd)}</dd>
-            </div>
-          </dl>
-          <div className="head-pills">
-            <TierPill tier={row.liveTier} />
-            {row.scoreOverridden ? <span className="pill">Score override</span> : null}
-            {row.funding !== "auto" ? <span className="pill">Funding override: {row.funding}</span> : null}
-          </div>
-        </div>
-        <div className="head-links">
-          {previous ? (
-            <Link to={`/projects/${encodeURIComponent(previous.project.project_id)}`}>
-              Higher risk · {previous.project.project_name}
-            </Link>
-          ) : (
-            <span />
-          )}
-          {next ? (
-            <Link to={`/projects/${encodeURIComponent(next.project.project_id)}`}>
-              Lower risk · {next.project.project_name}
-            </Link>
-          ) : null}
-        </div>
-      </header>
+      <DrawingStudio
+        project={project}
+        row={row}
+        ranked={ranked}
+        architecture={architecture}
+        program={program}
+        programState={programState}
+        decision={decision}
+      />
+      <div className="project-jump">
+        {previous ? (
+          <Link to={`/projects/${encodeURIComponent(previous.project.project_id)}`}>
+            Higher risk · {previous.project.project_name}
+          </Link>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <Link to={`/projects/${encodeURIComponent(next.project.project_id)}`}>
+            Lower risk · {next.project.project_name}
+          </Link>
+        ) : null}
+        <Link to={`/weights?project=${encodeURIComponent(project.project_id)}#override-form`}>Adjust this project</Link>
+        {row.scoreOverridden ? <span className="pill">Score override</span> : null}
+        {row.funding !== "auto" ? <span className="pill">Funding override: {row.funding}</span> : null}
+        {row.project.risk.rank !== row.liveRank ? (
+          <span className="muted">Published rank {row.project.risk.rank}</span>
+        ) : null}
+      </div>
 
       {decision === "deferred" && deferReason ? <p className="callout">{deferReason}</p> : null}
 
-      <nav className="jump-nav" aria-label="On this page">
-        <a href="#blueprints">Blueprints</a>
-        <a href="#scoring">Score, risk, and cost</a>
-        <a href="#program">Building program</a>
-      </nav>
-
-      <section id="blueprints" className="page-section" data-testid="section-blueprints">
-        <h2>Blueprints</h2>
-        <p className="muted">2D plans, enrollment variants, and any 3D walkthrough or model.</p>
-        {architecture && architecture.sheets.length ? (
-          <section className="card">
-            <h3>Base concept plan set</h3>
-            <SheetViewer sheets={architecture.sheets} pdfPath={architecture.planset_pdf_path} />
-          </section>
-        ) : null}
-        <DrawingsTab projectId={project.project_id} />
-        {architecture && (architecture.model_glb || architecture.render || architecture.walkthrough) ? (
-          <Suspense fallback={null}>
-            <MassingPanel project={architecture} />
-          </Suspense>
-        ) : null}
+<UncertaintyBlock project={project} />
+      <AssistantActions projectId={project.project_id} />
+      <section className="card">
+        <h2>Building context</h2>
+        <ContextBadges buildingId={project.building_id} enrichment={catalog.enrichment} detail />
+        {!catalog.enrichment ? <p className="muted">Building enrichment has not been published.</p> : null}
       </section>
-
-      <section id="scoring" className="page-section" data-testid="section-scoring">
-        <h2>Score, risk, and cost</h2>
-        <AssistantActions projectId={project.project_id} />
-        <UncertaintyBlock project={project} />
-        <section className="card">
-          <h2>Building context</h2>
-          <ContextBadges buildingId={project.building_id} enrichment={catalog.enrichment} detail />
-          {!catalog.enrichment ? <p className="muted">Building enrichment has not been published.</p> : null}
-        </section>
 
       <div className="split">
         <section className="card">
@@ -262,7 +199,10 @@ export function ProjectPage() {
         </section>
 
         <section className="card">
-          <h2>Risk score</h2>
+          <div className="section-title">
+            <h2>Risk score</h2>
+            <Link to="/weights">Change weights</Link>
+          </div>
           {row.scoreOverridden ? (
             <p className="callout">
               Adopted score {row.adoptedScore.toFixed(1)}. The model score at the current weights is {row.modelScore.toFixed(1)}.
@@ -304,16 +244,13 @@ export function ProjectPage() {
         ) : null}
         {briefState === "ready" && brief ? <MarkdownView markdown={brief} className="brief" /> : null}
       </section>
-      </section>
 
-      <section id="program" className="page-section" data-testid="section-program">
-        <ArchitectureSection
-          needsProgram={project.needs_building_program}
-          architecture={architecture}
-          program={program}
-          programState={programState}
-        />
-      </section>
+      <ArchitectureSection
+        needsProgram={project.needs_building_program}
+        architecture={architecture}
+        program={program}
+        programState={programState}
+      />
     </div>
   );
 }
@@ -368,6 +305,9 @@ function CostModelDetail({ projectId, sample }: { projectId: string; sample: boo
           sources.
         </p>
       ) : null}
+      <p>
+        <Link to="/cost">All projects in the cost model</Link>
+      </p>
     </section>
   );
 }
@@ -465,6 +405,35 @@ function ArchitectureSection({
       {program?.standard ? <p>{program.standard}</p> : null}
       {programState === "loading" ? <p className="muted">Loading the space program…</p> : null}
       {programState === "missing" ? <p className="muted">The program file has not been published yet.</p> : null}
+      {program && program.spaces.length ? (
+        <div className="table-wrap">
+          <table className="data-table">
+            <caption className="sr-only">Building program spaces</caption>
+            <thead>
+              <tr>
+                <th scope="col">Category</th>
+                <th scope="col">Space</th>
+                <th scope="col" className="num">Count</th>
+                <th scope="col" className="num">NSF each</th>
+                <th scope="col" className="num">NSF total</th>
+                <th scope="col">Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {program.spaces.map((space, index) => (
+                <tr key={`${space.name}-${index}`}>
+                  <td>{space.category}</td>
+                  <td>{space.name}</td>
+                  <td className="num">{formatNumber(space.count)}</td>
+                  <td className="num">{formatNumber(space.nsf_each)}</td>
+                  <td className="num">{formatNumber(space.nsf_total)}</td>
+                  <td>{space.notes}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
       {assumptions.length ? (
         <>
           <h3>Assumptions</h3>
@@ -488,38 +457,6 @@ function ArchitectureSection({
           })}
         </ul>
       ) : null}
-      {program && program.spaces.length ? (
-        <details className="fold">
-          <summary>Room list and areas ({formatNumber(program.spaces.length)} spaces)</summary>
-          <div className="table-wrap">
-            <table className="data-table">
-              <caption className="sr-only">Building program spaces</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Category</th>
-                  <th scope="col">Space</th>
-                  <th scope="col" className="num">Count</th>
-                  <th scope="col" className="num">NSF each</th>
-                  <th scope="col" className="num">NSF total</th>
-                  <th scope="col">Notes</th>
-                </tr>
-              </thead>
-              <tbody>
-                {program.spaces.map((space, index) => (
-                  <tr key={`${space.name}-${index}`}>
-                    <td>{space.category}</td>
-                    <td>{space.name}</td>
-                    <td className="num">{formatNumber(space.count)}</td>
-                    <td className="num">{formatNumber(space.nsf_each)}</td>
-                    <td className="num">{formatNumber(space.nsf_total)}</td>
-                    <td>{space.notes}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
-      ) : null}
     </section>
-  );
+    );
 }

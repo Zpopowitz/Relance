@@ -5,21 +5,7 @@ import type { ArchProject } from "../types";
 
 const LABEL = "Concept massing, for planning only, requires architect review.";
 
-function lockModelZoom(node: HTMLElement) {
-  const viewer = node as HTMLElement & {
-    getCameraOrbit?: () => { radius: number };
-    minCameraOrbit?: string;
-    maxCameraOrbit?: string;
-  };
-  if (node.dataset.zoomLocked === "1" || !viewer.getCameraOrbit) return;
-  const radius = viewer.getCameraOrbit().radius;
-  if (!(radius > 0) || !Number.isFinite(radius)) return;
-  viewer.minCameraOrbit = `auto auto ${(radius / 4).toFixed(4)}m`;
-  viewer.maxCameraOrbit = `auto auto ${(radius * 2).toFixed(4)}m`;
-  node.dataset.zoomLocked = "1";
-}
-
-export function MassingPanel({ project }: { project: ArchProject }) {
+export function MassingPanel({ project, embedded = false }: { project: ArchProject; embedded?: boolean }) {
   const glb = outputUrl(project.model_glb);
   const still = outputUrl(project.render);
   const cutaway = outputUrl(project.render_cutaway);
@@ -69,58 +55,63 @@ export function MassingPanel({ project }: { project: ArchProject }) {
   }, [walkthrough]);
 
   if (!glb && !still && !walkthrough) return null;
+
+  const shell = embedded ? "div" : "section";
+  const shellClass = embedded ? "model-stage" : "card massing";
+
   if (!glb && !still && walkthrough && walkOk === null) {
-    return (
-      <section className="card massing" data-testid="massing-panel">
-        <h2>Concept massing</h2>
-        <p className="callout">{LABEL}</p>
-        <p className="muted">Loading the walkthrough…</p>
-      </section>
+    return createElement(
+      shell,
+      { className: shellClass, "data-testid": "massing-panel" },
+      embedded ? null : <h2>Concept massing</h2>,
+      <p className="callout">{LABEL}</p>,
+      <p className="muted">Loading the walkthrough…</p>,
     );
   }
   if (glb && glbOk === null) {
-    return (
-      <section className="card massing" data-testid="massing-panel">
-        <h2>Concept massing</h2>
-        <p className="callout">{LABEL}</p>
-        <p className="muted">Loading the model…</p>
-      </section>
+    return createElement(
+      shell,
+      { className: shellClass, "data-testid": "massing-panel" },
+      embedded ? null : <h2>Concept massing</h2>,
+      <p className="callout">{LABEL}</p>,
+      <p className="muted">Loading the model…</p>,
     );
   }
-  if (!glbOk && !still && !walkOk) return null;
+  if (!glbOk && !still && !walkOk) {
+    if (embedded) return <p className="model-note">No concept model has been published for this project.</p>;
+    return null;
+  }
 
-  return (
-    <section className="card massing" data-testid="massing-panel">
-      <h2>Concept massing</h2>
-      <p className="callout">{LABEL}</p>
-      {glbOk && glb
-        ? createElement("model-viewer", {
-            src: glb,
-            alt: LABEL,
-            poster: still ?? undefined,
-            "camera-controls": true,
-            "auto-rotate": true,
-            "touch-action": "none",
-            className: "massing-viewer",
-            ref: (node: HTMLElement | null) => {
-              if (!node || node.dataset.zoomBound === "1") return;
-              node.dataset.zoomBound = "1";
-              node.addEventListener("load", () => lockModelZoom(node));
-              queueMicrotask(() => lockModelZoom(node));
-            },
-          })
-        : still
-          ? <img className="massing-still" src={still} alt={LABEL} />
-          : null}
-      {walkOk && walkthrough ? (
-        <video className="massing-still" src={walkthrough} controls playsInline aria-label="Walkthrough of the concept massing" />
-      ) : null}
-      {cutaway ? (
-        <figure className="massing-cutaway">
-          <img src={cutaway} alt="Cutaway of the concept massing" />
-          <figcaption>Cutaway</figcaption>
-        </figure>
-      ) : null}
-    </section>
+  return createElement(
+    shell,
+    { className: shellClass, "data-testid": "massing-panel" },
+    embedded ? <p className="model-label">Concept model</p> : <h2>Concept massing</h2>,
+    <p className="callout">{LABEL}</p>,
+    glbOk && glb
+      ? createElement("model-viewer", {
+          src: glb,
+          alt: LABEL,
+          poster: still ?? undefined,
+          "camera-controls": true,
+          "auto-rotate": true,
+          "camera-orbit": "35deg 58deg auto",
+          "min-camera-orbit": "auto 15deg 70%",
+          "max-camera-orbit": "auto 88deg 180%",
+          "min-field-of-view": "16deg",
+          "max-field-of-view": "45deg",
+          className: "massing-viewer",
+        })
+      : still
+        ? <img className="massing-still" src={still} alt={LABEL} />
+        : null,
+    walkOk && walkthrough ? (
+      <video className="massing-still walkthrough" src={walkthrough} controls playsInline aria-label="Walkthrough of the concept massing" />
+    ) : null,
+    cutaway ? (
+      <figure className="massing-cutaway">
+        <img src={cutaway} alt="Cutaway of the concept massing" />
+        <figcaption>Cutaway</figcaption>
+      </figure>
+    ) : null,
   );
 }

@@ -103,7 +103,19 @@ function parseVariantFile(raw: unknown): VariantFile | null {
   };
 }
 
-export function DrawingsTab({ projectId }: { projectId: string }) {
+export interface PlanDrawings {
+  ready: boolean;
+  entry: PlanProject | null;
+  variants: VariantFile | null;
+  active: VariantRow | null;
+  setLevel: (level: VariantKey) => void;
+  sheets: ArchSheet[];
+  pdf: string | null;
+  simulated: string[];
+  costBasis: string;
+}
+
+export function usePlanDrawings(projectId: string): PlanDrawings {
   const index = useOptionalJson("/data/plans/index.json", parsePlans);
   const entry = index?.get(projectId) ?? null;
   const variantUrl = entry?.variantsPath ? `/data/${entry.variantsPath.replace(/^output\//, "")}` : null;
@@ -123,19 +135,35 @@ export function DrawingsTab({ projectId }: { projectId: string }) {
     if (!entry) return [];
     if (!variants || !active) return entry.sheets;
     const selected = active.sheets;
-    const comparison = variants.comparison && !selected.some((sheet) => sheet.sheet_number === variants.comparison?.sheet_number) ? [variants.comparison] : [];
+    const comparison =
+      variants.comparison && !selected.some((sheet) => sheet.sheet_number === variants.comparison?.sheet_number)
+        ? [variants.comparison]
+        : [];
     return [...comparison, ...selected];
   }, [active, entry, variants]);
 
-  if (index === undefined || (variantUrl && variants === undefined)) return null;
-  if (!entry || !entry.sheets.length) return null;
-
-  const simulated = [...entry.simulatedInputs, ...(variants?.simulatedInputs ?? [])].filter((item, index, list) => list.indexOf(item) === index);
+  const simulated = [...(entry?.simulatedInputs ?? []), ...(variants?.simulatedInputs ?? [])].filter(
+    (item, itemIndex, list) => list.indexOf(item) === itemIndex,
+  );
   const costBasis = active?.costBasis || variants?.rows.find((row) => row.costBasis)?.costBasis || "";
+  return {
+    ready: index !== undefined && (!variantUrl || variants !== undefined),
+    entry,
+    variants: variants ?? null,
+    active,
+    setLevel,
+    sheets,
+    pdf: entry?.pdf ?? null,
+    simulated,
+    costBasis,
+  };
+}
 
+export function PlanVariantBody({ plan }: { plan: PlanDrawings }) {
+  const { entry, variants, active, setLevel, simulated, costBasis } = plan;
+  if (!entry) return null;
   return (
-    <section className="card" data-testid="drawings-tab">
-      <h2>Drawings</h2>
+    <div className="variant-block" data-testid="drawings-tab">
       {entry.architectureRef ? (
         <p className="callout">
           These sheets are the enrollment variants around the base concept plan set (G-001, A-001, A-101). They do not replace that set.
@@ -153,7 +181,7 @@ export function DrawingsTab({ projectId }: { projectId: string }) {
           {variants.takeaway ? <p>{variants.takeaway}</p> : null}
           <div className="button-row" role="group" aria-label="Enrollment variant">
             {variants.rows.map((row) => (
-              <button key={row.key} type="button" className={active?.key === row.key ? "primary" : ""} onClick={() => setLevel(row.key)}>
+              <button key={row.key} type="button" className={active?.key === row.key ? "is-chosen" : ""} onClick={() => setLevel(row.key)}>
                 {row.label}
               </button>
             ))}
@@ -196,7 +224,18 @@ export function DrawingsTab({ projectId }: { projectId: string }) {
           )}
         </>
       ) : null}
-      <SheetViewer sheets={sheets} pdfPath={entry.pdf} />
+    </div>
+  );
+}
+
+export function DrawingsTab({ projectId }: { projectId: string }) {
+  const plan = usePlanDrawings(projectId);
+  if (!plan.ready || !plan.entry || !plan.entry.sheets.length) return null;
+  return (
+    <section className="card">
+      <h2>Drawings</h2>
+      <PlanVariantBody plan={plan} />
+      <SheetViewer sheets={plan.sheets} pdfPath={plan.pdf} />
     </section>
   );
 }
