@@ -544,7 +544,68 @@ details.card summary { cursor: pointer; font-weight: 700; }
 .project-head { display: flex; justify-content: space-between; gap: 18px; }
 .head-links { display: grid; align-content: start; justify-items: end; gap: 6px; font-size: 14px; max-width: 280px; text-align: right; }
 
+.sheet-thumbs {
+  list-style: none;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 0 0 12px;
+  padding: 0;
+}
+.sheet-thumbs button {
+  width: 148px;
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  text-align: left;
+  padding: 6px;
+}
+.sheet-thumbs img {
+  width: 100%;
+  height: 92px;
+  object-fit: contain;
+  background: #f7f4ee;
+}
+.sheet-thumbs button.is-active { border-color: var(--navy); background: #eef3f7; }
 .sheet-toolbar { display: flex; justify-content: space-between; gap: 12px; align-items: start; flex-wrap: wrap; }
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  border: 0;
+  background: rgba(18, 38, 58, 0.55);
+  padding: 0;
+}
+.sheet-viewport.is-full {
+  position: fixed;
+  inset: 28px;
+  z-index: 21;
+  height: auto;
+  background: white;
+}
+.sheet-close {
+  position: fixed;
+  top: 40px;
+  right: 40px;
+  z-index: 22;
+}
+.massing-viewer, model-viewer.massing-viewer {
+  width: 100%;
+  height: 480px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.massing-still, .massing-cutaway img {
+  width: 100%;
+  max-height: 480px;
+  object-fit: contain;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.massing-cutaway { margin: 12px 0 0; }
+.massing-cutaway figcaption { color: var(--ink-soft); font-size: 13px; }
 .sheet-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
 .sheet-tabs button { display: grid; text-align: left; }
 .sheet-tabs button.is-active { border-color: var(--navy); background: #eef3f7; }

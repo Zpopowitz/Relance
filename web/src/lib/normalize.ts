@@ -160,6 +160,9 @@ function normalizeArchProject(raw: unknown): ArchProject | null {
       })
       .filter((sheet): sheet is ArchProject["sheets"][number] => sheet !== null),
     planset_pdf_path: emptyToNull(doc.planset_pdf_path),
+    model_glb: emptyToNull(doc.model_glb),
+    render: emptyToNull(doc.render),
+    render_cutaway: emptyToNull(doc.render_cutaway),
     sources: stringList(doc.sources),
     assumptions: stringList(doc.assumptions),
   };

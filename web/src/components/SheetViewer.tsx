@@ -7,6 +7,7 @@ export function SheetViewer({ sheets, pdfPath }: { sheets: ArchSheet[]; pdfPath:
   const [scale, setScale] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [failed, setFailed] = useState(false);
+  const [fullSize, setFullSize] = useState(false);
   const viewportRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
   const sheet = sheets[index] ?? sheets[0];
@@ -18,6 +19,15 @@ export function SheetViewer({ sheets, pdfPath }: { sheets: ArchSheet[]; pdfPath:
     setOffset({ x: 0, y: 0 });
     setFailed(false);
   }, [index, src]);
+
+  useEffect(() => {
+    if (!fullSize) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setFullSize(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [fullSize]);
 
   useEffect(() => {
     const node = viewportRef.current;
@@ -37,22 +47,29 @@ export function SheetViewer({ sheets, pdfPath }: { sheets: ArchSheet[]; pdfPath:
 
   return (
     <div className="sheet-viewer">
+      <ul className="sheet-thumbs">
+        {sheets.map((item, itemIndex) => {
+          const thumb = outputUrl(item.svg_path);
+          return (
+            <li key={`${item.sheet_number}-${item.svg_path}`}>
+              <button
+                type="button"
+                aria-current={itemIndex === index}
+                className={itemIndex === index ? "is-active" : ""}
+                onClick={() => {
+                  setIndex(itemIndex);
+                  setFullSize(true);
+                }}
+              >
+                {thumb ? <img src={thumb} alt="" /> : null}
+                <span className="num">{item.sheet_number}</span>
+                <span>{item.title}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
       <div className="sheet-toolbar">
-        <div role="tablist" aria-label="Plan sheets" className="sheet-tabs">
-          {sheets.map((item, itemIndex) => (
-            <button
-              key={`${item.sheet_number}-${item.svg_path}`}
-              type="button"
-              role="tab"
-              aria-selected={itemIndex === index}
-              className={itemIndex === index ? "is-active" : ""}
-              onClick={() => setIndex(itemIndex)}
-            >
-              <span className="num">{item.sheet_number}</span>
-              <span>{item.title}</span>
-            </button>
-          ))}
-        </div>
         <div className="sheet-actions">
           <button type="button" onClick={() => setScale((current) => Math.min(6, current * 1.15))} aria-label="Zoom in">
             +
@@ -78,9 +95,17 @@ export function SheetViewer({ sheets, pdfPath }: { sheets: ArchSheet[]; pdfPath:
           )}
         </div>
       </div>
-      <p className="sheet-help">Scroll to zoom. Drag to pan. Sheets are drawings, not photographs.</p>
+      <p className="sheet-help">Choose a sheet. Scroll to zoom. Drag to pan.</p>
+      {fullSize ? (
+        <>
+          <button type="button" className="sheet-backdrop" aria-label="Close sheet" onClick={() => setFullSize(false)} />
+          <button type="button" className="sheet-close" onClick={() => setFullSize(false)}>
+            Close
+          </button>
+        </>
+      ) : null}
       <div
-        className="sheet-viewport"
+        className={fullSize ? "sheet-viewport is-full" : "sheet-viewport"}
         ref={viewportRef}
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId);

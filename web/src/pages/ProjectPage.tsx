@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useCatalog } from "../context/DataContext";
 import { useReview } from "../context/ReviewContext";
@@ -7,6 +7,10 @@ import { MarkdownView } from "../components/MarkdownView";
 import { DecisionPill, SimulatedBadge, TierPill } from "../components/Pills";
 import { DelayLegend, DelayStack } from "../components/DelayStack";
 import { SheetViewer } from "../components/SheetViewer";
+
+const MassingPanel = lazy(() =>
+  import("../components/MassingPanel").then((mod) => ({ default: mod.MassingPanel })),
+);
 import { formatNumber, formatUSD, humanizeKey } from "../lib/format";
 import { typeLabel } from "../lib/labels";
 import { tierFromScore } from "../lib/scoring";
@@ -461,6 +465,11 @@ function ArchitectureSection({
             );
           })}
         </ul>
+      ) : null}
+      {architecture.model_glb || architecture.render ? (
+        <Suspense fallback={null}>
+          <MassingPanel project={architecture} />
+        </Suspense>
       ) : null}
       <h3>Plan set</h3>
       <SheetViewer sheets={architecture.sheets} pdfPath={architecture.planset_pdf_path} />

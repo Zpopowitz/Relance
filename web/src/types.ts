@@ -76,6 +76,9 @@ export interface ArchProject {
   program_md_path: string;
   sheets: ArchSheet[];
   planset_pdf_path: string | null;
+  model_glb: string | null;
+  render: string | null;
+  render_cutaway: string | null;
   sources: string[];
   assumptions: string[];
 }
