@@ -49,6 +49,7 @@ LABELS = {
     "energy_intensity": "Energy intensity",
     "cost_uncertainty": "Cost uncertainty in the capital plan",
     "equity_need": "Equity: share of low-income students",
+    "cost_of_delay_3yr": "Cost of waiting 3 years",
 }
 FACTOR_SOURCE = {
     "building_condition": f"{SRC}/DERIVED_school_buildings.csv",
@@ -667,18 +668,32 @@ def score_enrollment(record: dict | None) -> dict | None:
     return None
 
 
+# Same BERDO site total copied onto two buildings (same EUI and same GHG).
+BERDO_SHARED = {
+    "BPS-116": "Madison Park and the O'Bryant share one copied BERDO total",
+    "BPS-101": "the O'Bryant and Madison Park share one copied BERDO total",
+    "BPS-040A": "Mission Hill and the Muñoz Academy share one copied BERDO total",
+    "BPS-040B": "the Muñoz Academy and Mission Hill share one copied BERDO total",
+    "BPS-011A": "the two West Roxbury complex records share one copied BERDO total",
+    "BPS-011B": "the two West Roxbury complex records share one copied BERDO total",
+}
+
+
 def score_energy(building: dict) -> dict | None:
     eui = building["eui"]
     if eui is None:
         return None
     # 50 kBtu/sf sits at the low end of this school set; 120 is the top of the scale.
     normalized = clamp((eui - 50) / 70)
+    shared = BERDO_SHARED.get(building["building_id"])
+    shared_clause = f", and {shared}, so this intensity is not unique to one structure" if shared else ""
     return {
         "normalized": normalized,
         "raw_value": f"{eui:.1f} kBtu/sf",
         "because": (
             f"BERDO 2023 site energy use, as joined onto the building table, was {eui:.1f} "
             f"kBtu per square foot, on a scale where 50 is the bottom of this factor and 120 is the top"
+            f"{shared_clause}"
         ),
         "source_is_simulated": False,
         "source_file": FACTOR_SOURCE["energy_intensity"],
@@ -1017,6 +1032,109 @@ def tier_for(score: Decimal) -> str:
     return "low"
 
 
+def weights_for(include_delay: bool) -> dict[str, Decimal]:
+    """Eight facility factors, plus cost-of-waiting at 10% when the cost model is present.
+
+    The original eight are scaled by 0.9 so they keep the same relative importance and the
+    full set still sums to 1. Allocation does not use this factor's dollars.
+    """
+    if not include_delay:
+        return dict(WEIGHTS)
+    scaled = {key: value * Decimal("0.9") for key, value in WEIGHTS.items()}
+    scaled["cost_of_delay_3yr"] = Decimal("0.10")
+    return scaled
+
+
+def load_cost_model() -> dict | None:
+    path = ROOT / "output" / "cost_model.json"
+    if not path.exists():
+        print(
+            "output/cost_model.json is not in the tree yet "
+            "(cost-model PR). Cost-of-waiting factor and net city cost are omitted."
+        )
+        return None
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    by_id = {row["project_id"]: row for row in payload["projects"]}
+    return {"by_id": by_id, "generated_at": payload.get("generated_at"), "path": str(path)}
+
+
+def rescore(project: dict) -> None:
+    exact = sum(
+        (factor["weight"] * factor["normalized"] for factor in project["risk"]["factors"]),
+        Decimal("0"),
+    ) * 100
+    score = exact.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+    project["risk"]["score"] = score
+    project["risk"]["tier"] = tier_for(score)
+    project["_exact_score"] = exact
+
+
+def attach_cost_model(projects: list[dict], model: dict, weights: dict[str, Decimal]) -> None:
+    by_id = model["by_id"]
+    ours = {project["project_id"] for project in projects}
+    missing = sorted(ours - set(by_id))
+    extra = sorted(set(by_id) - ours)
+    if missing or extra:
+        raise SystemExit(f"cost_model.json project ids do not match. Missing {missing}. Extra {extra}.")
+    delays = [int(by_id[project["project_id"]]["cost_of_delay_usd"]["3yr"]) for project in projects]
+    max_delay = max(delays) if delays else 1
+    if max_delay <= 0:
+        max_delay = 1
+    weight = weights["cost_of_delay_3yr"]
+    for project in projects:
+        row = by_id[project["project_id"]]
+        theirs = int(row["capital_plan_usd"])
+        mine = int(project["cost"]["capital_plan_usd"])
+        if abs(mine - theirs) > 1:
+            project["data_flags"].append(
+                f"FY27 capital_plan_usd {usd(mine)} differs from output/cost_model.json {usd(theirs)}."
+            )
+        delay = int(row["cost_of_delay_usd"]["3yr"])
+        escalated = int(row["escalated_usd"])
+        reimbursement = int(row["msba_reimbursement_usd"])
+        net_city = int(row["net_city_cost_usd"])
+        project["cost"]["escalated_usd"] = escalated
+        project["cost"]["msba_reimbursement_usd"] = reimbursement
+        project["cost"]["net_city_cost_usd"] = net_city
+        project["cost"]["cost_of_delay_3yr_usd"] = delay
+        project["cost_of_delay_3yr_rank"] = int(row["cost_of_delay_3yr_rank"])
+        project["cost"]["basis"] += (
+            f" From output/cost_model.json, the escalated gross is {usd(escalated)}, "
+            f"expected MSBA reimbursement is {usd(reimbursement)}, and net cost to the city is {usd(net_city)}. "
+            f"Waiting three years adds {usd(delay)}. "
+            f"The allocation still charges the planning cost above, not the net."
+        )
+        if "output/cost_model.json" not in project["cost"]["sources"]:
+            project["cost"]["sources"].append("output/cost_model.json")
+        drivers = row.get("delay_drivers") or []
+        simulated = any(bool(driver.get("is_simulated")) for driver in drivers)
+        norm = q4(delay / max_delay)
+        if simulated:
+            sim_clause = ", and the repair-bill slice is simulated rather than a work-order history"
+        else:
+            sim_clause = ", with no simulated repair slice on this project"
+        explanation = (
+            f"Waiting three years adds {usd(delay)} in city escalation and, where the cost model counted them, "
+            f"repair bills, energy, and BERDO payments, which is {float(norm):.0%} of the largest "
+            f"three-year delay in this plan ({usd(max_delay)}){sim_clause}."
+        )
+        contribution = (weight * norm * Decimal(100)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        project["risk"]["factors"].append(
+            {
+                "key": "cost_of_delay_3yr",
+                "label": LABELS["cost_of_delay_3yr"],
+                "weight": weight,
+                "raw_value": delay,
+                "normalized": norm,
+                "contribution": contribution,
+                "source_file": "output/cost_model.json",
+                "source_is_simulated": simulated,
+                "explanation": explanation,
+            }
+        )
+        rescore(project)
+
+
 def build_projects() -> tuple[list[dict], dict]:
     fy27 = load_fy27()
     missing = sorted(set(fy27) - set(CATALOG))
@@ -1087,6 +1205,8 @@ def build_projects() -> tuple[list[dict], dict]:
         condition_counts[building["condition"] or "Not Assessed"] += 1
 
     projects = []
+    cost_model = load_cost_model()
+    weights = weights_for(cost_model is not None)
     unrounded_sum = Decimal("0")
     for project_id in sorted(fy27):
         record = fy27[project_id]
@@ -1130,14 +1250,29 @@ def build_projects() -> tuple[list[dict], dict]:
             flags.append(
                 "DESE enrollment on the derived building table is shared with a different school for "
                 + ", ".join(ambiguous_here)
-                + ". Those headcounts were not used in the enrollment factor."
+                + ". Those headcounts were not used in the enrollment factor. School labels use the BuildBPS name, not the DESE name."
+            )
+        if "BPS-037" in meta["buildings"] or "BPS-121" in meta["buildings"]:
+            flags.append(
+                "Labels use the BuildBPS building name. BPS-037 (Kenny) and BPS-121 (UP Academy Holland) "
+                "share the DESE name Holland Elementary, which is not used."
+            )
+        shared_berdo = [bid for bid in meta["buildings"] if bid in BERDO_SHARED]
+        if shared_berdo:
+            flags.append(
+                "BERDO 2023 energy and emissions are copied across two buildings for "
+                + ", ".join(shared_berdo)
+                + ". The energy factor uses that copied intensity and says so. "
+                + "GHG_MTCO2E_2023 is kilograms despite the metric-ton name, and this score does not use it."
             )
         msba = msba_flag(meta["msba_queries"], msba_rows)
         if msba:
             flags.append(msba)
 
         factors = []
-        for key in WEIGHTS:
+        for key in weights:
+            if key == "cost_of_delay_3yr":
+                continue
             if key == "cost_uncertainty":
                 chosen = score_cost_uncertainty(project_id, plan["fy27"], history.get(project_id, {}))
             else:
@@ -1150,7 +1285,7 @@ def build_projects() -> tuple[list[dict], dict]:
                 if not meta["buildings"] and len(flags) > before:
                     flags.pop()
             norm = q4(chosen["normalized"])
-            weight = WEIGHTS[key]
+            weight = weights[key]
             contribution = (weight * norm * Decimal(100)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
             factors.append(
                 {
@@ -1181,6 +1316,8 @@ def build_projects() -> tuple[list[dict], dict]:
                 "project_name": record["project_name"],
                 "school_name": meta["school_name"],
                 "building_id": building_id_for(meta),
+                "building_ids": list(meta["buildings"]),
+                "sites": list(record["locations"]),
                 "neighborhood": neighborhood_for(meta, buildings),
                 "project_type": meta["project_type"],
                 "needs_building_program": meta["needs_building_program"],
@@ -1208,6 +1345,9 @@ def build_projects() -> tuple[list[dict], dict]:
             }
         )
 
+    if cost_model is not None:
+        attach_cost_model(projects, cost_model, weights)
+
     projects.sort(key=lambda item: (-item["risk"]["score"], item["project_id"]))
     for index, project in enumerate(projects, start=1):
         project["risk"]["rank"] = index
@@ -1221,6 +1361,8 @@ def build_projects() -> tuple[list[dict], dict]:
         "rate_cap": rate_cap,
         "condition_counts": dict(condition_counts),
         "building_count": len(buildings),
+        "weights": weights,
+        "cost_model_joined": cost_model is not None,
         "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
     }
     return projects, meta_out
@@ -1277,7 +1419,8 @@ def allocate(projects: list[dict], budget: int) -> dict:
             "or FY26. In that case the earlier published budget is charged, because the line was cut back toward "
             "a study and the building did not get cheaper in this file. If a project does not fit, skip it, "
             "record the remaining balance in the reason, and try the next project. Simulated repair, renovation, "
-            "and replacement ranges are not charged. This is a screen for the School Committee, not a vote."
+            "and replacement ranges are not charged. This is a screen for the School Committee, not a vote. "
+            "Net cost to the city, after the modeled MSBA reimbursement, is shown beside the planning cost and is not what the allocation spends."
         ),
         "funded": funded,
         "deferred": deferred,
@@ -1319,9 +1462,10 @@ def sanity(projects: list[dict], allocation: dict, payload: dict) -> None:
     errors = []
     if len(projects) != 39:
         errors.append(f"expected 39 projects, found {len(projects)}")
-    weight_sum = sum(WEIGHTS.values())
-    if weight_sum != Decimal("1.00"):
-        errors.append(f"weights sum to {weight_sum}")
+    if projects:
+        weight_sum = sum((factor["weight"] for factor in projects[0]["risk"]["factors"]), Decimal("0"))
+        if weight_sum != Decimal("1.00") and abs(weight_sum - Decimal("1")) > Decimal("0.0001"):
+            errors.append(f"weights sum to {weight_sum}")
     ranks = [project["risk"]["rank"] for project in projects]
     if ranks != list(range(1, len(projects) + 1)):
         errors.append(f"ranks are not 1..n in order: {ranks}")
@@ -1346,11 +1490,16 @@ def sanity(projects: list[dict], allocation: dict, payload: dict) -> None:
             errors.append("cumulative exceeds budget")
     for project in projects:
         factors = project["risk"]["factors"]
-        if len(factors) != len(WEIGHTS):
+        if len(factors) != len(projects[0]["risk"]["factors"]):
             errors.append(f"{project['project_id']} factor count")
+        if not str(project["project_id"]).startswith("CPS"):
+            errors.append(f"project_id is not a capital-plan number: {project['project_id']}")
+        if not isinstance(project.get("sites"), list):
+            errors.append(f"{project['project_id']} missing sites")
         exact = Decimal("0")
         for factor in factors:
-            if not factor["source_file"].startswith("data/schools/"):
+            source = factor["source_file"]
+            if not (source.startswith("data/schools/") or source == "output/cost_model.json"):
                 errors.append(f"{project['project_id']} {factor['key']} missing source")
             if not factor["explanation"] or not factor["explanation"].endswith("."):
                 errors.append(f"{project['project_id']} {factor['key']} explanation")
@@ -1397,7 +1546,7 @@ def main() -> None:
     projects, meta = build_projects()
     allocation = allocate(projects, meta["budget_total_usd"])
     source = budget_source(meta)
-    weights_out = {key: WEIGHTS[key] for key in WEIGHTS}
+    weights_out = meta["weights"]
     payload = {
         "generated_at": meta["generated_at"],
         "budget_total_usd": meta["budget_total_usd"],

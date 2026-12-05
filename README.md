@@ -71,3 +71,5 @@ The analysis reads the CSVs, not a hand-copied extract:
 - `SIMULATED_building_systems.csv`, `SIMULATED_work_orders.csv`, `SIMULATED_building_attributes.csv`, `SIMULATED_enrollment_projection.csv`, and `SIMULATED_cost_options.csv` for the factors and bands marked simulated.
 
 The method, weights, and gaps are in `output/methodology.md`.
+
+If `output/cost_model.json` is present (the cost-model pipeline, joined on the same `CPS` project number), the analysis adds net cost to the city and a "cost of waiting 3 years" factor. The allocation still spends the published planning cost, not the net after MSBA reimbursement. The $605 million brief figure matches neither the deduplicated plan total nor the double-counted row sum.

@@ -28,6 +28,15 @@ def money_exact(value: Decimal) -> str:
     return f"${quantized:,.2f}"
 
 
+def alt_weights(project: dict) -> tuple[dict[str, Decimal], Decimal]:
+    """Move 4 percentage points from energy to equity, leaving every other weight put."""
+    weights = {factor["key"]: factor["weight"] for factor in project["risk"]["factors"]}
+    shift = min(Decimal("0.04"), weights.get("energy_intensity", Decimal("0")))
+    weights["energy_intensity"] = weights["energy_intensity"] - shift
+    weights["equity_need"] = weights["equity_need"] + shift
+    return weights, shift
+
+
 def rescore(project: dict, weights: dict[str, Decimal]) -> Decimal:
     total = sum(
         (weights[factor["key"]] * factor["normalized"] for factor in project["risk"]["factors"]),
@@ -106,6 +115,15 @@ def render_brief(project: dict, status: str, item: dict, total_projects: int) ->
         )
     else:
         decision_line = f"**Deferred.** {item['reason']}"
+    extra_lines = []
+    if "net_city_cost_usd" in cost:
+        extra_lines.append(f"| Net cost to the city | {usd(cost['net_city_cost_usd'])} |")
+        extra_lines.append(f"| Escalated gross | {usd(cost['escalated_usd'])} |")
+        extra_lines.append(f"| Expected MSBA reimbursement | {usd(cost['msba_reimbursement_usd'])} |")
+        extra_lines.append(f"| Cost of waiting 3 years | {usd(cost['cost_of_delay_3yr_usd'])} |")
+    if project.get("cost_of_delay_3yr_rank"):
+        extra_lines.append(f"| Rank on 3-year cost of waiting | {project['cost_of_delay_3yr_rank']} of {total_projects} |")
+    extra_cost_rows = "\n".join(extra_lines)
     sources = "\n".join(f"- `{path}`" for path in cost["sources"])
     flags = "\n".join(f"- {flag}" for flag in project["data_flags"]) or "- None."
     factor_sources = "\n".join(
@@ -124,7 +142,7 @@ Requires human sign-off.
 **Building id:** {building}
 **Type:** {project['project_type'].replace('_', ' ')}
 **FY27 status:** {project['status']} ({project['sub_category']})
-**Location field:** {locations}
+**Sites (capital-plan locations, budget counted once):** {locations}
 
 {description}
 
@@ -137,6 +155,7 @@ Requires human sign-off.
 | Planning cost charged to the allocation | {usd(cost['total_usd'])} |
 | FY27 capital plan line | {usd(cost['capital_plan_usd'])} |
 | Estimate band | {usd(cost['estimate_low_usd'])} – {usd(cost['estimate_high_usd'])} |
+{extra_cost_rows}
 
 {cost['basis']}
 
@@ -195,6 +214,30 @@ def render_methodology(projects: list[dict], allocation: dict, meta: dict, budge
         deferred_rows.append(
             f"| {item['rank']} | {item['project_id']} | {project['project_name']} | {usd(item['amount_usd'])} | {item['reason']} |"
         )
+    weight_by_key = {factor["key"]: factor["weight"] for factor in projects[0]["risk"]["factors"]}
+
+    def wp(key: str) -> str:
+        value = weight_by_key.get(key)
+        if value is None:
+            return "n/a"
+        return f"{float(value) * 100:.1f}%"
+
+    if "cost_of_delay_3yr" in weight_by_key:
+        delay_row = (
+            f"| Cost of waiting 3 years | {wp('cost_of_delay_3yr')} | "
+            "Three-year cost of delay divided by the largest three-year delay in this plan | "
+            "`output/cost_model.json` | Only when that project's delay stack includes a simulated repair-bill slice. |"
+        )
+        delay_note = (
+            "Cost of waiting is joined from `output/cost_model.json` on `project_id`. "
+            "It is a factor. It is not added into the planning cost the allocation spends."
+        )
+    else:
+        delay_row = ""
+        delay_note = (
+            "`output/cost_model.json` was not in the tree for this run, so net city cost and "
+            "the cost of waiting are not in the score. Rerun `python analysis/run.py` after that file lands."
+        )
     return f"""# How Relance scores and funds the BPS capital plan
 
 This note is for a School Committee member who wants to see the math without opening the code. Relance reads the city's FY27–31 capital plan, prices each Boston Public Schools project, scores how risky it is to wait, and then spends the published BPS envelope in that order.
@@ -209,7 +252,7 @@ The file has **{meta['row_count_bps']}** BPS rows, not 39. Some projects are lis
 
 The 39 published budgets sum to **{money_exact(meta['unrounded_bps_sum'])}** before rounding. Two lines are not whole dollars (`CPS25132` at $499,999.50 and `CPS25319` at $25,192,387.30). Rounded half-up, the envelope used here is **{usd(meta['budget_total_usd'])}**.
 
-The hackathon brief said about $605 million. **That number is not in the capital plan file.** We used the file. The same note is stored in `budget_source` on `output/projects.json`.
+The **$605 million** figure in the hackathon brief matches neither total. It is not the deduplicated project-number total of **{usd(meta['budget_total_usd'])}**, and it is not the double-counted row sum of **$659,927,256**. The same note is stored in `budget_source` on `output/projects.json`. Each project carries `sites`, the capital-plan location names, with the budget counted once. `project_id` is the capital-plan project number (`CPS25133` and the rest) so it joins `output/cost_model.json`.
 
 ## What "total cost" means
 
@@ -223,9 +266,9 @@ Dollars already marked expended are noted in the brief and are not subtracted. T
 
 ## The risk score
 
-Eight factors. Weights sum to 1. Each factor is scaled from 0 to 1. Higher means more reason not to wait.
+{len(projects[0]['risk']['factors'])} factors. Weights sum to 1. Each factor is scaled from 0 to 1. Higher means more reason not to wait.
 
-**Score = 100 × (weight₁ × value₁ + … + weight₈ × value₈).**
+**Score = 100 × the sum of weight times value.**
 
 The same formula is stored on every project, so a dashboard can recompute the score when staff move the weights, without a new data pull. Changing weights is not official until someone signs their name.
 
@@ -246,16 +289,19 @@ This run: {tiers['critical']} critical, {tiers['high']} high, {tiers['medium']} 
 
 | Factor | Weight | What a high score means | Source file | Simulated? |
 |---|---:|---|---|---|
-| Building condition | 20% | BuildBPS rated the building Poor (1.00), Fair (0.70), not assessed or missing (0.55), Good (0.35), or Excellent (0.10) | `data/schools/DERIVED_school_buildings.csv` | No. The rating was published in BuildBPS 2015-16. The derived table is the joined copy we could read as text. |
-| Systems condition and remaining life | 18% | Boilers, roofs, windows, and the other 15 systems are in poor condition, past their expected life, or marked urgent | `data/schools/SIMULATED_building_systems.csv` | **Yes.** The file ages the real 2015 ratings forward to 2026. It is not an inspection. |
-| Work-order frequency and cost trend | 12% | Many recent tickets, a high share of emergency and high priority, or material cost rising versus the prior two years | `data/schools/SIMULATED_work_orders.csv` | **Yes.** Synthetic maintenance tickets, Dec 2021–Nov 2026. |
-| Enrollment versus capacity | 12% | The school is over about 90% of design capacity now or in the 2032 projection (full risk at 130%), or the projection falls under 65% and enrollment is declining | `data/schools/SIMULATED_enrollment_projection.csv` | **Yes** when capacity or the projection is used. Capacity is `SIMULATED_building_attributes.csv`. The actual headcount is public DESE enrollment on the building table and in `PUBLIC_enrollment_history.csv`. If capacity is missing, the factor uses only that public trend and is marked not simulated. |
-| Building age | 10% | Effective age, divided by 110 years and capped at 1. Effective age is 2026 minus the later of year built and the MSBA renovation year | `data/schools/DERIVED_school_buildings.csv` | No. Year built comes from BuildBPS. |
-| Equity | 10% | A higher share of low-income students in SY2026. The share itself is the 0–1 score | `data/schools/DERIVED_school_buildings.csv` | No. The figure is the DESE low-income share carried on the building table. |
-| Cost uncertainty | 10% | The published budget for this project number has swung widely across FY24–FY27. The score is (high − low) / high. A project that exists only in FY27 is set to 0.30 | FY24, FY25, and FY26 files in `data/schools/capital_plan_history/`, compared with `PUBLIC_capital_plan_fy27.csv` | No. These are the city's published plans. |
-| Energy intensity | 8% | Higher site energy use in 2023. 50 kBtu per square foot is the bottom of the scale and 120 is the top | `data/schools/DERIVED_school_buildings.csv` | No. The intensity is the BERDO 2023 figure joined onto the building table. |
+| Building condition | {wp('building_condition')} | BuildBPS rated the building Poor (1.00), Fair (0.70), not assessed or missing (0.55), Good (0.35), or Excellent (0.10) | `data/schools/DERIVED_school_buildings.csv` | No. The rating was published in BuildBPS 2015-16. The derived table is the joined copy we could read as text. |
+| Systems condition and remaining life | {wp('systems_health')} | Boilers, roofs, windows, and the other 15 systems are in poor condition, past their expected life, or marked urgent | `data/schools/SIMULATED_building_systems.csv` | **Yes.** The file ages the real 2015 ratings forward to 2026. It is not an inspection. |
+| Work-order frequency and cost trend | {wp('work_order_pressure')} | Many recent tickets, a high share of emergency and high priority, or material cost rising versus the prior two years | `data/schools/SIMULATED_work_orders.csv` | **Yes.** Synthetic maintenance tickets, Dec 2021–Nov 2026. |
+| Enrollment versus capacity | {wp('enrollment_mismatch')} | The school is over about 90% of design capacity now or in the 2032 projection (full risk at 130%), or the projection falls under 65% and enrollment is declining | `data/schools/SIMULATED_enrollment_projection.csv` | **Yes** when capacity or the projection is used. Capacity is `SIMULATED_building_attributes.csv`. The actual headcount is public DESE enrollment on the building table and in `PUBLIC_enrollment_history.csv`. If capacity is missing, the factor uses only that public trend and is marked not simulated. |
+| Building age | {wp('building_age')} | Effective age, divided by 110 years and capped at 1. Effective age is 2026 minus the later of year built and the MSBA renovation year | `data/schools/DERIVED_school_buildings.csv` | No. Year built comes from BuildBPS. |
+| Equity | {wp('equity_need')} | A higher share of low-income students in SY2026. The share itself is the 0–1 score | `data/schools/DERIVED_school_buildings.csv` | No. The figure is the DESE low-income share carried on the building table. Labels use the BuildBPS name, because Kenny (BPS-037) and UP Academy Holland (BPS-121) share the DESE name Holland Elementary. |
+| Cost uncertainty | {wp('cost_uncertainty')} | The published budget for this project number has swung widely across FY24–FY27. The score is (high − low) / high. A project that exists only in FY27 is set to 0.30 | FY24, FY25, and FY26 files in `data/schools/capital_plan_history/`, compared with `PUBLIC_capital_plan_fy27.csv` | No. These are the city's published plans. |
+| Energy intensity | {wp('energy_intensity')} | Higher site energy use in 2023. 50 kBtu per square foot is the bottom of the scale and 120 is the top | `data/schools/DERIVED_school_buildings.csv` | No. The intensity is the BERDO 2023 figure joined onto the building table. Some buildings share one copied BERDO total (Madison Park with the O'Bryant, Muñoz with Mission Hill, the two West Roxbury records). The column `GHG_MTCO2E_2023` is kilograms, not metric tons, and it is not used in this score. |
+{delay_row}
 
-Why these weights: condition and systems lead, because a failed roof or boiler is why a project is urgent. Work orders show the building is already generating repairs. Enrollment catches both overcrowding and a school that is emptying, which the planning context says not to pour capital into. Age and the low-income share follow the stated priority for the oldest buildings and the highest-need schools. Cost uncertainty flags a number that has already moved, which is a delivery risk. Energy is smaller on purpose: a high bill matters for the Green New Deal goal, and it is not the same thing as a failed boiler.
+{delay_note}
+
+Why these weights: condition and systems lead, because a failed roof or boiler is why a project is urgent. Work orders show the building is already generating repairs. Enrollment catches both overcrowding and a school that is emptying, which the planning context says not to pour capital into. Age and the low-income share follow the stated priority for the oldest buildings and the highest-need schools. Cost uncertainty flags a number that has already moved, which is a delivery risk. Energy is smaller on purpose: a high bill matters for the Green New Deal goal, and it is not the same thing as a failed boiler. Cost of waiting, when the cost model is present, is 10 percent. The other weights are scaled by 0.9 so they keep the same order of importance. A large project such as White Stadium can lead the cost-of-waiting list without leading the risk list. The allocation does not spend `net_city_cost_usd`. That figure is the escalated gross minus modeled MSBA reimbursement, shown beside the planning cost. Whether reimbursement frees room in the capital envelope is a treasury question, not something this screen assumes.
 
 Work-order volume is divided by **{meta['rate_cap']:.0f} orders per year**, the 90th percentile among the {meta['building_count']} buildings, so an ordinary building does not all score as the maximum.
 
@@ -301,7 +347,9 @@ Every factor on every project carries `source_file` and `source_is_simulated`. I
 
 ## Known gaps
 
-- **$605 million is not in the data.** The deduplicated FY27 BPS total is {money_exact(meta['unrounded_bps_sum'])}. The 51-row sum is $659,927,256.10 and double-counts.
+- **$605 million matches neither total.** The deduplicated FY27 BPS total is {money_exact(meta['unrounded_bps_sum'])} ({usd(meta['budget_total_usd'])} in whole dollars). The 51-row sum is $659,927,256.10 and double-counts. The brief's $605 million is neither number.
+- **`GHG_MTCO2E_2023` is kilograms, not metric tons.** The name says metric tons. The values are about the right size in kilograms per square foot. This score does not use the column. Treating it as tons would overstate a BERDO penalty about a thousand-fold.
+- **Some BERDO totals are copied onto two buildings** (same energy intensity and the same greenhouse-gas figure): Madison Park with the O'Bryant, the Muñoz Academy with Mission Hill, and the two West Roxbury complex records. The energy factor flags those buildings. It does not pretend the copied intensity is a separate meter.
 - **`PUBLIC_schools_buildbps_2015-16.csv` is not valid UTF-8**, so condition, year built, enrollment, low-income share, and energy intensity are read from `DERIVED_school_buildings.csv`. The schools README says that table was joined from BuildBPS, DESE, and BERDO. Check the original when a single rating will be quoted in a vote.
 - **The capital plan does not carry building ids.** Matches are a name crosswalk in `analysis/catalog.py`, and each brief lists the buildings used. Boston Collaborative High School is in the state directory and not in the 141-building table. White Stadium is not a school building in that table. The new Roxbury preK-6 project names no site.
 - **Some derived DESE names disagree with the BuildBPS name** (Kenny / Holland on BPS-037). The crosswalk follows the capital plan and the BuildBPS name. Where one DESE code is pasted onto two schools that are not a lower/upper pair, enrollment is not used for those buildings. A real lower/upper campus (Curley, Eliot, Kilmer, Roosevelt, Warren-Prescott) keeps one headcount compared with the sum of the buildings' simulated capacities.
@@ -361,9 +409,13 @@ def render_demo(projects: list[dict], allocation: dict, by_id: dict) -> str:
                 f"That is the rule: skip, then keep going."
             )
 
+    alt, shift = alt_weights(projects[0])
+    energy_from = projects[0]["risk"]["factors"]
+    energy_now = next(factor["weight"] for factor in energy_from if factor["key"] == "energy_intensity")
+    equity_now = next(factor["weight"] for factor in energy_from if factor["key"] == "equity_need")
     moves = []
     for project in projects:
-        updated = rescore(project, WEIGHTS_ALT)
+        updated = rescore(project, alt)
         moves.append((updated - project["risk"]["score"], project, updated))
     moves.sort(key=lambda item: item[0])
     down = moves[0]
@@ -406,7 +458,7 @@ Boston Public Schools has 141 buildings and **39** projects in the FY27–31 cap
 
 Open the ranking, highest risk first.
 
-Point at **{top['project_name']}** ({top['project_id']}). Score **{top['risk']['score']}**, tier **{top['risk']['tier']}**, rank **{top['risk']['rank']}** of 39. Planning cost **{usd(top['cost']['total_usd'])}**. Say: the score is 0 to 100. It is a weighted sum of eight factors. Nothing in the score is a hidden adjustment.
+Point at **{top['project_name']}** ({top['project_id']}). Score **{top['risk']['score']}**, tier **{top['risk']['tier']}**, rank **{top['risk']['rank']}** of 39. Planning cost **{usd(top['cost']['total_usd'])}**. Say: the score is 0 to 100. It is a weighted sum of {len(top['risk']['factors'])} factors. Nothing in the score is a hidden adjustment. White Stadium can sit at the top because waiting on a $135 million line is expensive, not because the stadium is a failing school. That is why the cost-of-waiting weight is separate and an override needs a name.
 
 ## 0:50 — Factor drill-down (30 seconds)
 
@@ -420,11 +472,11 @@ If you want a single building with a public Poor rating, open **{contrast['proje
 
 ## 1:20 — Weight change and override with sign-off (30 seconds)
 
-Move **energy** from 8% to 4% and **equity** from 10% to 14%. The weights still sum to 1. The screen should recompute from the stored 0–1 values. No new data pull.
+Move **energy** from {float(energy_now)*100:.1f}% to {float(energy_now - shift)*100:.1f}% and **equity** from {float(equity_now)*100:.1f}% to {float(equity_now + shift)*100:.1f}%. The weights still sum to 1. The screen should recompute from the stored 0–1 values. No new data pull.
 
 On the committed scores, that shift moves **{up[1]['project_name']}** from {up[1]['risk']['score']} to **{up[2]}**, and **{down[1]['project_name']}** from {down[1]['risk']['score']} to **{down[2]}**. Say those two names if the dashboard matches. If it does not, stop and use the committed ranking. Do not invent a third number.
 
-Then override one project, for example mark {top['project_name']} "fund even if the score drops," or the reverse. The screen asks for a **name and a reason**. That is the sign-off. The original eight factors stay on the record. The model does not apply the override by itself. Requires human sign-off.
+Then override one project, for example mark {top['project_name']} "fund even if the score drops," or the reverse. The screen asks for a **name and a reason**. That is the sign-off. The original factors stay on the record. The model does not apply the override by itself. Requires human sign-off.
 
 ## 1:50 — Allocation cut line (30 seconds)
 

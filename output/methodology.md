@@ -12,7 +12,7 @@ The file has **51** BPS rows, not 39. Some projects are listed once per building
 
 The 39 published budgets sum to **$579,188,086.80** before rounding. Two lines are not whole dollars (`CPS25132` at $499,999.50 and `CPS25319` at $25,192,387.30). Rounded half-up, the envelope used here is **$579,188,087**.
 
-The hackathon brief said about $605 million. **That number is not in the capital plan file.** We used the file. The same note is stored in `budget_source` on `output/projects.json`.
+The **$605 million** figure in the hackathon brief matches neither total. It is not the deduplicated project-number total of **$579,188,087**, and it is not the double-counted row sum of **$659,927,256**. The same note is stored in `budget_source` on `output/projects.json`. Each project carries `sites`, the capital-plan location names, with the budget counted once. `project_id` is the capital-plan project number (`CPS25133` and the rest) so it joins `output/cost_model.json`.
 
 ## What "total cost" means
 
@@ -26,9 +26,9 @@ Dollars already marked expended are noted in the brief and are not subtracted. T
 
 ## The risk score
 
-Eight factors. Weights sum to 1. Each factor is scaled from 0 to 1. Higher means more reason not to wait.
+9 factors. Weights sum to 1. Each factor is scaled from 0 to 1. Higher means more reason not to wait.
 
-**Score = 100 × (weight₁ × value₁ + … + weight₈ × value₈).**
+**Score = 100 × the sum of weight times value.**
 
 The same formula is stored on every project, so a dashboard can recompute the score when staff move the weights, without a new data pull. Changing weights is not official until someone signs their name.
 
@@ -43,22 +43,25 @@ Tiers, from the score alone:
 | Medium | 30 up to 45 |
 | Low | below 30 |
 
-This run: 6 critical, 29 high, 4 medium, 0 low.
+This run: 3 critical, 25 high, 11 medium, 0 low.
 
 ### Factors, weights, and sources
 
 | Factor | Weight | What a high score means | Source file | Simulated? |
 |---|---:|---|---|---|
-| Building condition | 20% | BuildBPS rated the building Poor (1.00), Fair (0.70), not assessed or missing (0.55), Good (0.35), or Excellent (0.10) | `data/schools/DERIVED_school_buildings.csv` | No. The rating was published in BuildBPS 2015-16. The derived table is the joined copy we could read as text. |
-| Systems condition and remaining life | 18% | Boilers, roofs, windows, and the other 15 systems are in poor condition, past their expected life, or marked urgent | `data/schools/SIMULATED_building_systems.csv` | **Yes.** The file ages the real 2015 ratings forward to 2026. It is not an inspection. |
-| Work-order frequency and cost trend | 12% | Many recent tickets, a high share of emergency and high priority, or material cost rising versus the prior two years | `data/schools/SIMULATED_work_orders.csv` | **Yes.** Synthetic maintenance tickets, Dec 2021–Nov 2026. |
-| Enrollment versus capacity | 12% | The school is over about 90% of design capacity now or in the 2032 projection (full risk at 130%), or the projection falls under 65% and enrollment is declining | `data/schools/SIMULATED_enrollment_projection.csv` | **Yes** when capacity or the projection is used. Capacity is `SIMULATED_building_attributes.csv`. The actual headcount is public DESE enrollment on the building table and in `PUBLIC_enrollment_history.csv`. If capacity is missing, the factor uses only that public trend and is marked not simulated. |
-| Building age | 10% | Effective age, divided by 110 years and capped at 1. Effective age is 2026 minus the later of year built and the MSBA renovation year | `data/schools/DERIVED_school_buildings.csv` | No. Year built comes from BuildBPS. |
-| Equity | 10% | A higher share of low-income students in SY2026. The share itself is the 0–1 score | `data/schools/DERIVED_school_buildings.csv` | No. The figure is the DESE low-income share carried on the building table. |
-| Cost uncertainty | 10% | The published budget for this project number has swung widely across FY24–FY27. The score is (high − low) / high. A project that exists only in FY27 is set to 0.30 | FY24, FY25, and FY26 files in `data/schools/capital_plan_history/`, compared with `PUBLIC_capital_plan_fy27.csv` | No. These are the city's published plans. |
-| Energy intensity | 8% | Higher site energy use in 2023. 50 kBtu per square foot is the bottom of the scale and 120 is the top | `data/schools/DERIVED_school_buildings.csv` | No. The intensity is the BERDO 2023 figure joined onto the building table. |
+| Building condition | 18.0% | BuildBPS rated the building Poor (1.00), Fair (0.70), not assessed or missing (0.55), Good (0.35), or Excellent (0.10) | `data/schools/DERIVED_school_buildings.csv` | No. The rating was published in BuildBPS 2015-16. The derived table is the joined copy we could read as text. |
+| Systems condition and remaining life | 16.2% | Boilers, roofs, windows, and the other 15 systems are in poor condition, past their expected life, or marked urgent | `data/schools/SIMULATED_building_systems.csv` | **Yes.** The file ages the real 2015 ratings forward to 2026. It is not an inspection. |
+| Work-order frequency and cost trend | 10.8% | Many recent tickets, a high share of emergency and high priority, or material cost rising versus the prior two years | `data/schools/SIMULATED_work_orders.csv` | **Yes.** Synthetic maintenance tickets, Dec 2021–Nov 2026. |
+| Enrollment versus capacity | 10.8% | The school is over about 90% of design capacity now or in the 2032 projection (full risk at 130%), or the projection falls under 65% and enrollment is declining | `data/schools/SIMULATED_enrollment_projection.csv` | **Yes** when capacity or the projection is used. Capacity is `SIMULATED_building_attributes.csv`. The actual headcount is public DESE enrollment on the building table and in `PUBLIC_enrollment_history.csv`. If capacity is missing, the factor uses only that public trend and is marked not simulated. |
+| Building age | 9.0% | Effective age, divided by 110 years and capped at 1. Effective age is 2026 minus the later of year built and the MSBA renovation year | `data/schools/DERIVED_school_buildings.csv` | No. Year built comes from BuildBPS. |
+| Equity | 9.0% | A higher share of low-income students in SY2026. The share itself is the 0–1 score | `data/schools/DERIVED_school_buildings.csv` | No. The figure is the DESE low-income share carried on the building table. Labels use the BuildBPS name, because Kenny (BPS-037) and UP Academy Holland (BPS-121) share the DESE name Holland Elementary. |
+| Cost uncertainty | 9.0% | The published budget for this project number has swung widely across FY24–FY27. The score is (high − low) / high. A project that exists only in FY27 is set to 0.30 | FY24, FY25, and FY26 files in `data/schools/capital_plan_history/`, compared with `PUBLIC_capital_plan_fy27.csv` | No. These are the city's published plans. |
+| Energy intensity | 7.2% | Higher site energy use in 2023. 50 kBtu per square foot is the bottom of the scale and 120 is the top | `data/schools/DERIVED_school_buildings.csv` | No. The intensity is the BERDO 2023 figure joined onto the building table. Some buildings share one copied BERDO total (Madison Park with the O'Bryant, Muñoz with Mission Hill, the two West Roxbury records). The column `GHG_MTCO2E_2023` is kilograms, not metric tons, and it is not used in this score. |
+| Cost of waiting 3 years | 10.0% | Three-year cost of delay divided by the largest three-year delay in this plan | `output/cost_model.json` | Only when that project's delay stack includes a simulated repair-bill slice. |
 
-Why these weights: condition and systems lead, because a failed roof or boiler is why a project is urgent. Work orders show the building is already generating repairs. Enrollment catches both overcrowding and a school that is emptying, which the planning context says not to pour capital into. Age and the low-income share follow the stated priority for the oldest buildings and the highest-need schools. Cost uncertainty flags a number that has already moved, which is a delivery risk. Energy is smaller on purpose: a high bill matters for the Green New Deal goal, and it is not the same thing as a failed boiler.
+Cost of waiting is joined from `output/cost_model.json` on `project_id`. It is a factor. It is not added into the planning cost the allocation spends.
+
+Why these weights: condition and systems lead, because a failed roof or boiler is why a project is urgent. Work orders show the building is already generating repairs. Enrollment catches both overcrowding and a school that is emptying, which the planning context says not to pour capital into. Age and the low-income share follow the stated priority for the oldest buildings and the highest-need schools. Cost uncertainty flags a number that has already moved, which is a delivery risk. Energy is smaller on purpose: a high bill matters for the Green New Deal goal, and it is not the same thing as a failed boiler. Cost of waiting, when the cost model is present, is 10 percent. The other weights are scaled by 0.9 so they keep the same order of importance. A large project such as White Stadium can lead the cost-of-waiting list without leading the risk list. The allocation does not spend `net_city_cost_usd`. That figure is the escalated gross minus modeled MSBA reimbursement, shown beside the planning cost. Whether reimbursement frees room in the capital envelope is a treasury question, not something this screen assumes.
 
 Work-order volume is divided by **66 orders per year**, the 90th percentile among the 141 buildings, so an ordinary building does not all score as the maximum.
 
@@ -66,30 +69,30 @@ Across those buildings the 2015-16 condition counts are 3 Poor, 59 Fair, 57 Good
 
 ## How the money is allocated
 
-Rank the 39 BPS project numbers by risk score, highest first, breaking ties by project number. Walk down that list and fund a project when its planning cost fits in what remains of the FY27 BPS envelope ($579,188,087). Planning cost is the FY27 published total_budget, counted once per project number, except when the FY27 status is still a study or design line and that amount is less than half the highest budget the city published for the same project number in FY24, FY25, or FY26. In that case the earlier published budget is charged, because the line was cut back toward a study and the building did not get cheaper in this file. If a project does not fit, skip it, record the remaining balance in the reason, and try the next project. Simulated repair, renovation, and replacement ranges are not charged. This is a screen for the School Committee, not a vote.
+Rank the 39 BPS project numbers by risk score, highest first, breaking ties by project number. Walk down that list and fund a project when its planning cost fits in what remains of the FY27 BPS envelope ($579,188,087). Planning cost is the FY27 published total_budget, counted once per project number, except when the FY27 status is still a study or design line and that amount is less than half the highest budget the city published for the same project number in FY24, FY25, or FY26. In that case the earlier published budget is charged, because the line was cut back toward a study and the building did not get cheaper in this file. If a project does not fit, skip it, record the remaining balance in the reason, and try the next project. Simulated repair, renovation, and replacement ranges are not charged. This is a screen for the School Committee, not a vote. Net cost to the city, after the modeled MSBA reimbursement, is shown beside the planning cost and is not what the allocation spends.
 
 Result against the **$579,188,087** envelope:
 
 - **Funded:** 22 projects, $579,143,308.
 - **Deferred:** 17 projects, $161,901,779 of planning cost that did not fit.
 - **Left unallocated:** $44,779.
-- **Cut line:** the first deferred project is risk rank 21. Projects below that rank are still funded when their planning cost fits in what remains. The reason on each deferred row says how much was left.
+- **Cut line:** the first deferred project is risk rank 20. Projects below that rank are still funded when their planning cost fits in what remains. The reason on each deferred row says how much was left.
 
 ### Why each deferred project is deferred
 
 | Rank | Project | Name | Planning cost | Reason |
 |---|---|---|---|---:|---|
-| 21 | CPS25260 | HVAC Repairs at Various Schools | $10,000,000 | Planning cost of $10,000,000 does not fit in the $2,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered. |
-| 22 | CPS25007 | BPS: Capital Maintenance | $22,000,000 | Planning cost of $22,000,000 does not fit in the $2,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered. |
-| 23 | CPS25376 | preK Expansion Districtwide | $3,000,000 | Planning cost of $3,000,000 does not fit in the $2,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered. |
-| 24 | CPS25235 | Building Envelope Repairs at Various Schools | $10,000,000 | Planning cost of $10,000,000 does not fit in the $2,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered. |
-| 26 | CPS25313 | School Yard Improvements | $6,000,000 | Planning cost of $6,000,000 does not fit in the $1,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered. |
-| 27 | CPS24979 | Drinking Water Upgrades at Various Schools | $10,360,000 | Planning cost of $10,360,000 does not fit in the $1,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered. |
-| 28 | CPS25085 | Technology Infrastructure | $14,000,000 | Planning cost of $14,000,000 does not fit in the $1,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered. |
-| 29 | CPS25172 | Security Cameras | $25,000,000 | Planning cost of $25,000,000 does not fit in the $1,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered. |
+| 20 | CPS25007 | BPS: Capital Maintenance | $22,000,000 | Planning cost of $22,000,000 does not fit in the $4,136,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered. |
+| 22 | CPS25260 | HVAC Repairs at Various Schools | $10,000,000 | Planning cost of $10,000,000 does not fit in the $2,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered. |
+| 23 | CPS25235 | Building Envelope Repairs at Various Schools | $10,000,000 | Planning cost of $10,000,000 does not fit in the $2,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered. |
+| 24 | CPS25376 | preK Expansion Districtwide | $3,000,000 | Planning cost of $3,000,000 does not fit in the $2,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered. |
+| 25 | CPS25172 | Security Cameras | $25,000,000 | Planning cost of $25,000,000 does not fit in the $2,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered. |
+| 26 | CPS25085 | Technology Infrastructure | $14,000,000 | Planning cost of $14,000,000 does not fit in the $2,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered. |
+| 28 | CPS25313 | School Yard Improvements | $6,000,000 | Planning cost of $6,000,000 does not fit in the $1,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered. |
+| 29 | CPS24979 | Drinking Water Upgrades at Various Schools | $10,360,000 | Planning cost of $10,360,000 does not fit in the $1,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered. |
 | 30 | CPS25238 | Pool Upgrades and Repairs at Various Schools | $10,000,000 | Planning cost of $10,000,000 does not fit in the $1,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered. |
-| 31 | CPS25366 | Dorchester Field House Site Improvements | $2,000,000 | Planning cost of $2,000,000 does not fit in the $1,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered. |
-| 32 | CPS24970 | Mattahunt School | $16,000,000 | Planning cost of $16,000,000 does not fit in the $1,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered. |
+| 31 | CPS24970 | Mattahunt School | $16,000,000 | Planning cost of $16,000,000 does not fit in the $1,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered. |
+| 32 | CPS25366 | Dorchester Field House Site Improvements | $2,000,000 | Planning cost of $2,000,000 does not fit in the $1,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered. |
 | 33 | CPS24969 | Radiator Covers at Various Schools | $3,000,000 | Planning cost of $3,000,000 does not fit in the $1,936,991 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered. |
 | 35 | CPS25234 | Elevator Upgrades at Various Schools | $6,000,000 | Planning cost of $6,000,000 does not fit in the $44,779 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered. |
 | 36 | CPS25399 | ARP 2025: Roof and Heat Pumps at 3 Schools | $1,100,000 | Planning cost of $1,100,000 does not fit in the $44,779 still unallocated after higher-risk projects were funded from the $579,188,087 FY27 BPS envelope. Skipped, not a judgment that the project is unworthy. The next project that fits is still considered. |
@@ -101,45 +104,45 @@ Result against the **$579,188,087** envelope:
 
 | Rank | Project | Name | Score | Tier | Planning cost | Decision |
 |---|---|---|---:|---|---:|---|
-| 1 | CPS25255 | Shaw School and Taylor School Study and Design | 67.5 | critical | $50,000,000 | Funded |
-| 2 | CPS25369 | South Boston Education Complex Renovation | 65.9 | critical | $15,000,000 | Funded |
-| 3 | CPS25319 | Renew Boston Trust Phase 3C | 63.8 | critical | $25,192,387 | Funded |
-| 4 | CPS24887 | Blackstone School Renovation | 63.3 | critical | $20,000,000 | Funded |
-| 5 | CPS25397 | ARP 2024: Kenny & O'Donnell Improvements | 61.4 | critical | $2,962,884 | Funded |
-| 6 | CPS25395 | ARP 2024: Adams School Improvements | 60.0 | critical | $19,996,706 | Funded |
-| 7 | CPS25396 | ARP 2024: Everett & Murphy Improvements | 59.1 | high | $6,422,119 | Funded |
-| 8 | CPS25133 | White Stadium Renovation | 58.2 | high | $135,000,000 | Funded |
-| 9 | CPS25134 | Mel King Academy Design | 58.2 | high | $20,257,000 | Funded |
-| 10 | CPS25367 | Brighton High School | 57.8 | high | $10,000,000 | Funded |
-| 11 | CPS25090 | Roxbury Elementary School Study | 56.0 | high | $500,000 | Funded |
-| 12 | CPS25306 | Bathroom Improvements at Various Schools | 55.8 | high | $27,000,000 | Funded |
-| 13 | CPS25087 | Allston Elementary School Design | 55.7 | high | $10,150,000 | Funded |
-| 14 | CPS24683 | BPS: MSBA ARP Reserve | 55.6 | high | $50,000,000 | Funded |
-| 15 | CPS25252 | Ruth Batson Academy | 55.6 | high | $50,000,000 | Funded |
-| 16 | CPS25353 | Roof Repairs at Various Schools | 55.5 | high | $10,000,000 | Funded |
-| 17 | CPS25051 | Madison Park Technical Vocational High School Design | 54.9 | high | $100,000,000 | Funded |
-| 18 | CPS25132 | West Roxbury Education Complex | 54.3 | high | $18,150,000 | Funded |
-| 19 | CPS25043 | Mather School Envelope | 53.7 | high | $4,420,000 | Funded |
-| 20 | CPS25233 | Door Alarms Upgrades at 6 Schools | 53.4 | high | $1,200,000 | Funded |
-| 21 | CPS25260 | HVAC Repairs at Various Schools | 52.3 | high | $10,000,000 | Deferred |
-| 22 | CPS25007 | BPS: Capital Maintenance | 52.0 | high | $22,000,000 | Deferred |
-| 23 | CPS25376 | preK Expansion Districtwide | 52.0 | high | $3,000,000 | Deferred |
-| 24 | CPS25235 | Building Envelope Repairs at Various Schools | 51.3 | high | $10,000,000 | Deferred |
-| 25 | CPS25140 | John F. Kennedy School Fire Alarms | 49.9 | high | $1,000,000 | Funded |
-| 26 | CPS25313 | School Yard Improvements | 49.5 | high | $6,000,000 | Deferred |
-| 27 | CPS24979 | Drinking Water Upgrades at Various Schools | 49.0 | high | $10,360,000 | Deferred |
-| 28 | CPS25085 | Technology Infrastructure | 49.0 | high | $14,000,000 | Deferred |
-| 29 | CPS25172 | Security Cameras | 49.0 | high | $25,000,000 | Deferred |
-| 30 | CPS25238 | Pool Upgrades and Repairs at Various Schools | 49.0 | high | $10,000,000 | Deferred |
-| 31 | CPS25366 | Dorchester Field House Site Improvements | 49.0 | high | $2,000,000 | Deferred |
-| 32 | CPS24970 | Mattahunt School | 47.8 | high | $16,000,000 | Deferred |
-| 33 | CPS24969 | Radiator Covers at Various Schools | 47.5 | high | $3,000,000 | Deferred |
-| 34 | CPS25056 | Kennedy Academy Envelope | 47.4 | high | $1,892,212 | Funded |
-| 35 | CPS25234 | Elevator Upgrades at Various Schools | 46.3 | high | $6,000,000 | Deferred |
-| 36 | CPS25399 | ARP 2025: Roof and Heat Pumps at 3 Schools | 44.9 | medium | $1,100,000 | Deferred |
-| 37 | CPS25314 | Security and Life Safety System Upgrades at Various Schools | 42.6 | medium | $7,200,000 | Deferred |
-| 38 | CPS25398 | ARP 2024: Lyndon & Gardner Improvements | 42.4 | medium | $10,961,779 | Deferred |
-| 39 | CPS25370 | Frederick School Renovation | 35.6 | medium | $5,280,000 | Deferred |
+| 1 | CPS25133 | White Stadium Renovation | 62.4 | critical | $135,000,000 | Funded |
+| 2 | CPS25255 | Shaw School and Taylor School Study and Design | 60.9 | critical | $50,000,000 | Funded |
+| 3 | CPS25369 | South Boston Education Complex Renovation | 60.5 | critical | $15,000,000 | Funded |
+| 4 | CPS25319 | Renew Boston Trust Phase 3C | 59.3 | high | $25,192,387 | Funded |
+| 5 | CPS24887 | Blackstone School Renovation | 57.0 | high | $20,000,000 | Funded |
+| 6 | CPS25397 | ARP 2024: Kenny & O'Donnell Improvements | 55.3 | high | $2,962,884 | Funded |
+| 7 | CPS25395 | ARP 2024: Adams School Improvements | 54.6 | high | $19,996,706 | Funded |
+| 8 | CPS25051 | Madison Park Technical Vocational High School Design | 53.5 | high | $100,000,000 | Funded |
+| 9 | CPS25396 | ARP 2024: Everett & Murphy Improvements | 53.5 | high | $6,422,119 | Funded |
+| 10 | CPS25367 | Brighton High School | 52.9 | high | $10,000,000 | Funded |
+| 11 | CPS25134 | Mel King Academy Design | 52.4 | high | $20,257,000 | Funded |
+| 12 | CPS25306 | Bathroom Improvements at Various Schools | 52.4 | high | $27,000,000 | Funded |
+| 13 | CPS24683 | BPS: MSBA ARP Reserve | 51.7 | high | $50,000,000 | Funded |
+| 14 | CPS25353 | Roof Repairs at Various Schools | 51.0 | high | $10,000,000 | Funded |
+| 15 | CPS25090 | Roxbury Elementary School Study | 50.4 | high | $500,000 | Funded |
+| 16 | CPS25087 | Allston Elementary School Design | 50.2 | high | $10,150,000 | Funded |
+| 17 | CPS25252 | Ruth Batson Academy | 50.1 | high | $50,000,000 | Funded |
+| 18 | CPS25132 | West Roxbury Education Complex | 48.9 | high | $18,150,000 | Funded |
+| 19 | CPS25043 | Mather School Envelope | 48.7 | high | $4,420,000 | Funded |
+| 20 | CPS25007 | BPS: Capital Maintenance | 48.5 | high | $22,000,000 | Deferred |
+| 21 | CPS25233 | Door Alarms Upgrades at 6 Schools | 48.2 | high | $1,200,000 | Funded |
+| 22 | CPS25260 | HVAC Repairs at Various Schools | 48.0 | high | $10,000,000 | Deferred |
+| 23 | CPS25235 | Building Envelope Repairs at Various Schools | 47.1 | high | $10,000,000 | Deferred |
+| 24 | CPS25376 | preK Expansion Districtwide | 47.0 | high | $3,000,000 | Deferred |
+| 25 | CPS25172 | Security Cameras | 46.1 | high | $25,000,000 | Deferred |
+| 26 | CPS25085 | Technology Infrastructure | 45.2 | high | $14,000,000 | Deferred |
+| 27 | CPS25140 | John F. Kennedy School Fire Alarms | 45.0 | high | $1,000,000 | Funded |
+| 28 | CPS25313 | School Yard Improvements | 45.0 | high | $6,000,000 | Deferred |
+| 29 | CPS24979 | Drinking Water Upgrades at Various Schools | 44.9 | medium | $10,360,000 | Deferred |
+| 30 | CPS25238 | Pool Upgrades and Repairs at Various Schools | 44.9 | medium | $10,000,000 | Deferred |
+| 31 | CPS24970 | Mattahunt School | 44.2 | medium | $16,000,000 | Deferred |
+| 32 | CPS25366 | Dorchester Field House Site Improvements | 44.2 | medium | $2,000,000 | Deferred |
+| 33 | CPS24969 | Radiator Covers at Various Schools | 43.0 | medium | $3,000,000 | Deferred |
+| 34 | CPS25056 | Kennedy Academy Envelope | 42.9 | medium | $1,892,212 | Funded |
+| 35 | CPS25234 | Elevator Upgrades at Various Schools | 42.1 | medium | $6,000,000 | Deferred |
+| 36 | CPS25399 | ARP 2025: Roof and Heat Pumps at 3 Schools | 41.0 | medium | $1,100,000 | Deferred |
+| 37 | CPS25314 | Security and Life Safety System Upgrades at Various Schools | 38.9 | medium | $7,200,000 | Deferred |
+| 38 | CPS25398 | ARP 2024: Lyndon & Gardner Improvements | 38.5 | medium | $10,961,779 | Deferred |
+| 39 | CPS25370 | Frederick School Renovation | 32.4 | medium | $5,280,000 | Deferred |
 
 ## What is simulated, in one place
 
@@ -158,7 +161,9 @@ Every factor on every project carries `source_file` and `source_is_simulated`. I
 
 ## Known gaps
 
-- **$605 million is not in the data.** The deduplicated FY27 BPS total is $579,188,086.80. The 51-row sum is $659,927,256.10 and double-counts.
+- **$605 million matches neither total.** The deduplicated FY27 BPS total is $579,188,086.80 ($579,188,087 in whole dollars). The 51-row sum is $659,927,256.10 and double-counts. The brief's $605 million is neither number.
+- **`GHG_MTCO2E_2023` is kilograms, not metric tons.** The name says metric tons. The values are about the right size in kilograms per square foot. This score does not use the column. Treating it as tons would overstate a BERDO penalty about a thousand-fold.
+- **Some BERDO totals are copied onto two buildings** (same energy intensity and the same greenhouse-gas figure): Madison Park with the O'Bryant, the Muñoz Academy with Mission Hill, and the two West Roxbury complex records. The energy factor flags those buildings. It does not pretend the copied intensity is a separate meter.
 - **`PUBLIC_schools_buildbps_2015-16.csv` is not valid UTF-8**, so condition, year built, enrollment, low-income share, and energy intensity are read from `DERIVED_school_buildings.csv`. The schools README says that table was joined from BuildBPS, DESE, and BERDO. Check the original when a single rating will be quoted in a vote.
 - **The capital plan does not carry building ids.** Matches are a name crosswalk in `analysis/catalog.py`, and each brief lists the buildings used. Boston Collaborative High School is in the state directory and not in the 141-building table. White Stadium is not a school building in that table. The new Roxbury preK-6 project names no site.
 - **Some derived DESE names disagree with the BuildBPS name** (Kenny / Holland on BPS-037). The crosswalk follows the capital plan and the BuildBPS name. Where one DESE code is pasted onto two schools that are not a lower/upper pair, enrollment is not used for those buildings. A real lower/upper campus (Curley, Eliot, Kilmer, Roosevelt, Warren-Prescott) keeps one headcount compared with the sum of the buildings' simulated capacities.
