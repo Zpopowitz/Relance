@@ -36,35 +36,35 @@ export function Layout() {
         Skip to content
       </a>
       <header className="site-header">
-        <div className="header-inner">
+        <div className="header-bar">
           <div className="brand">
             <p className="brand-mark">Relance</p>
-            <p className="brand-sub">Boston Public Schools · Capital planning</p>
+            <p className="brand-sub">Boston Public Schools capital planning</p>
           </div>
-          <nav className="site-nav" aria-label="Primary">
-            {LINKS.map((link) => (
-              <NavLink key={link.to} to={link.to} end={link.end} className={({ isActive }) => (isActive ? "is-active" : undefined)}>
-                {link.label}
-              </NavLink>
-            ))}
-          </nav>
           <div className="header-tools">
-          <button type="button" className="ask-toggle" onClick={() => setAskOpen((open) => !open)} aria-expanded={askOpen}>
-            Ask Relance
-          </button>
-          <label className={`reviewer ${review.nameHint ? "needs-name" : ""}`}>
-            <span>Reviewer</span>
-            <input
-              ref={review.reviewerInputRef}
-              value={review.reviewerName}
-              onChange={(event) => review.setReviewerName(event.target.value)}
-              placeholder="Your name"
-              autoComplete="name"
-              aria-describedby="reviewer-hint"
-            />
-          </label>
+            <button type="button" className="ask-toggle" onClick={() => setAskOpen((open) => !open)} aria-expanded={askOpen}>
+              Ask Relance
+            </button>
+            <label className={`reviewer ${review.nameHint ? "needs-name" : ""}`}>
+              <span>Reviewer</span>
+              <input
+                ref={review.reviewerInputRef}
+                value={review.reviewerName}
+                onChange={(event) => review.setReviewerName(event.target.value)}
+                placeholder="Your name"
+                autoComplete="name"
+                aria-describedby="reviewer-hint"
+              />
+            </label>
           </div>
         </div>
+        <nav className="site-nav" aria-label="Primary">
+          {LINKS.map((link) => (
+            <NavLink key={link.to} to={link.to} end={link.end} className={({ isActive }) => (isActive ? "is-active" : undefined)}>
+              {link.label}
+            </NavLink>
+          ))}
+        </nav>
         <p id="reviewer-hint" className={review.nameHint ? "reviewer-hint" : "sr-only"}>
           Enter your name to change weights, overrides, or the approval. Every change is written to the audit log on this
           browser. Nothing is uploaded.
@@ -103,12 +103,14 @@ export function Layout() {
       </main>
       <AskPanel open={askOpen} onClose={() => setAskOpen(false)} />
       <footer className="site-footer">
-        <p>
-          Relance is a planning aid for this exercise. It is not School Committee policy and it is not a condition
-          assessment. Simulated findings are labeled and are not real building conditions. No student PII is used. Every figure is
-          public or simulated, and simulated inputs stay labeled. Reviewer names, overrides, and the audit log stay in
-          this browser until you export them.
-        </p>
+        <div className="footer-inner">
+          <p>
+            Data: the published FY27 Boston Public Schools capital plan and the Relance analysis files shipped with this
+            package. Simulated inputs stay labeled. No student PII is used. Reviewer names and the audit log stay in this
+            browser.
+          </p>
+          <p>MIT License. A planning aid, not School Committee policy and not a condition assessment.</p>
+        </div>
       </footer>
     </div>
   );

@@ -78,43 +78,39 @@ export function PortfolioPage() {
 
   return (
     <div data-testid="page-portfolio">
-      <header className="page-head">
+      <section className="hero">
         <div>
+          <p className="eyebrow">Capital portfolio</p>
           <h1>Portfolio</h1>
-          <p className="lede">
-            Projects ranked by risk, highest first. Funded and deferred follow the $
-            {(catalog.budgetTotal / 1_000_000).toFixed(0)} million budget, the weights on this screen, and any reviewer
-            overrides.
-            {catalog.generatedAt ? ` Data generated ${formatDateTime(catalog.generatedAt)}.` : ""}
+          <p className="lede">See which Boston Public Schools projects the capital budget can fund, ranked by risk.</p>
+          <p className="fine">
+            Funded and deferred follow the {formatCompactUSD(catalog.budgetTotal)} budget, the weights on this screen, and
+            any reviewer overrides.
+            {catalog.generatedAt ? ` Data generated ${formatDateTime(catalog.generatedAt)}.` : ""} Project costs sum to{" "}
+            {formatUSD(totalCost)}. {formatUSD(allocation.unallocatedUsd)} is still unallocated.
           </p>
         </div>
-      </header>
-
-      <section className="kpi-grid" aria-label="Portfolio totals">
-        <article className="kpi">
-          <p>Projects</p>
-          <strong className="num">{catalog.projects.length}</strong>
-        </article>
-        <article className="kpi">
-          <p>Sum of project costs</p>
-          <strong className="num">{formatCompactUSD(totalCost)}</strong>
-          <span>{formatUSD(totalCost)}</span>
-        </article>
-        <article className="kpi">
-          <p>Capital budget</p>
-          <strong className="num">{formatCompactUSD(catalog.budgetTotal)}</strong>
-          <span>{formatCompactUSD(allocation.unallocatedUsd)} still unallocated</span>
-        </article>
-        <article className="kpi">
-          <p>Funded</p>
-          <strong className="num">{allocation.funded.length}</strong>
-          <span>{formatUSD(allocation.fundedUsd)}</span>
-        </article>
-        <article className="kpi">
-          <p>Deferred</p>
-          <strong className="num">{allocation.deferred.length}</strong>
-          <span>{formatUSD(allocation.deferredUsd)}</span>
-        </article>
+        <dl className="hero-stats">
+          <div>
+            <dt>Funded</dt>
+            <dd className="num">{allocation.funded.length}</dd>
+          </div>
+          <div>
+            <dt>Allocated</dt>
+            <dd className="num">
+              {formatCompactUSD(allocation.fundedUsd)}
+              <span>of {formatCompactUSD(catalog.budgetTotal)}</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Deferred</dt>
+            <dd className="num">{allocation.deferred.length}</dd>
+          </div>
+          <div>
+            <dt>Projects</dt>
+            <dd className="num">{catalog.projects.length}</dd>
+          </div>
+        </dl>
       </section>
 
       {catalog.costModel ? (
