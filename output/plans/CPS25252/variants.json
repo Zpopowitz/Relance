@@ -1,0 +1,349 @@
+{
+  "project_id": "CPS25252",
+  "project_name": "Ruth Batson Academy",
+  "school_name": "Ruth Batson Academy",
+  "building_id": "BPS-068",
+  "base_program_path": "output/architecture/CPS25252/program.json",
+  "takeaway": "A 6% drop in enrollment removes 3 classrooms and $4.5M.",
+  "volatility": {
+    "source": "school",
+    "low_factor": 0.9427,
+    "high_factor": 1.2678,
+    "low_percentile": -0.0573,
+    "high_percentile": 0.2678,
+    "windows": 19,
+    "structural_breaks": [],
+    "population": "DESE 00350558"
+  },
+  "comparison_sheet": {
+    "id": "V-001",
+    "title": "Variant comparison",
+    "path": "output/plans/CPS25252/V-001.svg"
+  },
+  "variants": [
+    {
+      "key": "low",
+      "label": "Low",
+      "enrollment": 550,
+      "basis": "Low applies the 10th percentile of 5-year enrollment change (-5.7%) from DESE 00350558 (19 windows in PUBLIC_enrollment_history.csv). Factor 0.943 times the base, rounded to 550 students. No 5-year change above 75% in absolute value was excluded. The base enrollment is the simulated SY2032 projection, so this variant is touched by SIMULATED_enrollment_projection.csv.",
+      "program_summary": {
+        "classrooms": 29,
+        "program_rooms": 115,
+        "total_nsf": 71169,
+        "grossing_factor": 1.5,
+        "stories": 3,
+        "grade_counts": {
+          "PK": 0,
+          "K": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 74,
+          "8": 94,
+          "9": 107,
+          "10": 99,
+          "11": 76,
+          "12": 96
+        },
+        "sp_students": 4,
+        "category_totals": [
+          {
+            "category": "Core Academic",
+            "rooms": 31,
+            "nsf": 24780
+          },
+          {
+            "category": "Special Education",
+            "rooms": 20,
+            "nsf": 7710
+          },
+          {
+            "category": "Art & Music",
+            "rooms": 9,
+            "nsf": 5860
+          },
+          {
+            "category": "Vocations & Technology",
+            "rooms": 1,
+            "nsf": 1200
+          },
+          {
+            "category": "Health & Physical Education",
+            "rooms": 8,
+            "nsf": 10990
+          },
+          {
+            "category": "Media Center",
+            "rooms": 1,
+            "nsf": 3760
+          },
+          {
+            "category": "Auditorium & Drama",
+            "rooms": 6,
+            "nsf": 4060
+          },
+          {
+            "category": "Dining & Food Service",
+            "rooms": 8,
+            "nsf": 7315
+          },
+          {
+            "category": "Medical",
+            "rooms": 5,
+            "nsf": 680
+          },
+          {
+            "category": "Administration & Guidance",
+            "rooms": 19,
+            "nsf": 3462
+          },
+          {
+            "category": "Custodial & Maintenance",
+            "rooms": 7,
+            "nsf": 1352
+          }
+        ]
+      },
+      "gsf": 106754,
+      "cost_est_usd": 64586170,
+      "cost_basis": "Order-of-magnitude construction cost equals gross square feet times $605 per square foot. $605/sf is the MSBA building reimbursement cap for approvals on or after January 1, 2026, as cited in costmodel/METHOD.md. It is not a contractor bid, not the capital-plan appropriation, and not a simulated cost.",
+      "sheets": [
+        {
+          "id": "V-101-L",
+          "title": "Level 1 floor plan, low enrollment",
+          "path": "output/plans/CPS25252/V-101-L.svg"
+        },
+        {
+          "id": "V-102-L",
+          "title": "Level 2 floor plan, low enrollment",
+          "path": "output/plans/CPS25252/V-102-L.svg"
+        },
+        {
+          "id": "V-103-L",
+          "title": "Level 3 floor plan, low enrollment",
+          "path": "output/plans/CPS25252/V-103-L.svg"
+        }
+      ]
+    },
+    {
+      "key": "base",
+      "label": "Base",
+      "enrollment": 583,
+      "basis": "Base is the design enrollment published in the architecture program, 583 students. The base enrollment is the simulated SY2032 projection, so this variant is touched by SIMULATED_enrollment_projection.csv.",
+      "program_summary": {
+        "classrooms": 32,
+        "program_rooms": 123,
+        "total_nsf": 76090,
+        "grossing_factor": 1.5,
+        "stories": 3,
+        "grade_counts": {
+          "PK": 0,
+          "K": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 78,
+          "8": 100,
+          "9": 113,
+          "10": 105,
+          "11": 81,
+          "12": 102
+        },
+        "sp_students": 4,
+        "category_totals": [
+          {
+            "category": "Core Academic",
+            "rooms": 35,
+            "nsf": 27380
+          },
+          {
+            "category": "Special Education",
+            "rooms": 24,
+            "nsf": 9460
+          },
+          {
+            "category": "Art & Music",
+            "rooms": 9,
+            "nsf": 5860
+          },
+          {
+            "category": "Vocations & Technology",
+            "rooms": 1,
+            "nsf": 1200
+          },
+          {
+            "category": "Health & Physical Education",
+            "rooms": 8,
+            "nsf": 10990
+          },
+          {
+            "category": "Media Center",
+            "rooms": 1,
+            "nsf": 3866
+          },
+          {
+            "category": "Auditorium & Drama",
+            "rooms": 6,
+            "nsf": 4220
+          },
+          {
+            "category": "Dining & Food Service",
+            "rooms": 8,
+            "nsf": 7603
+          },
+          {
+            "category": "Medical",
+            "rooms": 5,
+            "nsf": 680
+          },
+          {
+            "category": "Administration & Guidance",
+            "rooms": 19,
+            "nsf": 3474
+          },
+          {
+            "category": "Custodial & Maintenance",
+            "rooms": 7,
+            "nsf": 1357
+          }
+        ]
+      },
+      "gsf": 114135,
+      "cost_est_usd": 69051675,
+      "cost_basis": "Order-of-magnitude construction cost equals gross square feet times $605 per square foot. $605/sf is the MSBA building reimbursement cap for approvals on or after January 1, 2026, as cited in costmodel/METHOD.md. It is not a contractor bid, not the capital-plan appropriation, and not a simulated cost.",
+      "sheets": [
+        {
+          "id": "V-101-B",
+          "title": "Level 1 floor plan, base enrollment",
+          "path": "output/plans/CPS25252/V-101-B.svg"
+        },
+        {
+          "id": "V-102-B",
+          "title": "Level 2 floor plan, base enrollment",
+          "path": "output/plans/CPS25252/V-102-B.svg"
+        },
+        {
+          "id": "V-103-B",
+          "title": "Level 3 floor plan, base enrollment",
+          "path": "output/plans/CPS25252/V-103-B.svg"
+        }
+      ]
+    },
+    {
+      "key": "high",
+      "label": "High",
+      "enrollment": 739,
+      "basis": "High applies the 90th percentile of 5-year enrollment change (+26.8%) from DESE 00350558 (19 windows in PUBLIC_enrollment_history.csv). Factor 1.268 times the base, rounded to 739 students. No 5-year change above 75% in absolute value was excluded. The base enrollment is the simulated SY2032 projection, so this variant is touched by SIMULATED_enrollment_projection.csv.",
+      "program_summary": {
+        "classrooms": 39,
+        "program_rooms": 138,
+        "total_nsf": 93288,
+        "grossing_factor": 1.5,
+        "stories": 3,
+        "grade_counts": {
+          "PK": 0,
+          "K": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 99,
+          "8": 127,
+          "9": 143,
+          "10": 133,
+          "11": 103,
+          "12": 129
+        },
+        "sp_students": 5,
+        "category_totals": [
+          {
+            "category": "Core Academic",
+            "rooms": 41,
+            "nsf": 33080
+          },
+          {
+            "category": "Special Education",
+            "rooms": 29,
+            "nsf": 11630
+          },
+          {
+            "category": "Art & Music",
+            "rooms": 11,
+            "nsf": 6020
+          },
+          {
+            "category": "Vocations & Technology",
+            "rooms": 1,
+            "nsf": 1200
+          },
+          {
+            "category": "Health & Physical Education",
+            "rooms": 9,
+            "nsf": 16990
+          },
+          {
+            "category": "Media Center",
+            "rooms": 1,
+            "nsf": 4365
+          },
+          {
+            "category": "Auditorium & Drama",
+            "rooms": 6,
+            "nsf": 4964
+          },
+          {
+            "category": "Dining & Food Service",
+            "rooms": 8,
+            "nsf": 9049
+          },
+          {
+            "category": "Medical",
+            "rooms": 5,
+            "nsf": 680
+          },
+          {
+            "category": "Administration & Guidance",
+            "rooms": 20,
+            "nsf": 3929
+          },
+          {
+            "category": "Custodial & Maintenance",
+            "rooms": 7,
+            "nsf": 1381
+          }
+        ]
+      },
+      "gsf": 139932,
+      "cost_est_usd": 84658860,
+      "cost_basis": "Order-of-magnitude construction cost equals gross square feet times $605 per square foot. $605/sf is the MSBA building reimbursement cap for approvals on or after January 1, 2026, as cited in costmodel/METHOD.md. It is not a contractor bid, not the capital-plan appropriation, and not a simulated cost.",
+      "sheets": [
+        {
+          "id": "V-101-H",
+          "title": "Level 1 floor plan, high enrollment",
+          "path": "output/plans/CPS25252/V-101-H.svg"
+        },
+        {
+          "id": "V-102-H",
+          "title": "Level 2 floor plan, high enrollment",
+          "path": "output/plans/CPS25252/V-102-H.svg"
+        },
+        {
+          "id": "V-103-H",
+          "title": "Level 3 floor plan, high enrollment",
+          "path": "output/plans/CPS25252/V-103-H.svg"
+        }
+      ]
+    }
+  ],
+  "simulated_inputs": [
+    "data/schools/SIMULATED_enrollment_projection.csv"
+  ]
+}
