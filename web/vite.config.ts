@@ -86,14 +86,26 @@ function syncOutputPlugin(): Plugin {
   };
 }
 
+const agentOrigin = `http://127.0.0.1:${process.env.RELANCE_AGENT_PORT || "8787"}`;
+
 export default defineConfig({
   plugins: [react(), serveDataPlugin(), syncOutputPlugin()],
   server: {
     host: "0.0.0.0",
     port: 5173,
+    proxy: {
+      "/api": { target: agentOrigin, changeOrigin: true },
+      "/family": { target: agentOrigin, changeOrigin: true },
+      "/memo": { target: agentOrigin, changeOrigin: true },
+    },
   },
   preview: {
     host: "0.0.0.0",
     port: 4173,
+    proxy: {
+      "/api": { target: agentOrigin, changeOrigin: true },
+      "/family": { target: agentOrigin, changeOrigin: true },
+      "/memo": { target: agentOrigin, changeOrigin: true },
+    },
   },
 });

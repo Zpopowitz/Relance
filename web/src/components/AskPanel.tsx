@@ -2,14 +2,18 @@ import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useReview } from "../context/ReviewContext";
 
-const OFFLINE = "Assistant offline, start it with cd agent && uvicorn main:app --host 127.0.0.1 --port 8787";
+const OFFLINE = "Assistant offline, start it with python -m agent.server";
 
 interface ChatTurn {
   id: string;
   role: "user" | "assistant";
   text: string;
+  sent: string;
   sources: string[];
-  draft?: string;
+  mode: string;
+  dataOrigin: string;
+  fallback: string;
+  draftPath?: string;
   approved: boolean;
 }
 
@@ -27,34 +31,57 @@ export function AskPanel({ open, onClose }: { open: boolean; onClose: () => void
   async function send() {
     const text = message.trim();
     if (!text || pending) return;
+    const sent = projectId ? `About project ${projectId}: ${text}` : text;
+    const history = turns.map((turn) => ({ role: turn.role, content: turn.sent || turn.text }));
     setMessage("");
     setNote("");
     setPending(true);
-    const userTurn: ChatTurn = { id: crypto.randomUUID(), role: "user", text, sources: [], approved: false };
+    const userTurn: ChatTurn = {
+      id: crypto.randomUUID(),
+      role: "user",
+      text,
+      sent,
+      sources: [],
+      mode: "",
+      dataOrigin: "",
+      fallback: "",
+      approved: false,
+    };
     setTurns((current) => [...current, userTurn]);
     try {
-      const response = await fetch("http://localhost:8787/chat", {
+      const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text, project_id: projectId }),
-        signal: AbortSignal.timeout(8000),
+        body: JSON.stringify({ question: sent, history, mode: "auto" }),
+        signal: AbortSignal.timeout(20000),
       });
-      if (!response.ok) {
+      const type = response.headers.get("content-type") ?? "";
+      if (!response.ok || type.includes("text/html")) {
         setNote(OFFLINE);
-        setPending(false);
         return;
       }
-      const payload = (await response.json()) as { reply?: unknown; sources?: unknown; draft?: unknown };
-      const reply = typeof payload.reply === "string" ? payload.reply : "";
-      const draft = typeof payload.draft === "string" && payload.draft.trim() ? payload.draft.trim() : undefined;
+      const payload = (await response.json()) as {
+        answer?: unknown;
+        sources?: unknown;
+        mode?: unknown;
+        data_origin?: unknown;
+        draft_path?: unknown;
+        fallback_reason?: unknown;
+      };
+      const reply = typeof payload.answer === "string" ? payload.answer : "";
+      const draftPath = typeof payload.draft_path === "string" && payload.draft_path.trim() ? payload.draft_path.trim() : undefined;
       setTurns((current) => [
         ...current,
         {
           id: crypto.randomUUID(),
           role: "assistant",
           text: reply || "The assistant returned no reply.",
+          sent: reply,
           sources: sourceLines(payload.sources),
-          draft,
+          mode: typeof payload.mode === "string" ? payload.mode : "",
+          dataOrigin: typeof payload.data_origin === "string" ? payload.data_origin : "",
+          fallback: typeof payload.fallback_reason === "string" ? payload.fallback_reason : "",
+          draftPath,
           approved: false,
         },
       ]);
@@ -66,10 +93,10 @@ export function AskPanel({ open, onClose }: { open: boolean; onClose: () => void
   }
 
   function approveDraft(turn: ChatTurn) {
-    if (!turn.draft) return;
+    if (!turn.draftPath) return;
     const result = review.approveDraft({
       projectId: projectId ?? "",
-      draft: turn.draft,
+      draft: `${turn.text}\n${turn.draftPath}`,
       sources: turn.sources,
     });
     if (!result.ok) {
@@ -81,7 +108,7 @@ export function AskPanel({ open, onClose }: { open: boolean; onClose: () => void
   }
 
   return (
-    <aside className="ask-panel" aria-label="Ask Relance">
+    <aside className="ask-panel" aria-label="Ask Relance" data-testid="ask-panel">
       <div className="ask-head">
         <h2>Ask Relance</h2>
         <button type="button" onClick={onClose}>
@@ -95,6 +122,12 @@ export function AskPanel({ open, onClose }: { open: boolean; onClose: () => void
         {turns.map((turn) => (
           <article key={turn.id} className={`ask-turn ask-${turn.role}`}>
             <p>{turn.text}</p>
+            {turn.role === "assistant" && (turn.mode || turn.dataOrigin) ? (
+              <p className="muted">
+                {[turn.mode, turn.dataOrigin].filter(Boolean).join(" · ")}
+                {turn.fallback ? ` · ${turn.fallback}` : ""}
+              </p>
+            ) : null}
             {turn.sources.length ? (
               <ul>
                 {turn.sources.map((source) => (
@@ -102,10 +135,10 @@ export function AskPanel({ open, onClose }: { open: boolean; onClose: () => void
                 ))}
               </ul>
             ) : null}
-            {turn.draft ? (
+            {turn.draftPath ? (
               <div className="ask-draft">
                 <span className="badge draft">DRAFT, requires staff sign-off</span>
-                <p>{turn.draft}</p>
+                <p className="muted">{turn.draftPath}</p>
                 {turn.approved ? (
                   <p className="muted">Recorded in the audit log.</p>
                 ) : (
