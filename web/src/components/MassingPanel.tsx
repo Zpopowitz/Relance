@@ -5,6 +5,20 @@ import type { ArchProject } from "../types";
 
 const LABEL = "Concept massing, for planning only, requires architect review.";
 
+function lockModelZoom(node: HTMLElement) {
+  const viewer = node as HTMLElement & {
+    getCameraOrbit?: () => { radius: number };
+    minCameraOrbit?: string;
+    maxCameraOrbit?: string;
+  };
+  if (node.dataset.zoomLocked === "1" || !viewer.getCameraOrbit) return;
+  const radius = viewer.getCameraOrbit().radius;
+  if (!(radius > 0) || !Number.isFinite(radius)) return;
+  viewer.minCameraOrbit = `auto auto ${(radius / 4).toFixed(4)}m`;
+  viewer.maxCameraOrbit = `auto auto ${(radius * 2).toFixed(4)}m`;
+  node.dataset.zoomLocked = "1";
+}
+
 export function MassingPanel({ project }: { project: ArchProject }) {
   const glb = outputUrl(project.model_glb);
   const still = outputUrl(project.render);
@@ -86,7 +100,14 @@ export function MassingPanel({ project }: { project: ArchProject }) {
             poster: still ?? undefined,
             "camera-controls": true,
             "auto-rotate": true,
+            "touch-action": "none",
             className: "massing-viewer",
+            ref: (node: HTMLElement | null) => {
+              if (!node || node.dataset.zoomBound === "1") return;
+              node.dataset.zoomBound = "1";
+              node.addEventListener("load", () => lockModelZoom(node));
+              queueMicrotask(() => lockModelZoom(node));
+            },
           })
         : still
           ? <img className="massing-still" src={still} alt={LABEL} />
